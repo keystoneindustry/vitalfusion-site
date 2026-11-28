@@ -90,5 +90,5 @@ export async function GET(req: Request) {
   if (!isDraftId(id)) return NextResponse.json({ error: "Not found." }, { status: 404 });
   const d = await getDraft(id).catch(() => null);
   if (!d || d.completed) return NextResponse.json({ error: "Not found." }, { status: 404 });
-  return NextResponse.json({ draftId: d.id, step: d.step, answers: d.answers }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ draftId: d.id, step: d.step, source: d.source, answers: d.answers }, { headers: { "Cache-Control": "no-store" } });
 }

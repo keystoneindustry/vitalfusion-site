@@ -68,6 +68,9 @@ export default function ApplyForm({
   const [a, setA] = useState<Answers>(initialAge ? { ...EMPTY, ageRange: initialAge } : EMPTY);
   const [step, setStep] = useState(0);
   const [draftId, setDraftId] = useState("");
+  // A resumed application keeps the source it was started from (e.g. Instagram), not the email link's.
+  const [startSource, setStartSource] = useState("");
+  const src = startSource || source;
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "saving" | "sending" | "done">("idle");
   const [formError, setFormError] = useState("");
@@ -77,7 +80,7 @@ export default function ApplyForm({
 
   // Restore progress: from a "finish your application" email link (?resume=id), or the same tab after a refresh.
   useEffect(() => {
-    let saved: { a?: Partial<Answers>; step?: number; draftId?: string } | null = null;
+    let saved: { a?: Partial<Answers>; step?: number; draftId?: string; source?: string } | null = null;
     try {
       saved = JSON.parse(sessionStorage.getItem(SAVE_KEY) || "null");
     } catch {}
@@ -85,16 +88,18 @@ export default function ApplyForm({
       setA({ ...EMPTY, ...saved.a, ...(initialAge ? { ageRange: initialAge } : {}) });
       setStep(Math.min(Math.max(0, saved.step ?? 0), LAST));
       if (saved.draftId) setDraftId(saved.draftId);
+      if (saved.source) setStartSource(saved.source);
     }
     if (!resumeId) return;
     fetch(`/api/apply/partial?id=${encodeURIComponent(resumeId)}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { draftId: string; step: number; answers: Partial<Answers> } | null) => {
+      .then((d: { draftId: string; step: number; source?: string | null; answers: Partial<Answers> } | null) => {
         if (!d) return;
         const ans = { ...EMPTY, ...d.answers };
         if (typeof ans.instagram === "string") ans.instagram = ans.instagram.replace(/^@/, "");
         setA(ans);
         setDraftId(d.draftId);
+        if (d.source) setStartSource(d.source);
         // Back to the first question they hadn't answered yet.
         const firstOpen = STEPS.findIndex((_, i) => Object.keys(errorsForStep(ans, i)).length > 0);
         setStep(firstOpen === -1 ? LAST : Math.max(1, firstOpen));
@@ -104,9 +109,9 @@ export default function ApplyForm({
   useEffect(() => {
     if (status === "done") return;
     try {
-      sessionStorage.setItem(SAVE_KEY, JSON.stringify({ a, step, draftId }));
+      sessionStorage.setItem(SAVE_KEY, JSON.stringify({ a, step, draftId, source: src }));
     } catch {}
-  }, [a, step, draftId, status]);
+  }, [a, step, draftId, src, status]);
 
   function set<K extends keyof Answers>(k: K, v: Answers[K]) {
     setA((prev) => ({ ...prev, [k]: v }));
@@ -120,7 +125,7 @@ export default function ApplyForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         keepalive: true,
-        body: JSON.stringify({ ...ans, step: reached, draftId: id || undefined, company, source, attr: readAttribution() }),
+        body: JSON.stringify({ ...ans, step: reached, draftId: id || undefined, company, source: src, attr: readAttribution() }),
       });
       const json = (await r.json().catch(() => ({}))) as { draftId?: string | null };
       if (json.draftId) {
@@ -190,7 +195,7 @@ export default function ApplyForm({
       const r = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...a, draftId: draftId || undefined, company, source, attr: readAttribution() }),
+        body: JSON.stringify({ ...a, draftId: draftId || undefined, company, source: src, attr: readAttribution() }),
       });
       const json = await r.json().catch(() => ({}));
       if (r.ok) {
