@@ -95,7 +95,7 @@ is not a developer; explain changes plainly and keep the site simple.
   Tracking links: `/macros?source=<platform>` and `/?source=<platform>` (instagram, youtube, facebook, tiktok).
 - Old Emergent URLs (/application, /vital-method-application) redirect in `next.config.mjs`.
 - The application (`app/apply/ApplyForm.tsx`) is multi-step, one question per screen; step order
-  is `STEPS` in `lib/application.ts` (Nov 28, 2026): name + email ("Where should I send your next steps?") → age range
+  is `STEPS` in `lib/application.ts` (Nov 28, 2026): name + email ("First things first, who am I talking to?") → age range
   (Under 25 / 25-34 / 35-44 / 45-54 / 55+) → fitness level → main goal (tap: lose fat / build muscle / recomp / get back in
   shape, plus optional details) → "What's gotten in the way before?" (multi; "Other" reveals a required text box,
   `otherObstacle`) → "What would hitting this goal change for you?" → phone + Instagram (optional).
