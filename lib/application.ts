@@ -2,45 +2,57 @@
 // allowed answers, and server-side validation. The form, the API route and the
 // email all read from here, so a question only needs editing in one place.
 
-export const AGE_RANGES = ["18-22", "23-29", "30-40", "40+"] as const;
+export const AGE_RANGES = ["Under 25", "25-34", "35-44", "45-54", "55+"] as const;
 
 export const FITNESS_LEVELS = [
   {
     value: "beginner",
-    label: "I am brand new to working out, but eager to learn.",
+    label: "I'm new to working out, but eager to learn.",
   },
   {
     value: "intermediate",
-    label:
-      "I understand the basics, and I've been working out for some time. I just need some extra guidance along my journey to accomplish my goals.",
+    label: "I know the basics and have been working out for a while. I just need guidance to reach my goals.",
   },
   {
     value: "advanced",
-    label: "I am experienced in the gym, but want to maximize my potential.",
+    label: "I'm experienced in the gym, but want to reach my full potential.",
   },
 ] as const;
 
-export const HELP_AREAS = [
-  { value: "diet", label: "Diet/Nutrition" },
-  { value: "training", label: "Training" },
-  { value: "accountability", label: "Accountability" },
+export const GOALS = [
+  { value: "lose_fat", label: "Lose fat" },
+  { value: "build_muscle", label: "Build muscle" },
+  { value: "recomp", label: "Recomp", detail: "Lose fat and build muscle at the same time" },
+  { value: "back_in_shape", label: "Get back in shape" },
+] as const;
+
+/** "What's gotten in the way before?" (replaced "What do you need help with?", Nov 2026). */
+export const OBSTACLES = [
+  { value: "time", label: "Not enough time" },
+  { value: "consistency", label: "Staying consistent" },
+  { value: "nutrition", label: "Not knowing what to eat" },
+  { value: "training", label: "Not knowing what to do in the gym" },
+  { value: "motivation", label: "Motivation" },
   { value: "other", label: "Other" },
 ] as const;
 
 export type AgeRange = (typeof AGE_RANGES)[number];
 export type FitnessLevel = (typeof FITNESS_LEVELS)[number]["value"];
-export type HelpArea = (typeof HELP_AREAS)[number]["value"];
+export type Goal = (typeof GOALS)[number]["value"];
+export type Obstacle = (typeof OBSTACLES)[number]["value"];
 
 export interface Application {
-  ageRange: AgeRange;
-  fitnessLevel: FitnessLevel;
-  helpAreas: HelpArea[];
-  /** What they typed when "Other" is selected ("" otherwise). */
-  otherArea: string;
-  goal: string;
-  whyNow: string;
   fullName: string;
   email: string;
+  ageRange: AgeRange;
+  fitnessLevel: FitnessLevel;
+  goal: Goal;
+  /** Optional extra detail they typed under their goal. */
+  goalDetails: string;
+  obstacles: Obstacle[];
+  /** What they typed when "Other" is selected ("" otherwise). */
+  otherObstacle: string;
+  whyNow: string;
   phone: string;
   instagram: string;
   source: string;
@@ -54,15 +66,30 @@ export type ValidationResult =
 
 const LIMITS = { short: 120, long: 2000 };
 
-/** Which fields belong to each step of the multi-step form, in order. */
+/**
+ * Which fields belong to each step of the multi-step form, in order. Name and email come first so an
+ * unfinished application is still saved as a partial lead (see app/api/apply/partial).
+ */
 export const STEPS: (keyof Application)[][] = [
+  ["fullName", "email"],
   ["ageRange"],
   ["fitnessLevel"],
-  ["helpAreas", "otherArea"],
-  ["goal"],
+  ["goal", "goalDetails"],
+  ["obstacles", "otherObstacle"],
   ["whyNow"],
-  ["fullName", "email", "phone", "instagram"],
+  ["phone", "instagram"],
 ];
+
+/** The question text for each step (used by the form and the coach emails). */
+export const QUESTIONS = {
+  contact: "Where should I send your next steps?",
+  ageRange: "What is your age range?",
+  fitnessLevel: "What best describes your current level of fitness?",
+  goal: "What's your main goal?",
+  obstacles: "What's gotten in the way before?",
+  whyNow: "What would hitting this goal change for you?",
+  phone: "Last step! What's the best number to reach you?",
+} as const;
 
 function str(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";
@@ -75,13 +102,31 @@ export function labelFor(
   return list.find((o) => o.value === value)?.label ?? value;
 }
 
+/** "Lose fat", or "Lose fat: down 20 lbs before summer" when they added details. */
+export function goalText(goal: string, details: string): string {
+  const label = goal ? labelFor(GOALS, goal) : "";
+  return [label, details].filter(Boolean).join(": ");
+}
+
+/** "Not enough time, Other (sleep)" */
+export function obstaclesText(obstacles: readonly string[], other: string): string {
+  return obstacles
+    .map((o) => (o === "other" && other ? `Other (${other})` : labelFor(OBSTACLES, o)))
+    .join(", ");
+}
+
 /** Validates untrusted input (from the browser) into a clean Application. */
 export function validateApplication(input: unknown): ValidationResult {
-  const raw = (input && typeof input === "object" ? input : {}) as Record<
-    string,
-    unknown
-  >;
+  const raw = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const errors: FieldErrors = {};
+
+  const fullName = str(raw.fullName);
+  if (fullName.length < 2 || fullName.length > LIMITS.short)
+    errors.fullName = "Please enter your full name.";
+
+  const email = str(raw.email).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254)
+    errors.email = "Please enter a valid email address.";
 
   const ageRange = str(raw.ageRange);
   if (!(AGE_RANGES as readonly string[]).includes(ageRange))
@@ -91,38 +136,28 @@ export function validateApplication(input: unknown): ValidationResult {
   if (!FITNESS_LEVELS.some((l) => l.value === fitnessLevel))
     errors.fitnessLevel = "Please choose your current fitness level.";
 
-  const helpAreas = Array.isArray(raw.helpAreas)
-    ? [...new Set(raw.helpAreas.map(str))].filter((a) =>
-        HELP_AREAS.some((h) => h.value === a),
-      )
-    : [];
-  if (helpAreas.length === 0)
-    errors.helpAreas = "Please select at least one area.";
+  const goal = str(raw.goal);
+  if (!GOALS.some((g) => g.value === goal)) errors.goal = "Please choose your main goal.";
 
-  let otherArea = str(raw.otherArea);
-  if (helpAreas.includes("other")) {
-    if (otherArea.length < 2) errors.otherArea = "Tell us what else you need help with.";
-    else if (otherArea.length > 300) errors.otherArea = "Please keep this shorter.";
+  const goalDetails = str(raw.goalDetails);
+  if (goalDetails.length > LIMITS.long) errors.goalDetails = "Please keep this shorter.";
+
+  const obstacles = Array.isArray(raw.obstacles)
+    ? [...new Set(raw.obstacles.map(str))].filter((a) => OBSTACLES.some((h) => h.value === a))
+    : [];
+  if (obstacles.length === 0) errors.obstacles = "Please select at least one.";
+
+  let otherObstacle = str(raw.otherObstacle);
+  if (obstacles.includes("other")) {
+    if (otherObstacle.length < 2) errors.otherObstacle = "Tell us what else has gotten in the way.";
+    else if (otherObstacle.length > 300) errors.otherObstacle = "Please keep this shorter.";
   } else {
-    otherArea = "";
+    otherObstacle = "";
   }
 
-  const goal = str(raw.goal);
-  if (goal.length < 3) errors.goal = "Tell us a bit about your goal.";
-  else if (goal.length > LIMITS.long) errors.goal = "Please keep this shorter.";
-
   const whyNow = str(raw.whyNow);
-  if (whyNow.length < 3) errors.whyNow = "Tell us what's motivating you now.";
-  else if (whyNow.length > LIMITS.long)
-    errors.whyNow = "Please keep this shorter.";
-
-  const fullName = str(raw.fullName);
-  if (fullName.length < 2 || fullName.length > LIMITS.short)
-    errors.fullName = "Please enter your full name.";
-
-  const email = str(raw.email).toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254)
-    errors.email = "Please enter a valid email address.";
+  if (whyNow.length < 3) errors.whyNow = "Tell us what it would change for you.";
+  else if (whyNow.length > LIMITS.long) errors.whyNow = "Please keep this shorter.";
 
   const phone = str(raw.phone);
   const digits = phone.replace(/\D/g, "");
@@ -141,19 +176,56 @@ export function validateApplication(input: unknown): ValidationResult {
   return {
     ok: true,
     data: {
-      ageRange: ageRange as AgeRange,
-      fitnessLevel: fitnessLevel as FitnessLevel,
-      helpAreas: helpAreas as HelpArea[],
-      otherArea,
-      goal,
-      whyNow,
       fullName,
       email,
+      ageRange: ageRange as AgeRange,
+      fitnessLevel: fitnessLevel as FitnessLevel,
+      goal: goal as Goal,
+      goalDetails,
+      obstacles: obstacles as Obstacle[],
+      otherObstacle,
+      whyNow,
       phone,
       instagram,
       source,
     },
   };
+}
+
+/** Whatever someone has answered so far, cleaned up (unknown answers dropped, text trimmed and capped). */
+export type PartialApplication = Partial<Omit<Application, "obstacles">> & { obstacles?: Obstacle[] } & {
+  fullName: string;
+  email: string;
+};
+
+export function cleanPartial(input: unknown): PartialApplication | null {
+  const raw = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+  const fullName = str(raw.fullName).slice(0, LIMITS.short);
+  const email = str(raw.email).toLowerCase();
+  if (fullName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) return null;
+  const out: PartialApplication = { fullName, email };
+  const ageRange = str(raw.ageRange);
+  if ((AGE_RANGES as readonly string[]).includes(ageRange)) out.ageRange = ageRange as AgeRange;
+  const fitnessLevel = str(raw.fitnessLevel);
+  if (FITNESS_LEVELS.some((l) => l.value === fitnessLevel)) out.fitnessLevel = fitnessLevel as FitnessLevel;
+  const goal = str(raw.goal);
+  if (GOALS.some((g) => g.value === goal)) out.goal = goal as Goal;
+  const goalDetails = str(raw.goalDetails).slice(0, LIMITS.long);
+  if (goalDetails) out.goalDetails = goalDetails;
+  if (Array.isArray(raw.obstacles)) {
+    const obs = [...new Set(raw.obstacles.map(str))].filter((a) => OBSTACLES.some((h) => h.value === a)) as Obstacle[];
+    if (obs.length) out.obstacles = obs;
+  }
+  const otherObstacle = str(raw.otherObstacle).slice(0, 300);
+  if (otherObstacle && out.obstacles?.includes("other")) out.otherObstacle = otherObstacle;
+  const whyNow = str(raw.whyNow).slice(0, LIMITS.long);
+  if (whyNow) out.whyNow = whyNow;
+  const phone = str(raw.phone).slice(0, 30);
+  if (phone) out.phone = phone;
+  const ig = str(raw.instagram).replace(/^@+/, "");
+  if (/^[A-Za-z0-9._]{1,30}$/.test(ig)) out.instagram = `@${ig}`;
+  out.source = str(raw.source).slice(0, 60) || "Main Website";
+  return out;
 }
 
 /** Turns a ?source=instagram style tag into a readable label. */

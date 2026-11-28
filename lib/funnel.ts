@@ -8,7 +8,7 @@ import { cleanAttribution } from "./attribution";
 const FUNNEL_URL = process.env.FUNNEL_SUPABASE_URL || "https://bcwytsuqudwghxctxoef.supabase.co";
 const FUNNEL_KEY = process.env.FUNNEL_SUPABASE_KEY || "sb_publishable_OS3v8A4s959sEhvBx-aHZw_soV8aCHN";
 
-export type FunnelKind = "calculator" | "application" | "meal_plan" | "grocery_list" | "blueprint";
+export type FunnelKind = "calculator" | "application" | "application_partial" | "meal_plan" | "grocery_list" | "blueprint";
 
 export async function recordFunnelLead(
   kind: FunnelKind,

@@ -6,42 +6,46 @@ import Link from "next/link";
 import {
   AGE_RANGES,
   FITNESS_LEVELS,
-  HELP_AREAS,
+  GOALS,
+  OBSTACLES,
+  QUESTIONS,
   STEPS,
   validateApplication,
   type FieldErrors,
 } from "@/lib/application";
 
-// One question per screen. Single-choice questions advance on tap; the rest
-// have a Continue button. Contact details come last, once people are invested.
+// One question per screen. Name + email come first and are saved right away as a partial lead
+// (app/api/apply/partial), then every later screen updates it. Single-choice questions advance on tap.
 
 type Answers = {
-  ageRange: string;
-  fitnessLevel: string;
-  helpAreas: string[];
-  otherArea: string;
-  goal: string;
-  whyNow: string;
   fullName: string;
   email: string;
+  ageRange: string;
+  fitnessLevel: string;
+  goal: string;
+  goalDetails: string;
+  obstacles: string[];
+  otherObstacle: string;
+  whyNow: string;
   phone: string;
   instagram: string;
 };
 
 const EMPTY: Answers = {
-  ageRange: "",
-  fitnessLevel: "",
-  helpAreas: [],
-  otherArea: "",
-  goal: "",
-  whyNow: "",
   fullName: "",
   email: "",
+  ageRange: "",
+  fitnessLevel: "",
+  goal: "",
+  goalDetails: "",
+  obstacles: [],
+  otherObstacle: "",
+  whyNow: "",
   phone: "",
   instagram: "",
 };
 
-const SAVE_KEY = "vf-apply-progress";
+const SAVE_KEY = "vf-apply-progress"; // also written by the Nutrition Plan Calculator to pre-fill
 const LAST = STEPS.length - 1;
 
 function errorsForStep(a: Answers, step: number): FieldErrors {
@@ -52,37 +56,79 @@ function errorsForStep(a: Answers, step: number): FieldErrors {
   return out;
 }
 
-export default function ApplyForm({ source, initialAge = "" }: { source: string; initialAge?: string }) {
+export default function ApplyForm({
+  source,
+  initialAge = "",
+  resumeId = "",
+}: {
+  source: string;
+  initialAge?: string;
+  resumeId?: string;
+}) {
   const [a, setA] = useState<Answers>(initialAge ? { ...EMPTY, ageRange: initialAge } : EMPTY);
-  const [step, setStep] = useState(initialAge ? 1 : 0);
+  const [step, setStep] = useState(0);
+  const [draftId, setDraftId] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
+  const [status, setStatus] = useState<"idle" | "saving" | "sending" | "done">("idle");
   const [formError, setFormError] = useState("");
   const [company, setCompany] = useState(""); // honeypot
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
-  // Restore progress if they refresh or come back in the same tab.
+  // Restore progress: from a "finish your application" email link (?resume=id), or the same tab after a refresh.
   useEffect(() => {
+    let saved: { a?: Partial<Answers>; step?: number; draftId?: string } | null = null;
     try {
-      const saved = JSON.parse(sessionStorage.getItem(SAVE_KEY) || "null");
-      if (saved?.a) {
-        // Coming from the homepage age buttons: keep their saved answers but use the new age.
-        setA({ ...EMPTY, ...saved.a, ...(initialAge ? { ageRange: initialAge } : {}) });
-        setStep(initialAge ? Math.max(1, Math.min(saved.step | 0, LAST)) : Math.min(Math.max(0, saved.step | 0), LAST));
-      }
+      saved = JSON.parse(sessionStorage.getItem(SAVE_KEY) || "null");
     } catch {}
+    if (saved?.a) {
+      setA({ ...EMPTY, ...saved.a, ...(initialAge ? { ageRange: initialAge } : {}) });
+      setStep(Math.min(Math.max(0, saved.step ?? 0), LAST));
+      if (saved.draftId) setDraftId(saved.draftId);
+    }
+    if (!resumeId) return;
+    fetch(`/api/apply/partial?id=${encodeURIComponent(resumeId)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { draftId: string; step: number; answers: Partial<Answers> } | null) => {
+        if (!d) return;
+        const ans = { ...EMPTY, ...d.answers };
+        if (typeof ans.instagram === "string") ans.instagram = ans.instagram.replace(/^@/, "");
+        setA(ans);
+        setDraftId(d.draftId);
+        // Back to the first question they hadn't answered yet.
+        const firstOpen = STEPS.findIndex((_, i) => Object.keys(errorsForStep(ans, i)).length > 0);
+        setStep(firstOpen === -1 ? LAST : Math.max(1, firstOpen));
+      })
+      .catch(() => {});
   }, []);
   useEffect(() => {
     if (status === "done") return;
     try {
-      sessionStorage.setItem(SAVE_KEY, JSON.stringify({ a, step }));
+      sessionStorage.setItem(SAVE_KEY, JSON.stringify({ a, step, draftId }));
     } catch {}
-  }, [a, step, status]);
+  }, [a, step, draftId, status]);
 
   function set<K extends keyof Answers>(k: K, v: Answers[K]) {
     setA((prev) => ({ ...prev, [k]: v }));
     if (errors[k as keyof FieldErrors]) setErrors((e) => ({ ...e, [k]: undefined }));
+  }
+
+  /** Saves what they've answered so far (partial lead). Returns the draft id. */
+  async function savePartial(ans: Answers, reached: number, id: string): Promise<string> {
+    try {
+      const r = await fetch("/api/apply/partial", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({ ...ans, step: reached, draftId: id || undefined, company, source, attr: readAttribution() }),
+      });
+      const json = (await r.json().catch(() => ({}))) as { draftId?: string | null };
+      if (json.draftId) {
+        setDraftId(json.draftId);
+        return json.draftId;
+      }
+    } catch {}
+    return id;
   }
 
   function goTo(n: number) {
@@ -92,25 +138,39 @@ export default function ApplyForm({ source, initialAge = "" }: { source: string;
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function next() {
+  async function next() {
     const errs = errorsForStep(a, step);
     if (Object.keys(errs).length) {
       setErrors(errs);
       return;
     }
-    goTo(Math.min(step + 1, LAST));
+    const to = Math.min(step + 1, LAST);
+    if (step === 0 && !draftId) {
+      // First screen: wait for the save so the draft exists before the next answers update it.
+      setStatus("saving");
+      await savePartial(a, to, draftId);
+      setStatus("idle");
+    } else {
+      void savePartial(a, to, draftId);
+    }
+    goTo(to);
   }
 
   // Single-choice: select, show the highlight briefly, then move on.
   function pick(k: "ageRange" | "fitnessLevel", v: string) {
-    set(k, v);
+    const updated = { ...a, [k]: v };
+    setA(updated);
+    setErrors({});
     if (advanceTimer.current) clearTimeout(advanceTimer.current);
-    advanceTimer.current = setTimeout(() => goTo(step + 1), 280);
+    advanceTimer.current = setTimeout(() => {
+      void savePartial(updated, step + 1, draftId);
+      goTo(step + 1);
+    }, 280);
   }
 
-  function toggleArea(v: string) {
-    const has = a.helpAreas.includes(v);
-    set("helpAreas", has ? a.helpAreas.filter((x) => x !== v) : [...a.helpAreas, v]);
+  function toggleObstacle(v: string) {
+    const has = a.obstacles.includes(v);
+    set("obstacles", has ? a.obstacles.filter((x) => x !== v) : [...a.obstacles, v]);
   }
 
   async function submit(e: FormEvent) {
@@ -130,7 +190,7 @@ export default function ApplyForm({ source, initialAge = "" }: { source: string;
       const r = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...a, company, source, attr: readAttribution() }),
+        body: JSON.stringify({ ...a, draftId: draftId || undefined, company, source, attr: readAttribution() }),
       });
       const json = await r.json().catch(() => ({}));
       if (r.ok) {
@@ -171,6 +231,12 @@ export default function ApplyForm({ source, initialAge = "" }: { source: string;
   const err = (k: keyof FieldErrors) =>
     errors[k] ? <p className="err" role="alert">{errors[k]}</p> : null;
   const pct = Math.round(((step + 1) / STEPS.length) * 100);
+  const terms = (
+    <>
+      <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and{" "}
+      <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+    </>
+  );
 
   return (
     <main className="wrap apply lp apply-lp">
@@ -198,8 +264,28 @@ export default function ApplyForm({ source, initialAge = "" }: { source: string;
       <form onSubmit={submit} noValidate className="step-form">
         <div className="step" key={step}>
           {step === 0 && (
+            <div>
+              <p className="q">{QUESTIONS.contact}</p>
+              <div className="field">
+                <label htmlFor="fullName">Full Name</label>
+                <input id="fullName" autoComplete="name" value={a.fullName} onChange={(e) => set("fullName", e.target.value)} placeholder="John Doe" />
+                {err("fullName")}
+              </div>
+              <div className="field">
+                <label htmlFor="email">Email Address</label>
+                <input id="email" type="email" autoComplete="email" inputMode="email" value={a.email} onChange={(e) => set("email", e.target.value)} placeholder="john@example.com" />
+                {err("email")}
+              </div>
+              <div className="hp" aria-hidden>
+                <label htmlFor="company">Company</label>
+                <input id="company" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} />
+              </div>
+            </div>
+          )}
+
+          {step === 1 && (
             <fieldset>
-              <legend className="q">What is your age range?</legend>
+              <legend className="q">{QUESTIONS.ageRange}</legend>
               <div className="choices">
                 {AGE_RANGES.map((v) => (
                   <button
@@ -217,9 +303,9 @@ export default function ApplyForm({ source, initialAge = "" }: { source: string;
             </fieldset>
           )}
 
-          {step === 1 && (
+          {step === 2 && (
             <fieldset>
-              <legend className="q">What best describes your current level of fitness?</legend>
+              <legend className="q">{QUESTIONS.fitnessLevel}</legend>
               <div className="choices">
                 {FITNESS_LEVELS.map((l) => (
                   <button
@@ -237,20 +323,55 @@ export default function ApplyForm({ source, initialAge = "" }: { source: string;
             </fieldset>
           )}
 
-          {step === 2 && (
+          {step === 3 && (
             <fieldset>
-              <legend className="q">What areas do you feel you need the most help with?</legend>
+              <legend className="q">{QUESTIONS.goal}</legend>
+              <div className="choices">
+                {GOALS.map((g) => (
+                  <button
+                    type="button"
+                    key={g.value}
+                    className={`choice ${"detail" in g ? "long" : ""} ${a.goal === g.value ? "on" : ""}`}
+                    aria-pressed={a.goal === g.value}
+                    onClick={() => set("goal", g.value)}
+                  >
+                    <span className="choice-text">
+                      <span className="choice-title">{g.label}</span>
+                      {"detail" in g && <span className="choice-detail">{g.detail}</span>}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {err("goal")}
+              <div className="other-box">
+                <label htmlFor="goalDetails">Anything more specific? <span className="muted">(Optional)</span></label>
+                <textarea
+                  id="goalDetails"
+                  rows={3}
+                  maxLength={2000}
+                  value={a.goalDetails}
+                  onChange={(e) => set("goalDetails", e.target.value)}
+                  placeholder="e.g. lose 20 lbs before summer, fit into my old suits..."
+                />
+                {err("goalDetails")}
+              </div>
+            </fieldset>
+          )}
+
+          {step === 4 && (
+            <fieldset>
+              <legend className="q">{QUESTIONS.obstacles}</legend>
               <p className="hint">Select all that apply</p>
               <div className="choices">
-                {HELP_AREAS.map((h) => {
-                  const on = a.helpAreas.includes(h.value);
+                {OBSTACLES.map((h) => {
+                  const on = a.obstacles.includes(h.value);
                   return (
                     <button
                       type="button"
                       key={h.value}
                       className={`choice multi ${on ? "on" : ""}`}
                       aria-pressed={on}
-                      onClick={() => toggleArea(h.value)}
+                      onClick={() => toggleObstacle(h.value)}
                     >
                       <span className="tick" aria-hidden>{on ? "✓" : ""}</span>
                       {h.label}
@@ -258,45 +379,27 @@ export default function ApplyForm({ source, initialAge = "" }: { source: string;
                   );
                 })}
               </div>
-              {err("helpAreas")}
-              {a.helpAreas.includes("other") && (
+              {err("obstacles")}
+              {a.obstacles.includes("other") && (
                 <div className="other-box">
-                  <label htmlFor="otherArea">What else do you need help with?</label>
+                  <label htmlFor="otherObstacle">What else has gotten in the way?</label>
                   <input
-                    id="otherArea"
+                    id="otherObstacle"
                     autoFocus
                     maxLength={300}
-                    value={a.otherArea}
-                    onChange={(e) => set("otherArea", e.target.value)}
-                    placeholder="e.g. sleep, stress, injury recovery..."
+                    value={a.otherObstacle}
+                    onChange={(e) => set("otherObstacle", e.target.value)}
+                    placeholder="e.g. travel for work, injuries, kids' schedules..."
                   />
-                  {err("otherArea")}
+                  {err("otherObstacle")}
                 </div>
               )}
             </fieldset>
           )}
 
-          {step === 3 && (
+          {step === 5 && (
             <div>
-              <label htmlFor="goal" className="q">
-                Fast-forward six to 12 months. What do you want to be able to say you achieved with your own fitness?
-              </label>
-              <textarea
-                id="goal"
-                rows={5}
-                maxLength={2000}
-                autoFocus
-                value={a.goal}
-                onChange={(e) => set("goal", e.target.value)}
-                placeholder="Describe your ideal outcome..."
-              />
-              {err("goal")}
-            </div>
-          )}
-
-          {step === 4 && (
-            <div>
-              <label htmlFor="whyNow" className="q">Why is now the right time for you to focus on this?</label>
+              <label htmlFor="whyNow" className="q">{QUESTIONS.whyNow}</label>
               <textarea
                 id="whyNow"
                 rows={5}
@@ -304,25 +407,15 @@ export default function ApplyForm({ source, initialAge = "" }: { source: string;
                 autoFocus
                 value={a.whyNow}
                 onChange={(e) => set("whyNow", e.target.value)}
-                placeholder="What's motivating you to start now..."
+                placeholder="e.g. more energy for my kids, feeling confident in photos, not dreading the beach..."
               />
               {err("whyNow")}
             </div>
           )}
 
-          {step === 5 && (
+          {step === 6 && (
             <div>
-              <p className="q">Last step! Where should we reach you?</p>
-              <div className="field">
-                <label htmlFor="fullName">Full Name</label>
-                <input id="fullName" autoComplete="name" value={a.fullName} onChange={(e) => set("fullName", e.target.value)} placeholder="John Doe" />
-                {err("fullName")}
-              </div>
-              <div className="field">
-                <label htmlFor="email">Email Address</label>
-                <input id="email" type="email" autoComplete="email" inputMode="email" value={a.email} onChange={(e) => set("email", e.target.value)} placeholder="john@example.com" />
-                {err("email")}
-              </div>
+              <p className="q">{QUESTIONS.phone}</p>
               <div className="field">
                 <label htmlFor="phone">Phone Number</label>
                 <input id="phone" type="tel" autoComplete="tel" inputMode="tel" value={a.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+1 (555) 123-4567" />
@@ -333,28 +426,19 @@ export default function ApplyForm({ source, initialAge = "" }: { source: string;
                 <input id="instagram" autoCapitalize="none" autoCorrect="off" value={a.instagram} onChange={(e) => set("instagram", e.target.value)} placeholder="@yourusername" />
                 {err("instagram")}
               </div>
-              <div className="hp" aria-hidden>
-                <label htmlFor="company">Company</label>
-                <input id="company" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} />
-              </div>
             </div>
           )}
         </div>
 
         {formError && <p className="err form-err" role="alert">{formError}</p>}
 
-        {step >= 2 && (
-          <button type="submit" className="btn-cta submit" disabled={status === "sending"}>
+        {step !== 1 && step !== 2 && (
+          <button type="submit" className="btn-cta submit" disabled={status === "sending" || status === "saving"}>
             {step === LAST ? (status === "sending" ? "Submitting…" : "Submit Application") : <>Continue <span aria-hidden>→</span></>}
           </button>
         )}
-        {step === LAST && (
-          <p className="privacy">
-            By applying, you agree to our{" "}
-            <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and{" "}
-            <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
-          </p>
-        )}
+        {step === 0 && <p className="privacy">By continuing, you agree to our {terms}.</p>}
+        {step === LAST && <p className="privacy">By applying, you agree to our {terms}.</p>}
       </form>
       </div>
     </main>

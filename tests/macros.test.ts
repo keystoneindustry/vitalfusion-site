@@ -119,7 +119,7 @@ const stepOnly = validateQuiz({ age: 30 }, ["age"]);
 assert.ok(stepOnly.ok || !("email" in stepOnly.errors));
 assert.equal(validateQuiz({ ...good, goal: "recomp", bodyFatPct: 22, pace: "aggressive" }).ok && (validateQuiz({ ...good, goal: "recomp", bodyFatPct: 22, pace: "aggressive" }) as any).data.pace, "");
 
-assert.equal(ageRangeFor(24), "23-29"); assert.equal(ageRangeFor(40), "30-40"); assert.equal(ageRangeFor(41), "40+"); assert.equal(ageRangeFor(18), "18-22"); assert.equal(ageRangeFor(17), "");
+assert.equal(ageRangeFor(24), "Under 25"); assert.equal(ageRangeFor(25), "25-34"); assert.equal(ageRangeFor(40), "35-44"); assert.equal(ageRangeFor(50), "45-54"); assert.equal(ageRangeFor(60), "55+"); assert.equal(ageRangeFor(17), "");
 assert.equal(formatDate(goalDate(14, new Date("2026-11-09T12:00:00Z"))), "February 15, 2027");
 // Goal-weight direction + maintain skips goal weight
 {

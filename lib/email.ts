@@ -1,5 +1,5 @@
 import { site } from "../content/site";
-import { FITNESS_LEVELS, HELP_AREAS, labelFor, type Application } from "./application";
+import { FITNESS_LEVELS, QUESTIONS, goalText, labelFor, obstaclesText, type Application, type PartialApplication } from "./application";
 
 function esc(s: string): string {
   return s
@@ -26,63 +26,75 @@ function section(emoji: string, title: string, body: string): string {
   <div style="background:#1b1d22;border-left:4px solid #6fa3c8;border-radius:8px;padding:16px 18px;color:#e6e6e6;font-size:15px;line-height:1.5">${body}</div>`;
 }
 
-/** Notification email sent to the coach. Mirrors the current Emergent email. */
-export function coachEmail(a: Application): { subject: string; html: string; text: string } {
-  const level = SHORT_LEVEL[a.fitnessLevel] ?? a.fitnessLevel;
-  const areas = a.helpAreas
-    .map((h) => (h === "other" && a.otherArea ? `Other (${a.otherArea})` : labelFor(HELP_AREAS, h)))
-    .join(", ");
-  const phoneHref = a.phone.replace(/[^\d+]/g, "");
-  const igHandle = a.instagram.replace(/^@/, "");
+/**
+ * Notification email sent to the coach. `partial` = they stopped partway (sent by the scheduled partial-lead alert):
+ * same layout, marked "Partial", with "—" for questions they didn't reach and how far they got.
+ */
+export function coachEmail(
+  a: Application | PartialApplication,
+  partial?: { stepReached: number; totalSteps: number; resumeUrl?: string },
+): { subject: string; html: string; text: string } {
+  const v = (x: string | undefined) => (x && x.trim() ? x : "—");
+  const level = a.fitnessLevel ? SHORT_LEVEL[a.fitnessLevel] ?? a.fitnessLevel : "";
+  const obstacles = a.obstacles?.length ? obstaclesText(a.obstacles, a.otherObstacle ?? "") : "";
+  const goal = a.goal ? goalText(a.goal, a.goalDetails ?? "") : "";
+  const phone = a.phone ?? "";
+  const phoneHref = phone.replace(/[^\d+]/g, "");
+  const ig = a.instagram ?? "";
+  const igHandle = ig.replace(/^@/, "");
+  const source = a.source || "Main Website";
+  const title = partial ? "⏳ Partial Coaching Application" : "💪 New Coaching Application";
+  const progress = partial ? `Stopped at question ${Math.min(partial.stepReached + 1, partial.totalSteps)} of ${partial.totalSteps}` : "";
 
   const html = `<!doctype html><html><body style="margin:0;background:#111;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
 <div style="max-width:560px;margin:0 auto;padding:24px 12px">
-  <div style="border-radius:16px 16px 0 0;padding:32px 24px;text-align:center;background:linear-gradient(135deg,#6a9fc6,#b9c8bd 55%,#f6e0a8)">
-    <h1 style="margin:0;font-size:30px;line-height:1.15;color:#1a1a1a">💪 New Coaching Application</h1>
+  <div style="border-radius:16px 16px 0 0;padding:32px 24px;text-align:center;background:${partial ? "linear-gradient(135deg,#8a8f99,#b9c8bd 55%,#f6e0a8)" : "linear-gradient(135deg,#6a9fc6,#b9c8bd 55%,#f6e0a8)"}">
+    <h1 style="margin:0;font-size:30px;line-height:1.15;color:#1a1a1a">${title}</h1>
     <p style="margin:10px 0 16px;color:#222;font-size:16px">Vital Fusion Coaching</p>
-    <span style="display:inline-block;background:#3a2c0b;color:#fff;font-weight:700;border-radius:999px;padding:8px 18px;font-size:14px">📍 Source: ${esc(a.source)}</span>
+    ${partial ? `<span style="display:inline-block;background:#b3261e;color:#fff;font-weight:700;border-radius:999px;padding:8px 18px;font-size:14px;margin:0 4px 8px">PARTIAL · ${esc(progress)}</span><br>` : ""}
+    <span style="display:inline-block;background:#3a2c0b;color:#fff;font-weight:700;border-radius:999px;padding:8px 18px;font-size:14px">📍 Source: ${esc(source)}</span>
   </div>
   <div style="background:#26282d;border-radius:0 0 16px 16px;padding:8px 24px 28px">
+    ${partial ? `<p style="margin:20px 0 0;color:#e6e6e6;font-size:15px;line-height:1.5">They started the application but didn't finish it. They'll get a reminder email 3 hours after they started, and another 2 days later.</p>` : ""}
     ${section(
       "👤",
       "Personal Information",
       row("Name", esc(a.fullName)) +
         row("Email", `<a href="mailto:${esc(a.email)}" style="color:#7fb2ff">${esc(a.email)}</a>`) +
-        row("Phone", `<a href="tel:${esc(phoneHref)}" style="color:#7fb2ff">${esc(a.phone)}</a>`) +
-        row(
-          "Instagram",
-          igHandle
-            ? `<a href="https://instagram.com/${esc(igHandle)}" style="color:#7fb2ff">${esc(a.instagram)}</a>`
-            : "—",
-        ) +
-        row("Age Range", esc(a.ageRange)),
+        row("Phone", phone ? `<a href="tel:${esc(phoneHref)}" style="color:#7fb2ff">${esc(phone)}</a>` : "—") +
+        row("Instagram", igHandle ? `<a href="https://instagram.com/${esc(igHandle)}" style="color:#7fb2ff">${esc(ig)}</a>` : "—") +
+        row("Age Range", esc(v(a.ageRange))),
     )}
-    ${section("🎯", "Fitness Profile", row("Fitness Level", esc(level)) + row("Areas Needing Help", esc(areas)))}
-    ${section("🚀", "6-12 Month Goal", esc(a.goal).replace(/\n/g, "<br>"))}
-    ${section("🔥", "Why Now", esc(a.whyNow).replace(/\n/g, "<br>"))}
+    ${section("🎯", "Fitness Profile", row("Fitness Level", esc(v(level))) + row("Main Goal", esc(v(goal)).replace(/\n/g, "<br>")) + row("What's Gotten in the Way", esc(v(obstacles))))}
+    ${section("🔥", "What Hitting This Goal Would Change", esc(v(a.whyNow)).replace(/\n/g, "<br>"))}
     <p style="margin:24px 0 0;color:#9aa0a6;font-size:13px">Hit reply to email ${esc(a.fullName)} directly.</p>
   </div>
 </div></body></html>`;
 
   const text = [
-    `New Coaching Application — Source: ${a.source}`,
+    `${partial ? "PARTIAL coaching application" : "New Coaching Application"} — Source: ${source}`,
+    ...(partial ? [progress] : []),
     ``,
     `Name: ${a.fullName}`,
     `Email: ${a.email}`,
-    `Phone: ${a.phone}`,
-    `Instagram: ${a.instagram || "—"}`,
-    `Age Range: ${a.ageRange}`,
-    `Fitness Level: ${labelFor(FITNESS_LEVELS, a.fitnessLevel)}`,
-    `Areas Needing Help: ${areas}`,
+    `Phone: ${v(phone)}`,
+    `Instagram: ${v(ig)}`,
+    `Age Range: ${v(a.ageRange)}`,
+    `Fitness Level: ${a.fitnessLevel ? labelFor(FITNESS_LEVELS, a.fitnessLevel) : "—"}`,
+    `Main Goal: ${v(goal)}`,
+    `What's Gotten in the Way: ${v(obstacles)}`,
     ``,
-    `6-12 Month Goal:`,
-    a.goal,
-    ``,
-    `Why Now:`,
-    a.whyNow,
+    `${QUESTIONS.whyNow}`,
+    v(a.whyNow),
   ].join("\n");
 
-  return { subject: `[Lead] 💪 New Coaching Application — ${a.fullName}`, html, text };
+  return {
+    subject: partial
+      ? `[Lead] ⏳ PARTIAL Coaching Application — ${a.fullName}`
+      : `[Lead] 💪 New Coaching Application — ${a.fullName}`,
+    html,
+    text,
+  };
 }
 
 /** Pulls the video ID out of any common YouTube link format. */
@@ -142,6 +154,10 @@ export async function sendEmail(opts: {
   replyTo?: string;
   /** Same key = Resend sends it only once (for 24 h), so a retried request can't send a duplicate. */
   idempotencyKey?: string;
+  /** Send later instead of now (ISO date). The returned id can cancel it with cancelEmail(). */
+  scheduledAt?: string;
+  /** Called with Resend's id for the email (needed to cancel a scheduled one). */
+  onId?: (id: string) => void;
 }): Promise<"sent" | "duplicate"> {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("RESEND_API_KEY is not set");
@@ -161,6 +177,7 @@ export async function sendEmail(opts: {
       html: opts.html,
       text: opts.text,
       ...(opts.replyTo ? { reply_to: opts.replyTo } : {}),
+      ...(opts.scheduledAt ? { scheduled_at: opts.scheduledAt } : {}),
     }),
   });
   // 409 with an idempotency key means this email was already sent (or is being sent) by an earlier try.
@@ -168,5 +185,20 @@ export async function sendEmail(opts: {
   if (!res.ok) {
     throw new Error(`Resend error ${res.status}: ${await res.text()}`);
   }
+  if (opts.onId) {
+    const json = (await res.json().catch(() => ({}))) as { id?: string };
+    if (json.id) opts.onId(json.id);
+  }
   return "sent";
+}
+
+/** Cancels an email scheduled with sendEmail({ scheduledAt }). Already sent or already cancelled is fine. */
+export async function cancelEmail(id: string): Promise<void> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key || !id) return;
+  const res = await fetch(`https://api.resend.com/emails/${encodeURIComponent(id)}/cancel`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}` },
+  });
+  if (!res.ok && res.status !== 404 && res.status !== 422) throw new Error(`Resend cancel error ${res.status}: ${await res.text()}`);
 }

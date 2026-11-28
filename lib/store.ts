@@ -1,4 +1,4 @@
-import type { Application } from "./application";
+import { goalText, type Application } from "./application";
 
 /** True when Supabase env vars are set; saving is skipped otherwise. */
 export function storageEnabled(): boolean {
@@ -25,9 +25,10 @@ export async function saveApplication(a: Application): Promise<void> {
     body: JSON.stringify({
       age_range: a.ageRange,
       fitness_level: a.fitnessLevel,
-      help_areas: a.helpAreas,
-      other_area: a.otherArea || null,
-      goal: a.goal,
+      // Column names kept from the first version of the form: help_areas now holds "what's gotten in the way".
+      help_areas: a.obstacles,
+      other_area: a.otherObstacle || null,
+      goal: goalText(a.goal, a.goalDetails),
       why_now: a.whyNow,
       full_name: a.fullName,
       email: a.email,

@@ -14,12 +14,13 @@ export const metadata: Metadata = {
 export default async function ApplyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ source?: string | string[]; age?: string | string[] }>;
+  searchParams: Promise<{ source?: string | string[]; age?: string | string[]; resume?: string | string[] }>;
 }) {
-  const { source, age } = await searchParams;
+  const { source, age, resume } = await searchParams;
   const tag = Array.isArray(source) ? source[0] : source;
-  // ?age=23-29 comes from tapping an age on the homepage: skip to question 2.
+  // ?age=35-44 pre-picks an age range. ?resume=<id> comes from the "finish your application" emails.
   const ageParam = Array.isArray(age) ? age[0] : age;
   const initialAge = (AGE_RANGES as readonly string[]).includes(ageParam ?? "") ? ageParam! : "";
-  return <ApplyForm source={sourceLabel(tag)} initialAge={initialAge} />;
+  const resumeId = (Array.isArray(resume) ? resume[0] : resume) ?? "";
+  return <ApplyForm source={sourceLabel(tag)} initialAge={initialAge} resumeId={/^[0-9a-f-]{36}$/i.test(resumeId) ? resumeId : ""} />;
 }

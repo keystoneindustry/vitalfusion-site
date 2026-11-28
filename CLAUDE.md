@@ -95,7 +95,20 @@ is not a developer; explain changes plainly and keep the site simple.
   Tracking links: `/macros?source=<platform>` and `/?source=<platform>` (instagram, youtube, facebook, tiktok).
 - Old Emergent URLs (/application, /vital-method-application) redirect in `next.config.mjs`.
 - The application (`app/apply/ApplyForm.tsx`) is multi-step, one question per screen; step order
-  is `STEPS` in `lib/application.ts`. Picking "Other" reveals a required text box (`otherArea`).
+  is `STEPS` in `lib/application.ts` (Nov 28, 2026): name + email ("Where should I send your next steps?") → age range
+  (Under 25 / 25-34 / 35-44 / 45-54 / 55+) → fitness level → main goal (tap: lose fat / build muscle / recomp / get back in
+  shape, plus optional details) → "What's gotten in the way before?" (multi; "Other" reveals a required text box,
+  `otherObstacle`) → "What would hitting this goal change for you?" → phone + Instagram (optional).
+  Partial leads: after screen 1 and every screen after, the form posts to `/api/apply/partial`, which saves the answers
+  so far in the coaching app's Supabase (table `application_drafts`, token-checked functions save/get/mark_application_draft,
+  `lib/drafts.ts`, FUNNEL_TOKEN), and the first time saves an `application_partial` funnel lead (production only) and sends
+  `application.started` {first_name, resume_url} to Resend (Automation "Finish your application (3 hours, then 2 days)",
+  templates "Finish application 1/2", copies + generator in `docs/email-templates/application/`, stopped by
+  `coaching.applied`, duplicate guard contact property `application_sequence = started`). Every save re-schedules a
+  "⏳ PARTIAL Coaching Application" alert to the coach (same layout as the lead email, `coachEmail(a, { stepReached })`)
+  for 30 minutes after their latest answer (Resend scheduled email; id stored on the draft); `/api/apply` cancels it and
+  marks the draft completed when they finish. `/apply?resume=<draft id>` (the emails' button) reloads their answers and
+  opens the first unanswered question. Old Supabase `applications` columns are reused (help_areas = obstacles).
 - Application questions live only in `lib/application.ts`; the form, validation and
   email all read from it.
 - Run `npm test` after touching `lib/`. Run `npm run build` before pushing.

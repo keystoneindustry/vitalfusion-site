@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { validateApplication } from "@/lib/application";
-import { applicantEmail, coachEmail, sendEmail } from "@/lib/email";
+import { goalText, validateApplication } from "@/lib/application";
+import { applicantEmail, cancelEmail, coachEmail, sendEmail } from "@/lib/email";
+import { getDraft, isDraftId, markDraft } from "@/lib/drafts";
 import { saveApplication } from "@/lib/store";
 import { sendResendEvent } from "@/lib/resend-events";
 import { recordFunnelLead, withAttribution } from "@/lib/funnel";
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
       email: app.email,
       name: app.fullName,
       source: app.source,
-      details: { phone: app.phone, ...(app.instagram ? { instagram: app.instagram } : {}), goal: String(app.goal ?? "").slice(0, 140) },
+      details: { phone: app.phone, ...(app.instagram ? { instagram: app.instagram } : {}), goal: goalText(app.goal, app.goalDetails).slice(0, 140) },
     }, body, sourceLabel)),
   ]);
   if (funnel.status === "rejected") console.error("Funnel save failed:", funnel.reason);
@@ -75,7 +76,19 @@ export async function POST(req: Request) {
     );
   }
 
-  // Stops the macro-quiz follow-up emails for anyone who applies.
+  // Finished: mark the partial draft done and cancel the scheduled "partial application" alert to the coach.
+  const draftId = (body as Record<string, unknown>).draftId;
+  if (isDraftId(draftId)) {
+    try {
+      const d = await getDraft(draftId);
+      if (d?.coach_alert_id) await cancelEmail(d.coach_alert_id);
+      await markDraft(draftId, { completed: true });
+    } catch (e) {
+      console.error("Draft finish failed:", e);
+    }
+  }
+
+  // Stops the macro-quiz follow-up emails (and the "finish your application" emails) for anyone who applies.
   await sendResendEvent("coaching.applied", app.email).catch((e) => console.error("Applied event failed:", e));
 
   return NextResponse.json({ ok: true });

@@ -513,10 +513,11 @@ export function validateQuiz(
 
 /** Maps an exact age onto the application's age-range buttons. */
 export function ageRangeFor(age: number): string {
-  if (age > 40) return "40+";
-  if (age >= 30) return "30-40";
-  if (age >= 23) return "23-29";
-  if (age >= 18) return "18-22";
+  if (age >= 55) return "55+";
+  if (age >= 45) return "45-54";
+  if (age >= 35) return "35-44";
+  if (age >= 25) return "25-34";
+  if (age >= 18) return "Under 25";
   return "";
 }
 

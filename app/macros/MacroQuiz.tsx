@@ -276,21 +276,18 @@ export default function MacroQuiz({ source }: { source: string }) {
   }
 
   function prefillApplication(input: QuizInput) {
-    const helpAreas = new Set<string>(["diet"]);
-    if (input.goal === "muscle" || input.obstacles.some((o) => o === "program" || o === "gym")) helpAreas.add("training");
-    if (input.obstacles.some((o) => o === "accountability" || o === "consistency")) helpAreas.add("accountability");
-    const ageRange = ageRangeFor(input.age);
+    // Pre-fills the application (lib/application.ts) with what the calculator already knows.
+    const obstacles = new Set<string>(["nutrition"]);
+    if (input.obstacles.some((o) => o === "busy" || o === "gym")) obstacles.add("time");
+    if (input.obstacles.includes("consistency")) obstacles.add("consistency");
+    if (input.obstacles.includes("program")) obstacles.add("training");
+    const goal = input.goal === "lose" ? "lose_fat" : input.goal === "muscle" ? "build_muscle" : "recomp";
     try {
       sessionStorage.setItem(
         APPLY_SAVE_KEY,
         JSON.stringify({
-          a: {
-            ageRange,
-            helpAreas: [...helpAreas],
-            fullName: input.name,
-            email: input.email,
-          },
-          step: ageRange ? 1 : 0,
+          a: { fullName: input.name, email: input.email, ageRange: ageRangeFor(input.age), goal, obstacles: [...obstacles] },
+          step: 0,
         }),
       );
     } catch {}
