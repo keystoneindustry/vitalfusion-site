@@ -241,7 +241,7 @@ export const site = {
       { name: "My top 3 meals for your goal", text: "The meals I'd start with, and why each one works." },
       { name: "Tips for what gets in your way", text: "Simple fixes for the things you tell me you struggle with most." },
     ],
-    coachQuote: "These are the same formulas I use to set my coaching clients' targets.",
+    coachQuote: "This is the formula I used to go from 215 to 190 while working a full-time job.",
     leadTitle: "Where should I send your plan?",
     leadNote: "Your results show on the next screen, and I'll email you a copy.",
     resultsButton: "Show My Results →",
