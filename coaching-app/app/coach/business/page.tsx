@@ -6,6 +6,8 @@ import { loadRevenue, money, stripeConfigured, type Revenue } from "@/lib/stripe
 import { db } from "@/lib/supabase";
 import { loadUpcomingCalls } from "@/lib/cal";
 import CallSchedule from "../CallSchedule";
+import { getSettings } from "@/lib/settings";
+import PrecallForm from "./PrecallForm";
 
 export const metadata = { title: "Business · Vital Fusion" };
 
@@ -44,7 +46,7 @@ export default async function BusinessPage() {
     revenueError = true;
   }
 
-  const schedule = await loadUpcomingCalls();
+  const [schedule, settings] = await Promise.all([loadUpcomingCalls(), getSettings()]);
   const weeks = leadsByWeek(funnel, today, 8);
   const kinds = new Map<string, number>();
   for (const f of funnel) kinds.set(f.kind, (kinds.get(f.kind) ?? 0) + 1);
@@ -208,6 +210,15 @@ export default async function BusinessPage() {
         <p style={{ margin: 0 }}>
           <b>{money(Math.round(aiCost * 100) / 100)}</b> <span className="muted">estimated, for plan drafts, check-in reviews and the nutrition assistant. The exact bill is in your Anthropic console.</span>
         </p>
+      </section>
+
+      <section className="card" id="precall">
+        <h2 className="h2" style={{ marginTop: 0 }}>🎥 Strategy session reminder</h2>
+        <p className="small muted" style={{ marginTop: -4 }}>
+          About 4 hours before every strategy session booked in Cal.com, the person who booked gets an email from you with the call time (in
+          their time zone), the join link and this video. {settings.precall_video_url ? "It's on." : "It's off until you add a video."}
+        </p>
+        <PrecallForm initial={settings.precall_video_url} />
       </section>
     </>
   );

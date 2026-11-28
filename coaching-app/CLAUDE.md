@@ -309,5 +309,5 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   (`duePrecalls`; hourly job → lands ~3.5–4.5 h before; late bookings still get it if 30+ min away), claims each booking
   in `precall_emails` (booking_uid pk) and sends `precallEmail` (lib/email.ts: time in the attendee's Cal.com time zone,
   YouTube thumbnail or a button, join link, reply-to Tyler; Resend Idempotency-Key `precall-<uid>`). Video link =
-  setting `precall_video_url` (coach Settings → "Strategy session reminder", empty = off, "Send me a test email").
+  setting `precall_video_url`, edited at the bottom of the Business tab (`app/coach/business/PrecallForm.tsx` + `precall-actions.ts`; empty = off, "Send me a test email"); the coach Settings form never touches it.
   The cron's JSON response includes `precall` (visible in Supabase `net._http_response`). Tests `tests/precall.test.ts`.
