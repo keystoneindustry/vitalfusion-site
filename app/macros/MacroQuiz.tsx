@@ -402,17 +402,59 @@ export default function MacroQuiz({ source }: { source: string }) {
     );
   }
 
-  /* ───────── Intro ───────── */
+  /* ───────── Intro (same look as the Blueprint sign-up page: .bp styles in globals.css) ───────── */
   if (!started) {
+    const start = () => { setStarted(true); window.scrollTo(0, 0); };
     return (
-      <main className="wrap macros macros-intro lp apply-lp macros-lp">
-        <p className="kicker">{site.brand}</p>
-        <h1 className="display"><Rich text={q.title} /></h1>
-        <p className="lead">{q.intro}</p>
-        <button type="button" className="btn-cta" onClick={() => setStarted(true)}>
-          {q.startButton}
-        </button>
-        <p className="hero-note">{q.note}</p>
+      <main className="wrap macros lp apply-lp macros-lp bp">
+        <div className="bp-grid" aria-hidden />
+        <header className="bp-hero">
+          <p className="bp-pill"><span aria-hidden />{q.pill}</p>
+          <h1 className="bp-title">Nutrition Plan <em>Calculator</em></h1>
+          <p className="lead">{q.intro}</p>
+          <button type="button" className="btn-cta bp-top-cta" onClick={start}>{q.startButton}</button>
+        </header>
+
+        <div className="bp-preview" aria-hidden>
+          <p className="bp-preview-title">Your daily targets</p>
+          <div className="bp-preview-cal"><span className="mp-blur">2,150</span><small>calories</small></div>
+          <div className="bp-preview-macros">
+            {["Protein", "Carbs", "Fat"].map((m, i) => (
+              <div key={m}><span className="mp-blur">{["170 g", "215 g", "68 g"][i]}</span><small>{m}</small></div>
+            ))}
+          </div>
+          <p className="bp-preview-note">Your numbers show up here</p>
+        </div>
+
+        <div className="bp-stats">
+          {q.stats.map((st) => (
+            <div key={st.label} className="bp-stat"><b>{st.value}</b><span>{st.label}</span></div>
+          ))}
+        </div>
+
+        <h2 className="bp-h2">What you <em>get</em></h2>
+        <ol className="bp-list">
+          {q.gets.map((g, i) => (
+            <li key={g.name} className="bp-item">
+              <span className="bp-num" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
+              <div className="bp-item-body bp-item-plain">
+                <p className="bp-item-name">{g.name}</p>
+                <p className="bp-item-text">{g.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="bp-coach">
+          <img src="/images/email/tyler-work.jpg" alt="Tyler" width={520} height={682} loading="lazy" />
+          <div>
+            <p className="bp-coach-quote">{q.coachQuote}</p>
+            <p className="bp-coach-name">Tyler · {site.brand}</p>
+          </div>
+        </div>
+
+        <button type="button" className="btn-cta bp-bottom-cta" onClick={start}>{q.startButton}</button>
+        <p className="hero-note bp-center">{q.note}</p>
       </main>
     );
   }

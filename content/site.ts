@@ -226,6 +226,22 @@ export const site = {
     intro: "Answer a few quick questions and get your daily calories, protein, carbs and fat, plus a sample day of meals built around foods you love.",
     startButton: "Build My Nutrition Plan →",
     note: "Takes about 60 seconds · 100% free",
+    // Intro screen (same look as the Blueprint sign-up page).
+    pill: "Free tool · Takes about 60 seconds",
+    stats: [
+      { value: "60", label: "Seconds to finish" },
+      { value: "4", label: "Daily targets" },
+      { value: "3", label: "Go-to meals" },
+      { value: "$0", label: "Cost" },
+    ],
+    gets: [
+      { name: "Your daily targets", text: "Calories, protein, carbs and fat, worked out from your body, your goal and how active you are." },
+      { name: "Your goal date", text: "A realistic date for hitting your goal weight, if you're losing fat or building muscle." },
+      { name: "A sample day of meals", text: "A full day of eating that hits your numbers, built around foods you pick." },
+      { name: "My top 3 meals for your goal", text: "The meals I'd start with, and why each one works." },
+      { name: "Tips for what gets in your way", text: "Simple fixes for the things you tell me you struggle with most." },
+    ],
+    coachQuote: "These are the same formulas I use to set my coaching clients' targets.",
     leadTitle: "Where should I send your plan?",
     leadNote: "Your results show on the next screen, and I'll email you a copy.",
     resultsButton: "Show My Results →",

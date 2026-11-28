@@ -703,6 +703,22 @@ body:has(.apply-lp) {
   .bp-stat span { font-size: 11px; }
 }
 
+/* Nutrition Plan Calculator intro (/macros) reuses the .bp look; these are its own pieces. */
+.bp-preview { max-width: 340px; margin: 30px auto 26px; padding: 20px 20px 16px; border-radius: 20px; text-align: center; border: 1px solid transparent;
+  background: linear-gradient(#131822, #131822) padding-box, linear-gradient(160deg, rgba(143, 189, 223, 0.9), rgba(143, 189, 223, 0.12) 45%, rgba(143, 189, 223, 0.5)) border-box;
+  box-shadow: 0 30px 80px -30px rgba(106, 159, 198, 0.85); transform: rotate(-2deg); }
+.bp-preview-title { margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-hi); }
+.bp-preview-cal span { display: block; font-size: 54px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
+.bp-preview small { display: block; margin-top: 4px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.bp-preview-macros { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--lp-line); }
+.bp-preview-macros span { display: block; font-size: 22px; font-weight: 800; }
+.bp-preview-macros div + div { border-left: 1px solid var(--lp-line); }
+.bp-preview .mp-blur { filter: blur(7px); user-select: none; }
+.bp-preview-note { margin: 14px 0 0; font-size: 13px; color: var(--text-2); }
+.bp-item-plain { padding-bottom: 14px; }
+.bp-item-plain .bp-item-name { margin: 0 0 4px; }
+.bp-item-text { margin: 0; color: var(--text-2); font-size: 15px; line-height: 1.45; }
+
 /* Terms / Privacy (hidden pages, linked from the footer) */
 .footer-legal { margin: 10px 0 6px; }
 .footer-legal a { color: var(--text-2, #c9ced6); text-decoration: underline; }
