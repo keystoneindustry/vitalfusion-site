@@ -371,7 +371,7 @@ export default function MacroQuiz({ source }: { source: string }) {
               <p className="m-comp-big">About {comp.goalWeightLb} lbs at {comp.targetPct}% body fat</p>
               <p className="m-fine">
                 {comp.fatToLoseLb > 0 ? `That's about ${comp.fatToLoseLb} lb of fat gone while you keep, or add to, the muscle you have. ` : ""}
-                The scale won&apos;t move much on a recomp. Your waist, the mirror and your lifts will.
+                The scale moves slowly on a recomp. Your waist, the mirror and your lifts change first.
               </p>
             </div>
             <p className="m-fine">Estimated from the body type you picked, so treat it as a ballpark.</p>
@@ -381,7 +381,7 @@ export default function MacroQuiz({ source }: { source: string }) {
         {date && (
           <section className="m-date">
             <p className="m-date-label">At this pace, you could reach</p>
-            <p className="m-date-big">{comp ? "about " : ""}{input.goalWeightLb} lbs by {date}</p>
+            <p className="m-date-big">{comp ? "About " : ""}{input.goalWeightLb} lbs by {date}</p>
             <p className="m-fine">
               That&apos;s about {r.weeksToGoal} weeks{months >= 3 ? ` (around ${months} months)` : ""}. It&apos;s an estimate: progress is never a straight line, but consistency gets you there.
             </p>
