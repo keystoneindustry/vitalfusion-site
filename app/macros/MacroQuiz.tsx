@@ -5,7 +5,6 @@ import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Rich from "../components/Rich";
 import SampleDayCard from "./SampleDayCard";
-import BodyFigure from "./BodyFigure";
 import { AVOID_OPTIONS, FOOD_GROUPS } from "@/lib/foods";
 import type { SampleDay } from "@/lib/sample-day";
 import { site } from "@/content/site";
@@ -602,11 +601,12 @@ export default function MacroQuiz({ source }: { source: string }) {
               <legend className="q">Which one looks most like you right now?</legend>
               <p className="hint">Tap the closest match. I&apos;ll use it to estimate your body fat and set your first target.</p>
               <div className="body-grid">
-                {(BODY_TYPES[a.sex === "female" ? "female" : "male"]).map((b, i, arr) => {
+                {(BODY_TYPES[a.sex === "female" ? "female" : "male"]).map((b) => {
                   const on = a.bodyFatPct === String(b.pct);
                   return (
                     <button type="button" key={b.pct} className={`body-card ${on ? "on" : ""}`} aria-pressed={on} aria-label={`About ${b.pct}% body fat: ${b.label}`} onClick={() => pickBody(b.pct)}>
-                      <BodyFigure sex={a.sex === "female" ? "female" : "male"} level={i / (arr.length - 1)} id={`bf${b.pct}`} />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="body-fig" src={`/images/bodytypes/${a.sex === "female" ? "f" : "m"}${b.pct}.webp`} alt="" width={360} height={480} />
                       <span className="body-pct">{b.pct}%</span>
                       <span className="body-label">{b.label}</span>
                     </button>

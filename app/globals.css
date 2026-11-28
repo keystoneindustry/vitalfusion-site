@@ -740,10 +740,10 @@ body:has(.apply-lp) {
 .macros-lp .choice.gold .badge { background: var(--gold, #ffe7ab); color: #1a1405; text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
 .macros-lp .choice.gold.on { border-color: var(--gold, #ffe7ab); background: rgba(255, 231, 171, 0.14); box-shadow: 0 0 0 1px rgba(255, 231, 171, 0.6) inset, 0 10px 28px -12px rgba(255, 231, 171, 0.7); }
 .body-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.body-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 10px; background: #11151c; border: 1px solid #242a35; border-radius: 16px; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.body-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 5px 10px; overflow: hidden; background: #11151c; border: 1px solid #242a35; border-radius: 16px; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .body-card:active { transform: scale(0.98); }
 .body-card.on { border-color: #6a9fc6; background: rgba(106, 159, 198, 0.12); box-shadow: 0 0 0 1px rgba(106, 159, 198, 0.45) inset, 0 8px 24px -12px rgba(106, 159, 198, 0.6); }
-.body-fig { width: 100%; max-width: 110px; height: auto; display: block; }
+.body-fig { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; display: block; border-radius: 11px; margin-bottom: 6px; background: #1a1d24; }
 .body-pct { font-weight: 800; font-size: 18px; line-height: 1.1; }
 .body-label { font-size: 12.5px; color: var(--text-3); line-height: 1.2; }
 .m-comp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }

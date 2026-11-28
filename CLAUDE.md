@@ -29,7 +29,7 @@ is not a developer; explain changes plainly and keep the site simple.
   fiber 14 g/1000 kcal; calorie floors; fat loss: under 16 = maintenance, 16–17 = normal deficit at their chosen pace plus an under-18 note). Goal is the first
   question and branches the funnel: Lose fat → pace question + deficit; Build muscle → +200 kcal;
   Recomp (replaced Maintain; gold "New" option) → 200 kcal under maintenance, protein 1 g/lb max 200, fat 0.3 g/lb kept between 40 and 90, rest carbs;
-  no goal-weight question: after weight they pick a drawn body type (`app/macros/BodyFigure.tsx`, `BODY_TYPES` in `lib/macros.ts`: men 12–30 %, women 18–40 %)
+  no goal-weight question: after weight they pick the body-type photo closest to them (AI-generated, faces cropped out, `public/images/bodytypes/m12.webp` … `f40.webp`; `BODY_TYPES` in `lib/macros.ts`: men 12–30 %, women 18–40 %)
   and `bodyComp()` works out lean mass and a first target weight (shown on the results page and in the results email). After obstacles come two optional food screens
   ("Which foods do you love?" chips + text, "Anything you don't eat?" chips + text; options in `lib/foods.ts`).
   Results show an AI "Your sample day" (breakfast, lunch, dinner, snack) built like the coaching app's perfect
