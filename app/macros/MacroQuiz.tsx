@@ -5,11 +5,14 @@ import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Rich from "../components/Rich";
 import SampleDayCard from "./SampleDayCard";
+import BodyFigure from "./BodyFigure";
 import { AVOID_OPTIONS, FOOD_GROUPS } from "@/lib/foods";
 import type { SampleDay } from "@/lib/sample-day";
 import { site } from "@/content/site";
 import {
   ACTIVITY_LEVELS,
+  BODY_TYPES,
+  bodyComp,
   GOALS,
   RULES,
   obstaclesFor,
@@ -40,6 +43,7 @@ type Answers = {
   heightIn: string;
   weightLb: string;
   goalWeightLb: string;
+  bodyFatPct: string;
   activity: string;
   goal: string;
   pace: string;
@@ -54,13 +58,13 @@ type Answers = {
 };
 
 const EMPTY: Answers = {
-  sex: "", age: "", heightFt: "", heightIn: "", weightLb: "", goalWeightLb: "",
+  sex: "", age: "", heightFt: "", heightIn: "", weightLb: "", goalWeightLb: "", bodyFatPct: "",
   activity: "", goal: "", pace: "", tryingFor: "", obstacles: [],
   likes: [], likesOther: "", avoid: [], avoidOther: "",
   name: "", email: "",
 };
 
-type StepId = "sex" | "age" | "height" | "weight" | "goalWeight" | "activity" | "goal" | "pace" | "trying" | "obstacles" | "likes" | "avoid" | "lead";
+type StepId = "sex" | "age" | "height" | "weight" | "goalWeight" | "bodyType" | "activity" | "goal" | "pace" | "trying" | "obstacles" | "likes" | "avoid" | "lead";
 
 const FIELDS: Record<StepId, (keyof QuizInput)[]> = {
   sex: ["sex"],
@@ -68,6 +72,7 @@ const FIELDS: Record<StepId, (keyof QuizInput)[]> = {
   height: ["heightFt"],
   weight: ["weightLb"],
   goalWeight: ["goalWeightLb"],
+  bodyType: ["bodyFatPct"],
   activity: ["activity"],
   goal: ["goal"],
   pace: ["pace"],
@@ -85,7 +90,8 @@ function stepsFor(goal: string): StepId[] {
   const s: StepId[] = ["goal"];
   if (goal === "lose") s.push("pace"); // speed question is only for fat loss
   s.push("sex", "age", "height", "weight");
-  if (goal !== "maintain") s.push("goalWeight"); // maintain has no goal weight
+  // Recomp picks a body type instead of typing a goal weight.
+  s.push(goal === "recomp" ? "bodyType" : "goalWeight");
   s.push("activity", "trying", "obstacles", "likes", "avoid", "lead");
   return s;
 }
@@ -98,7 +104,7 @@ const GOAL_WEIGHT_Q: Record<string, { q: string; hint: string; placeholder: stri
 const TRYING_Q: Record<string, string> = {
   lose: "How long have you been trying to lose the weight?",
   muscle: "How long have you been trying to build muscle?",
-  maintain: "How long have you been working on your health and fitness?",
+  recomp: "How long have you been trying to lose fat and build muscle?",
 };
 
 function newRequestId(): string {
@@ -141,11 +147,7 @@ export default function MacroQuiz({ source }: { source: string }) {
   const stepId = steps[Math.min(idx, steps.length - 1)];
   const isLast = stepId === "lead";
 
-  const payload = (ans: Answers = a) => ({
-    ...ans,
-    goalWeightLb: ans.goal === "maintain" ? ans.weightLb : ans.goalWeightLb,
-    source,
-  });
+  const payload = (ans: Answers = a) => ({ ...ans, source });
 
   function scrollTop() {
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -180,6 +182,8 @@ export default function MacroQuiz({ source }: { source: string }) {
       const ok = obstaclesFor(v).map((o) => o.value as string);
       updated.obstacles = updated.obstacles.filter((o) => ok.includes(o));
     }
+    // The body-type pictures differ for men and women, so a new sex clears the old pick.
+    if (k === "sex" && v !== a.sex) updated.bodyFatPct = "";
     setA(updated);
     setErrors({});
     if (timer.current) clearTimeout(timer.current);
@@ -187,6 +191,13 @@ export default function MacroQuiz({ source }: { source: string }) {
     const nextSteps = stepsFor(updated.goal);
     const here = nextSteps.indexOf(stepId);
     timer.current = setTimeout(() => goTo(here + 1), 260);
+  }
+
+  function pickBody(pct: number) {
+    setA((p) => ({ ...p, bodyFatPct: String(pct) }));
+    setErrors({});
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => goTo(idx + 1), 260);
   }
 
   function toggleIn(k: "likes" | "avoid", v: string) {
@@ -304,7 +315,10 @@ export default function MacroQuiz({ source }: { source: string }) {
           : `${paceLabel} fat loss · about ${weekly.toFixed(1)} lb a week`
         : input.goal === "muscle"
           ? `Build muscle · ${RULES.muscleSurplus} calories above maintenance`
-          : "Maintain your weight · maintenance calories";
+          : r.minorAtMaintenance
+            ? "Maintenance calories + high protein"
+            : `Recomp · ${RULES.recompDeficit} calories below maintenance`;
+    const comp = input.goal === "recomp" ? bodyComp(input.sex, input.weightLb, input.bodyFatPct) : null;
     const total = r.protein * 4 + r.carbs * 4 + r.fat * 9;
     const pct = (g: number, cal: number) => Math.round(((g * cal) / total) * 100);
 
@@ -344,10 +358,30 @@ export default function MacroQuiz({ source }: { source: string }) {
           <p className="m-note">Your target is set at a safe minimum, so progress will be gradual. Adding daily walks or workouts is the best way to speed it up.</p>
         )}
 
+        {comp && (
+          <section className="m-section m-comp">
+            <h2 className="m-h2">Where you are right now</h2>
+            <div className="m-comp-grid">
+              <div className="m-comp-stat"><b>~{comp.bodyFatPct}%</b><span>Body fat</span></div>
+              <div className="m-comp-stat"><b>{comp.leanLb} lb</b><span>Lean mass</span></div>
+              <div className="m-comp-stat"><b>{comp.fatLb} lb</b><span>Body fat</span></div>
+            </div>
+            <div className="m-comp-target">
+              <p className="m-comp-label">Your first target</p>
+              <p className="m-comp-big">About {comp.goalWeightLb} lbs at {comp.targetPct}% body fat</p>
+              <p className="m-fine">
+                {comp.fatToLoseLb > 0 ? `That's about ${comp.fatToLoseLb} lb of fat gone while you keep, or add to, the muscle you have. ` : ""}
+                The scale won&apos;t move much on a recomp. Your waist, the mirror and your lifts will.
+              </p>
+            </div>
+            <p className="m-fine">Estimated from the body type you picked, so treat it as a ballpark.</p>
+          </section>
+        )}
+
         {date && (
           <section className="m-date">
             <p className="m-date-label">At this pace, you could reach</p>
-            <p className="m-date-big">{input.goalWeightLb} lbs by {date}</p>
+            <p className="m-date-big">{comp ? "about " : ""}{input.goalWeightLb} lbs by {date}</p>
             <p className="m-fine">
               That&apos;s about {r.weeksToGoal} weeks{months >= 3 ? ` (around ${months} months)` : ""}. It&apos;s an estimate: progress is never a straight line, but consistency gets you there.
             </p>
@@ -461,13 +495,13 @@ export default function MacroQuiz({ source }: { source: string }) {
 
   /* ───────── Quiz ───────── */
   const pctDone = Math.round(((idx + 1) / steps.length) * 100);
-  const choice = (k: "sex" | "activity" | "goal" | "pace" | "tryingFor", list: readonly { value: string; label: string; detail?: string; badge?: string }[]) => (
+  const choice = (k: "sex" | "activity" | "goal" | "pace" | "tryingFor", list: readonly { value: string; label: string; detail?: string; badge?: string; gold?: boolean }[]) => (
     <div className="choices">
       {list.map((o) => (
         <button
           type="button"
           key={o.value}
-          className={`choice ${o.detail ? "long" : ""} ${a[k] === o.value ? "on" : ""}`}
+          className={`choice ${o.detail ? "long" : ""} ${o.gold ? "gold" : ""} ${a[k] === o.value ? "on" : ""}`}
           aria-pressed={a[k] === o.value}
           onClick={() => pick(k, o.value)}
         >
@@ -561,6 +595,26 @@ export default function MacroQuiz({ source }: { source: string }) {
               </div>
               {err("goalWeightLb")}
             </div>
+          )}
+
+          {stepId === "bodyType" && (
+            <fieldset>
+              <legend className="q">Which one looks most like you right now?</legend>
+              <p className="hint">Tap the closest match. I&apos;ll use it to estimate your body fat and set your first target.</p>
+              <div className="body-grid">
+                {(BODY_TYPES[a.sex === "female" ? "female" : "male"]).map((b, i, arr) => {
+                  const on = a.bodyFatPct === String(b.pct);
+                  return (
+                    <button type="button" key={b.pct} className={`body-card ${on ? "on" : ""}`} aria-pressed={on} aria-label={`About ${b.pct}% body fat: ${b.label}`} onClick={() => pickBody(b.pct)}>
+                      <BodyFigure sex={a.sex === "female" ? "female" : "male"} level={i / (arr.length - 1)} id={`bf${b.pct}`} />
+                      <span className="body-pct">{b.pct}%</span>
+                      <span className="body-label">{b.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {err("bodyFatPct")}
+            </fieldset>
           )}
 
           {stepId === "activity" && (

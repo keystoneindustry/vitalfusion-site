@@ -79,7 +79,7 @@ const OUTPUT: JsonSpec = {
   },
 };
 
-const GOAL_TEXT = { lose: "lose fat", muscle: "build muscle", maintain: "maintain their weight" } as const;
+const GOAL_TEXT = { lose: "lose fat", muscle: "build muscle", recomp: "body recomposition (lose fat and build muscle at about the same body weight)" } as const;
 
 export function promptText(q: QuizInput, r: MacroResults, extra = ""): string {
   return [

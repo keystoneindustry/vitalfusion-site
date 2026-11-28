@@ -249,7 +249,7 @@ export const site = {
     mealsTitle: {
       lose: "My top 3 fat-loss meals",
       muscle: "My top 3 muscle-building meals",
-      maintain: "My top 3 go-to meals",
+      recomp: "My top 3 recomp meals",
     },
     mealsSub: "These are the meals my clients eat most. They're not portioned to your macros, just great go-to options.",
     meals: [
@@ -267,10 +267,10 @@ export const site = {
             "Its extra omega-3 fats add calories and support recovery",
             "Sweet potatoes refuel your muscles with slow-digesting carbs",
           ],
-          maintain: [
-            "Lean protein plus omega-3 fats for long-term health",
-            "Sweet potatoes and vegetables add fiber for steady energy",
-            "A balanced plate that's easy to repeat all week",
+          recomp: [
+            "Lean protein to hold on to muscle while you lose fat",
+            "Sweet potatoes fuel your lifting without a lot of calories",
+            "Fiber from the vegetables keeps you full in a small deficit",
           ],
         },
       },
@@ -288,10 +288,10 @@ export const site = {
             "Slow-digesting yogurt protein makes it a great pre-bed snack",
             "Fruit, honey and almond butter add the extra calories you need to grow",
           ],
-          maintain: [
-            "A high-protein breakfast or snack that keeps you full",
-            "Probiotics in the yogurt support healthy digestion",
-            "Satisfies your sweet tooth without throwing off your week",
+          recomp: [
+            "40g+ of protein in one bowl makes your daily target easy",
+            "Filling for the calories, so the small deficit feels easy",
+            "Satisfies your sweet tooth without throwing off your day",
           ],
         },
       },
@@ -309,7 +309,7 @@ export const site = {
             "Jasmine rice is an easy, fast-digesting carb to fuel hard training",
             "Pineapple adds quick carbs and vitamin C for recovery",
           ],
-          maintain: [
+          recomp: [
             "Lean beef is high in protein, iron and B12",
             "Potatoes are filling and great fuel for your workouts",
             "Pineapple adds fiber, vitamin C and natural sweetness",

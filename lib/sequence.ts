@@ -86,16 +86,16 @@ export const MISTAKES: Record<QuizInput["goal"], { title: string; paragraphs: st
       "Weigh in weekly. If your weight isn't slowly going up, eat a bit more.",
     ],
   },
-  maintain: {
-    title: "Not noticing the slow creep",
+  recomp: {
+    title: "Dieting too hard and judging it by the scale",
     paragraphs: [
-      "Weight rarely jumps. It creeps. An extra 100–200 calories a day from snacks, drinks and bigger portions is easy to miss, and it adds up to a few pounds a year.",
-      "Most people don't notice until their clothes feel tight, and by then it feels like starting over.",
+      "A recomp only works with a small calorie cut. Slash your food like a crash diet and your body burns muscle along with the fat. You end up lighter, but soft instead of toned.",
+      "The other half: the scale barely moves on a recomp, because you're losing fat and adding muscle at the same time. Most people see the same number for three weeks, decide it isn't working, and quit right before it shows.",
     ],
     fixes: [
-      "Weigh in a few mornings a week and watch your weekly average.",
-      "If your average goes up 2 lbs, tighten things up for a week or two.",
-      "Keep your protein high. It makes it much easier to stay on track.",
+      "Stay close to your calorie target. About 200 under maintenance, not 800.",
+      "Hit your protein every day and lift at least 3 times a week, adding a rep or a little weight over time.",
+      "Track your waist, a weekly photo and your lifts. Those tell you more than the scale.",
     ],
   },
 };
@@ -137,6 +137,8 @@ export function sequencePayload(q: QuizInput, r: MacroResults, now: Date = new D
   let payoff: string;
   if (q.goal === "lose" && date)
     payoff = `Picture this: you follow this most weeks, and by ${date} you're down to ${q.goalWeightLb} lbs. Your clothes fit better, you have more energy, and you're done starting over every Monday.`;
+  else if (q.goal === "recomp")
+    payoff = "Picture this: a few months from now the scale has barely moved, but your waist is smaller, your shirts fit better through the shoulders, and you finally look like you lift.";
   else if (q.goal === "muscle" && date)
     payoff = `Picture this: you follow this most weeks, and by ${date} you're up to ${q.goalWeightLb} lbs, stronger in the gym, and your shirts fit the way you want them to.`;
   else

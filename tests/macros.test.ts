@@ -17,10 +17,24 @@ assert.equal(r.weeklyChangeLb, -1.1);          // 550 × 7 / 3500
 assert.equal(r.weeksToGoal, 14);               // 15 lb / 1.1 → 14 weeks
 console.log("180 lb man, balanced:", r);
 
-// 2) Maintain → maintenance; Build muscle → +200 and a goal date
-const keep = calculate({ ...base, goal: "maintain", pace: "", goalWeightLb: 180 });
-assert.equal(keep.calories, keep.maintenance);
-assert.equal(keep.weeksToGoal, null);
+// 2) Recomp → 200 under maintenance, 1 g/lb protein (max 200), 0.3 g/lb fat (40–90), rest carbs
+const keep = calculate({ ...base, goal: "recomp", pace: "", goalWeightLb: 171 });
+assert.equal(keep.calories, keep.maintenance - 200); // 2560
+assert.equal(keep.protein, 180);
+assert.equal(keep.fat, 54);
+assert.equal(keep.carbs, Math.floor((2560 - 180 * 4 - 54 * 9) / 4));
+assert.equal(keep.weeklyChangeLb, -0.4);
+assert.equal(keep.weeksToGoal, 23); // 9 lb at 0.4 lb a week
+{
+  const big = calculate({ ...base, goal: "recomp", pace: "", weightLb: 320, goalWeightLb: 300 });
+  assert.equal(big.protein, 200); // capped
+  assert.equal(big.fat, 90); // capped
+  const small = calculate({ ...base, sex: "female", goal: "recomp", pace: "", weightLb: 115, goalWeightLb: 110 });
+  assert.equal(small.protein, 115);
+  assert.equal(small.fat, 40); // 0.3 × 115 = 34.5 → floor of 40
+  const kid = calculate({ ...base, age: 15, goal: "recomp", pace: "" });
+  assert.equal(kid.calories, kid.maintenance); // under 16 stays at maintenance
+}
 const bulk = calculate({ ...base, goal: "muscle", pace: "", goalWeightLb: 190 });
 assert.equal(bulk.calories, bulk.maintenance + 200);
 assert.equal(bulk.weeklyChangeLb, 0.4);
@@ -103,7 +117,7 @@ const bad = validateQuiz({ age: 10, heightFt: 9, weightLb: 20 });
 assert.ok(!bad.ok && bad.errors.age?.includes("13") && bad.errors.heightFt && bad.errors.weightLb && bad.errors.email);
 const stepOnly = validateQuiz({ age: 30 }, ["age"]);
 assert.ok(stepOnly.ok || !("email" in stepOnly.errors));
-assert.equal(validateQuiz({ ...good, goal: "maintain", pace: "aggressive" }).ok && (validateQuiz({ ...good, goal: "maintain", pace: "aggressive" }) as any).data.pace, "");
+assert.equal(validateQuiz({ ...good, goal: "recomp", bodyFatPct: 22, pace: "aggressive" }).ok && (validateQuiz({ ...good, goal: "recomp", bodyFatPct: 22, pace: "aggressive" }) as any).data.pace, "");
 
 assert.equal(ageRangeFor(24), "23-29"); assert.equal(ageRangeFor(40), "30-40"); assert.equal(ageRangeFor(41), "40+"); assert.equal(ageRangeFor(18), "18-22"); assert.equal(ageRangeFor(17), "");
 assert.equal(formatDate(goalDate(14, new Date("2026-11-09T12:00:00Z"))), "February 15, 2027");
@@ -116,8 +130,17 @@ assert.equal(formatDate(goalDate(14, new Date("2026-11-09T12:00:00Z"))), "Februa
   assert.ok(!mus.ok && mus.errors.goalWeightLb?.includes("above"));
   const mus2 = validateQuiz({ ...g, goal: "muscle", weightLb: 180, goalWeightLb: 190 });
   assert.ok(mus2.ok);
-  const mnt = validateQuiz({ ...g, goal: "maintain", weightLb: 180, goalWeightLb: "" });
-  assert.ok(mnt.ok && mnt.data.goalWeightLb === 180 && mnt.data.pace === "");
+  // Recomp: no typed goal weight. The body-type pick sets it (180 lb at 22% → 140.4 lb lean → 171 lb at 18%).
+  const rc = validateQuiz({ ...g, sex: "male", goal: "recomp", weightLb: 180, goalWeightLb: "", bodyFatPct: 22 });
+  assert.ok(rc.ok && rc.data.goalWeightLb === 171 && rc.data.bodyFatPct === 22 && rc.data.pace === "");
+  const noPick = validateQuiz({ ...g, goal: "recomp", weightLb: 180, goalWeightLb: "" });
+  assert.ok(!noPick.ok && noPick.errors.bodyFatPct);
+  const wrongSet = validateQuiz({ ...g, sex: "male", goal: "recomp", weightLb: 180, bodyFatPct: 40 }); // 40% is a women's picture
+  assert.ok(!wrongSet.ok && wrongSet.errors.bodyFatPct);
+  const woman = validateQuiz({ ...g, sex: "female", goal: "recomp", weightLb: 150, bodyFatPct: 30 });
+  assert.ok(woman.ok && woman.data.goalWeightLb === 140); // 105 lb lean at 25%
+  assert.ok(validateQuiz({ ...g, goal: "maintain", weightLb: 180 }).ok === false); // the old goal is gone
+  assert.equal(validateQuiz({ ...g, goal: "lose", weightLb: 180, goalWeightLb: 170, bodyFatPct: 22 }).ok && (validateQuiz({ ...g, goal: "lose", weightLb: 180, goalWeightLb: 170, bodyFatPct: 22 }) as any).data.bodyFatPct, 0);
 }
 // Obstacles change with the goal
 import { obstaclesFor } from "../lib/macros";
@@ -191,8 +214,14 @@ import { sequencePayload, OBSTACLE_STEPS, MISTAKES } from "../lib/sequence";
     assert.ok(pl.payoff.includes("up to 190 lbs") && pl.reality.includes("week three"));
     assert.ok(pl.mistake_title.includes("Training hard"));
   }
-  const kv = validateQuiz({ ...good, goal: "maintain", goalWeightLb: "", obstacles: ["cravings"] });
-  if (kv.ok) assert.ok(sequencePayload(kv.data, calculate(kv.data)).payoff.startsWith("Picture this: a few months"));
+  const kv = validateQuiz({ ...good, goal: "recomp", bodyFatPct: 22, goalWeightLb: "", obstacles: ["cravings"] });
+  assert.ok(kv.ok);
+  if (kv.ok) {
+    const pl = sequencePayload(kv.data, calculate(kv.data));
+    assert.ok(pl.payoff.includes("the scale has barely moved"));
+    assert.ok(pl.mistake_title.includes("Dieting too hard"));
+    assert.equal(pl.goal, "Recomp");
+  }
 }
 console.log("Sequence tests passed");
 

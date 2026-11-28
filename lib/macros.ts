@@ -18,8 +18,58 @@ export const ACTIVITY_LEVELS = [
 export const GOALS = [
   { value: "lose", label: "Lose fat", detail: "Drop body fat and keep your muscle" },
   { value: "muscle", label: "Build muscle", detail: "Get bigger and stronger" },
-  { value: "maintain", label: "Maintain my weight", detail: "Stay where I am and feel my best" },
+  { value: "recomp", label: "Recomp", detail: "Lose fat and build muscle for that toned look", badge: "New", gold: true },
 ] as const;
+
+/**
+ * Body-type pictures for the recomp path: they pick the one that looks most like them.
+ * `pct` is the estimated body fat, `target` the next leaner level their first goal is based on.
+ */
+export const BODY_TYPES = {
+  male: [
+    { pct: 12, label: "Visible abs", target: 10 },
+    { pct: 15, label: "Lean", target: 12 },
+    { pct: 18, label: "Fit", target: 15 },
+    { pct: 22, label: "Average", target: 18 },
+    { pct: 25, label: "Soft", target: 20 },
+    { pct: 30, label: "Heavier", target: 25 },
+  ],
+  female: [
+    { pct: 18, label: "Very lean", target: 16 },
+    { pct: 22, label: "Lean", target: 19 },
+    { pct: 25, label: "Fit", target: 22 },
+    { pct: 30, label: "Average", target: 25 },
+    { pct: 35, label: "Soft", target: 30 },
+    { pct: 40, label: "Heavier", target: 35 },
+  ],
+} as const;
+
+export interface BodyComp {
+  bodyFatPct: number;
+  targetPct: number;
+  leanLb: number;
+  fatLb: number;
+  /** What they'd weigh at the target body fat if they keep the muscle they have. */
+  goalWeightLb: number;
+  fatToLoseLb: number;
+}
+
+/** Estimated body composition from the picture they picked. Null when the pick isn't valid. */
+export function bodyComp(sex: string, weightLb: number, pct: number): BodyComp | null {
+  const t = (BODY_TYPES[sex as keyof typeof BODY_TYPES] ?? []).find((b) => b.pct === pct);
+  if (!t || !Number.isFinite(weightLb)) return null;
+  const lean = weightLb * (1 - pct / 100);
+  const goalWeightLb = Math.round(lean / (1 - t.target / 100));
+  const fatLb = Math.round((weightLb * pct) / 100);
+  return {
+    bodyFatPct: pct,
+    targetPct: t.target,
+    leanLb: Math.round(weightLb) - fatLb,
+    fatLb,
+    goalWeightLb,
+    fatToLoseLb: Math.max(0, Math.round(weightLb) - goalWeightLb),
+  };
+}
 
 /** How hard to diet. `deficit` is the share of maintenance calories cut. */
 export const PACES = [
@@ -35,8 +85,8 @@ export const TRYING_FOR = [
   { value: "3yplus", label: "3+ years", phrase: "more than 3 years" },
 ] as const;
 
-const ALL = ["lose", "muscle", "maintain"] as const;
-const CUT = ["lose", "maintain"] as const;
+const ALL = ["lose", "muscle", "recomp"] as const;
+const CUT = ["lose", "recomp"] as const;
 const BULK = ["muscle"] as const;
 
 /** Every obstacle option. `goals` says which goal's quiz shows it. */
@@ -132,6 +182,8 @@ export interface QuizInput {
   heightIn: number;
   weightLb: number;
   goalWeightLb: number;
+  /** Recomp only: estimated body fat % from the body-type picture they picked (0 otherwise). */
+  bodyFatPct: number;
   activity: Activity;
   goal: Goal;
   pace: Pace | ""; // only for "lose"
@@ -164,6 +216,13 @@ export const RULES = {
   calorieFloor: { male: 1500, female: 1200 },
   maxDailyDeficit: 1000,
   muscleSurplus: 200,
+  // Recomp: small deficit, high protein, lower fat, the rest carbs.
+  recompDeficit: 200,
+  recompProteinPerLb: 1.0,
+  recompProteinMax: 200,
+  recompFatPerLb: 0.3,
+  recompFatMin: 40,
+  recompFatMax: 90,
   minAge: 13,
   adultAge: 18,
   // 16–17-year-olds who want fat loss get a normal deficit at the pace they pick. Under 16 stays at maintenance.
@@ -206,16 +265,17 @@ export function calculate(q: Pick<QuizInput, "sex" | "age" | "heightFt" | "heigh
 
   const isMinor = q.age < RULES.adultAge;
   const wantsLoss = q.goal === "lose";
-  const minorAtMaintenance = wantsLoss && q.age < RULES.teenDeficitAge;
-  const teenGentle = wantsLoss && isMinor && !minorAtMaintenance;
+  const isRecomp = q.goal === "recomp";
+  const minorAtMaintenance = (wantsLoss || isRecomp) && q.age < RULES.teenDeficitAge;
+  const teenGentle = (wantsLoss || isRecomp) && isMinor && !minorAtMaintenance;
 
   let calories = maintenance;
   let floorApplied = false;
   if (q.goal === "muscle") {
     calories = maintenance + RULES.muscleSurplus;
-  } else if (wantsLoss && !minorAtMaintenance) {
+  } else if ((wantsLoss || isRecomp) && !minorAtMaintenance) {
     const pct = PACES.find((p) => p.value === q.pace)?.deficit ?? PACES[1].deficit;
-    const deficit = Math.min(maintenance * pct, RULES.maxDailyDeficit);
+    const deficit = isRecomp ? RULES.recompDeficit : Math.min(maintenance * pct, RULES.maxDailyDeficit);
     calories = round10(maintenance - deficit);
     const floor = RULES.calorieFloor[q.sex];
     if (calories < floor) {
@@ -231,7 +291,7 @@ export function calculate(q: Pick<QuizInput, "sex" | "age" | "heightFt" | "heigh
   const baseLb = useGoalWeight ? q.goalWeightLb : q.weightLb;
 
   const proteinPerLb = q.goal === "muscle" ? RULES.proteinPerLbMuscle : RULES.proteinPerLb;
-  const protein = Math.min(Math.round(baseLb * proteinPerLb), RULES.proteinMax);
+  let protein = Math.min(Math.round(baseLb * proteinPerLb), RULES.proteinMax);
   const carbsFor = (p: number, f: number) => Math.floor((calories - p * 4 - f * 9) / 4);
 
   const fatIdeal = baseLb * (q.goal === "muscle" ? RULES.fatPerLbMuscle : RULES.fatPerLb);
@@ -249,12 +309,17 @@ export function calculate(q: Pick<QuizInput, "sex" | "age" | "heightFt" | "heigh
   }
   // Hard floor: fat is never below 40 g (e.g. lighter people whose 0.35 g/lb is under 40).
   fat = Math.max(fat, RULES.fatFloorMin);
+  // Recomp has its own simple rules: 1 g protein per lb (max 200), 0.3 g fat per lb (40–90), rest carbs.
+  if (isRecomp) {
+    protein = Math.min(Math.round(q.weightLb * RULES.recompProteinPerLb), RULES.recompProteinMax);
+    fat = Math.min(RULES.recompFatMax, Math.max(RULES.recompFatMin, Math.round(q.weightLb * RULES.recompFatPerLb)));
+  }
   const carbs = Math.max(0, carbsFor(protein, fat));
   const fiber = Math.round((calories / 1000) * RULES.fiberPer1000);
 
   const weeklyChangeLb = ((calories - maintenance) * 7) / 3500;
   let weeksToGoal: number | null = null;
-  if (wantsLoss && !minorAtMaintenance && weeklyChangeLb < 0 && q.goalWeightLb < q.weightLb) {
+  if ((wantsLoss || isRecomp) && !minorAtMaintenance && weeklyChangeLb < 0 && q.goalWeightLb < q.weightLb) {
     weeksToGoal = Math.ceil((q.weightLb - q.goalWeightLb) / -weeklyChangeLb);
   } else if (q.goal === "muscle" && weeklyChangeLb > 0 && q.goalWeightLb > q.weightLb) {
     weeksToGoal = Math.ceil((q.goalWeightLb - q.weightLb) / weeklyChangeLb);
@@ -380,9 +445,14 @@ export function validateQuiz(
   const tryingFor = str(raw.tryingFor) as TryingFor;
   if (check("tryingFor") && !TRYING_FOR.some((t) => t.value === tryingFor)) errors.tryingFor = "Please choose one.";
 
-  // Maintain has no goal-weight question: goal weight = current weight.
-  const goalWeightLb = goal === "maintain" ? weightLb : num(raw.goalWeightLb);
-  if (check("goalWeightLb") && goal !== "maintain") {
+  // Recomp has no goal-weight question: they pick a body type and the goal weight is worked out from it.
+  const isRecomp = goal === "recomp";
+  const bodyFatPct = isRecomp ? Math.round(num(raw.bodyFatPct)) : 0;
+  const comp = isRecomp ? bodyComp(sex, weightLb, bodyFatPct) : null;
+  if (check("bodyFatPct") && isRecomp && !(BODY_TYPES[sex as keyof typeof BODY_TYPES] ?? []).some((b) => b.pct === bodyFatPct))
+    errors.bodyFatPct = "Please pick the one that looks most like you.";
+  const goalWeightLb = isRecomp ? (comp?.goalWeightLb ?? weightLb) : num(raw.goalWeightLb);
+  if (check("goalWeightLb") && !isRecomp) {
     if (!Number.isFinite(goalWeightLb) || goalWeightLb < 80 || goalWeightLb > 700)
       errors.goalWeightLb = "Please enter your goal weight in pounds.";
     else if (Number.isFinite(weightLb) && goal === "lose" && goalWeightLb >= weightLb)
@@ -424,6 +494,7 @@ export function validateQuiz(
       heightIn: hIn,
       weightLb: Math.round(weightLb * 10) / 10,
       goalWeightLb: Math.round(goalWeightLb * 10) / 10,
+      bodyFatPct,
       activity,
       goal,
       pace,

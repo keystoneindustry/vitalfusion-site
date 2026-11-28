@@ -28,7 +28,9 @@ is not a developer; explain changes plainly and keep the site simple.
   protein 0.9 g/lb (1.0 for build muscle) max 180; fat 0.35 g/lb (0.42 for build muscle) max 80, up to 100 if carbs ≥100, NEVER below 40 g; carbs ≥100 g;
   fiber 14 g/1000 kcal; calorie floors; fat loss: under 16 = maintenance, 16–17 = normal deficit at their chosen pace plus an under-18 note). Goal is the first
   question and branches the funnel: Lose fat → pace question + deficit; Build muscle → +200 kcal;
-  Maintain → maintenance, no goal-weight question. After obstacles come two optional food screens
+  Recomp (replaced Maintain; gold "New" option) → 200 kcal under maintenance, protein 1 g/lb max 200, fat 0.3 g/lb kept between 40 and 90, rest carbs;
+  no goal-weight question: after weight they pick a drawn body type (`app/macros/BodyFigure.tsx`, `BODY_TYPES` in `lib/macros.ts`: men 12–30 %, women 18–40 %)
+  and `bodyComp()` works out lean mass and a first target weight (shown on the results page and in the results email). After obstacles come two optional food screens
   ("Which foods do you love?" chips + text, "Anything you don't eat?" chips + text; options in `lib/foods.ts`).
   Results show an AI "Your sample day" (breakfast, lunch, dinner, snack) built like the coaching app's perfect
   day: Claude writes meals around their likes (`lib/sample-day.ts`, `lib/ai.ts`, needs ANTHROPIC_API_KEY), USDA

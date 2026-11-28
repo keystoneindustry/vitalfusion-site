@@ -1,6 +1,7 @@
 import { site } from "../content/site";
 import {
   ACTIVITY_LEVELS,
+  bodyComp,
   GOALS,
   OBSTACLES,
   PACES,
@@ -30,9 +31,8 @@ export function goalSummary(q: QuizInput, r: MacroResults): string {
     if (r.minorAtMaintenance) return "Maintenance calories + high protein";
     return `${labelOf(PACES, q.pace)} fat loss · about ${Math.abs(r.weeklyChangeLb).toFixed(1)} lb a week`;
   }
-  return q.goal === "muscle"
-    ? `Build muscle · ${RULES.muscleSurplus} calories above maintenance`
-    : "Maintain your weight · maintenance calories";
+  if (q.goal === "muscle") return `Build muscle · ${RULES.muscleSurplus} calories above maintenance`;
+  return r.minorAtMaintenance ? "Maintenance calories + high protein" : `Recomp · ${RULES.recompDeficit} calories below maintenance`;
 }
 
 export function goalDateText(r: MacroResults, now: Date = new Date()): string {
@@ -54,6 +54,8 @@ export function macroResultsEmail(
   const base = siteUrl.replace(/\/$/, "");
   const first = q.name.split(/\s+/)[0];
   const date = goalDateText(r);
+  const comp = q.goal === "recomp" ? bodyComp(q.sex, q.weightLb, q.bodyFatPct) : null;
+  const about = comp ? "about " : "";
   const tips = tipsFor(q.obstacles, q.avoid);
   const context = realityContext(q);
   const reality = [context, REALITY_PUNCH].filter(Boolean).join(" ");
@@ -80,7 +82,12 @@ export function macroResultsEmail(
     <p style="${P};font-size:14px;color:#a9aeb8">Plus <strong style="color:#fff">${r.fiber}g+ of fiber</strong> a day. Your maintenance is about ${r.maintenance.toLocaleString()} calories.</p>
     ${r.minorAtMaintenance ? `<p style="${P};font-size:14px">Because you're under 18, I've kept you at maintenance calories. Focus on protein, training and healthy habits instead of dieting.</p>` : ""}
     ${r.teenGentle ? `<p style="${P};font-size:14px">Because you're under 18, don't eat less than this. Your body is still growing, so focus on protein, training and healthy habits, not just the scale.</p>` : ""}
-    ${date ? `<div style="border-left:4px solid #ffe7ab;background:#1b1f27;border-radius:12px;padding:14px 16px;margin:6px 0 18px"><div style="font-size:13px;color:#a9aeb8">At this pace, you could reach</div><div style="font-size:19px;font-weight:800;margin-top:2px">${q.goalWeightLb} lbs by ${esc(date)}</div><div style="font-size:13px;color:#a9aeb8;margin-top:6px">About ${r.weeksToGoal} weeks. It's an estimate, but consistency gets you there.</div></div>` : ""}
+    ${comp ? `<h2 style="font-size:18px;margin:22px 0 10px">Where you are right now</h2>
+    <table role="presentation" width="100%" cellspacing="6" cellpadding="0" style="margin:0 0 6px"><tr>
+      ${stat("Body fat", `~${comp.bodyFatPct}%`, "#ffe7ab")}${stat("Lean mass", `${comp.leanLb} lb`, "#8ec1e6")}${stat("Body fat", `${comp.fatLb} lb`, "#b7d3b9")}
+    </tr></table>
+    <div style="background:#1b1f27;border-radius:12px;padding:14px 16px;margin:6px 0 10px"><div style="font-size:13px;color:#a9aeb8">Your first target</div><div style="font-size:19px;font-weight:800;margin-top:2px">About ${comp.goalWeightLb} lbs at ${comp.targetPct}% body fat</div><div style="font-size:13px;color:#a9aeb8;margin-top:6px">The scale won't move much on a recomp. Your waist, the mirror and your lifts will. This is estimated from the body type you picked, so treat it as a ballpark.</div></div>` : ""}
+    ${date ? `<div style="border-left:4px solid #ffe7ab;background:#1b1f27;border-radius:12px;padding:14px 16px;margin:6px 0 18px"><div style="font-size:13px;color:#a9aeb8">At this pace, you could reach</div><div style="font-size:19px;font-weight:800;margin-top:2px">${about}${q.goalWeightLb} lbs by ${esc(date)}</div><div style="font-size:13px;color:#a9aeb8;margin-top:6px">About ${r.weeksToGoal} weeks. It's an estimate, but consistency gets you there.</div></div>` : ""}
     ${
       tips.length
         ? `<h2 style="font-size:18px;margin:22px 0 10px">Based on what gets in your way</h2>${tips
@@ -119,7 +126,8 @@ export function macroResultsEmail(
     `Your nutrition plan: ${r.calories} calories a day (${goalSummary(q, r)})`,
     `Protein ${r.protein}g · Carbs ${r.carbs}g · Fat ${r.fat}g · Fiber ${r.fiber}g+`,
     `Maintenance: about ${r.maintenance} calories`,
-    ...(date ? [``, `At this pace you could reach ${q.goalWeightLb} lbs by ${date} (about ${r.weeksToGoal} weeks).`] : []),
+    ...(comp ? [``, `Where you are right now (estimated from the body type you picked): about ${comp.bodyFatPct}% body fat, ${comp.leanLb} lb lean mass, ${comp.fatLb} lb body fat.`, `Your first target: about ${comp.goalWeightLb} lbs at ${comp.targetPct}% body fat.`] : []),
+    ...(date ? [``, `At this pace you could reach ${about}${q.goalWeightLb} lbs by ${date} (about ${r.weeksToGoal} weeks).`] : []),
     ...(tips.length ? [``, `Based on what gets in your way:`, ...tips.map((t) => `- ${t.label}: ${t.tip}`)] : []),
     ``,
     ...(day ? sampleDayText(day) : fallbackMeals.length ? [`${c.mealsTitle[q.goal]}:`] : []),
@@ -154,7 +162,7 @@ export function leadRow(q: QuizInput, r: MacroResults, now: Date = new Date()): 
     "Weight (lb)": q.weightLb,
     "Goal Weight (lb)": q.goalWeightLb,
     Activity: labelOf(ACTIVITY_LEVELS, q.activity),
-    Goal: labelOf(GOALS, q.goal),
+    Goal: labelOf(GOALS, q.goal) + (q.goal === "recomp" && q.bodyFatPct ? ` (picked ~${q.bodyFatPct}% body fat)` : ""),
     Pace: q.pace ? labelOf(PACES, q.pace) : "",
     "Trying For": labelOf(TRYING_FOR, q.tryingFor),
     Obstacles: q.obstacles.map((o) => labelOf(OBSTACLES, o)).join(", "),
