@@ -4,7 +4,7 @@
  */
 export const CAL_BOOKINGS_URL = "https://app.cal.com/bookings/upcoming";
 
-export type Call = { uid: string; title: string; start: string; end: string | null; who: string; email: string | null; link: string | null };
+export type Call = { uid: string; title: string; start: string; end: string | null; who: string; email: string | null; link: string | null; timeZone: string | null };
 export type CallsResult = { connected: boolean; calls: Call[]; error: string | null };
 
 export function calConfigured(): boolean {
@@ -23,7 +23,7 @@ type ApiBooking = {
   meetingUrl?: string;
   location?: string;
   eventType?: { slug?: string; title?: string } | null;
-  attendees?: { name?: string; email?: string }[];
+  attendees?: { name?: string; email?: string; timeZone?: string }[];
 };
 
 function isUrl(v: unknown): v is string {
@@ -44,7 +44,7 @@ export function toCalls(bookings: ApiBooking[], now: Date): Call[] {
       const who = guest?.name?.trim() || guest?.email || "Someone";
       // Cal.com titles look like "Check In Call between Tyler Kendrick and John Doe": keep the call type.
       const title = (b.eventType?.title || b.title || "Call").split(/\s+between\s+/i)[0].trim() || "Call";
-      return [{ uid: String(b.uid ?? b.id ?? start), title, start: new Date(start).toISOString(), end, who, email: guest?.email ?? null, link: isUrl(b.meetingUrl) ? b.meetingUrl : isUrl(b.location) ? b.location : null }];
+      return [{ uid: String(b.uid ?? b.id ?? start), title, start: new Date(start).toISOString(), end, who, email: guest?.email ?? null, timeZone: guest?.timeZone ?? null, link: isUrl(b.meetingUrl) ? b.meetingUrl : isUrl(b.location) ? b.location : null }];
     })
     .sort((a, b) => a.start.localeCompare(b.start));
 }

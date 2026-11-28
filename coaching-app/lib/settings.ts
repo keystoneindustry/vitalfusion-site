@@ -1,6 +1,6 @@
 import { db } from "./supabase";
 
-export const SETTING_KEYS = ["welcome_video_url", "kickoff_link", "checkin_link", "default_weighin_days", "default_photo_every_weeks", "checkin_email"] as const;
+export const SETTING_KEYS = ["welcome_video_url", "kickoff_link", "checkin_link", "default_weighin_days", "default_photo_every_weeks", "checkin_email", "precall_video_url"] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
 const DEFAULTS: Record<SettingKey, string> = {
@@ -10,6 +10,7 @@ const DEFAULTS: Record<SettingKey, string> = {
   default_weighin_days: "1,3,5",
   default_photo_every_weeks: "1",
   checkin_email: "tyler@vitalfusioncoaching.com",
+  precall_video_url: "",
 };
 
 export async function getSettings(): Promise<Record<SettingKey, string>> {
@@ -56,5 +57,20 @@ export function videoEmbedUrl(url: string): string | null {
     const id = u.pathname.match(/^\/(?:share|embed)\/([a-zA-Z0-9]+)/)?.[1];
     return id ? `https://www.loom.com/embed/${id}` : null;
   }
+  return null;
+}
+
+/** The YouTube video id in a youtube.com / youtu.be / shorts link, or null. */
+export function youtubeId(url: string): string | null {
+  try {
+    const u = new URL(url.trim());
+    const host = u.hostname.replace(/^www\.|^m\./, "");
+    if (host === "youtu.be") return u.pathname.slice(1).split("/")[0] || null;
+    if (host === "youtube.com") {
+      if (u.searchParams.get("v")) return u.searchParams.get("v");
+      const m = u.pathname.match(/^\/(shorts|embed|live)\/([\w-]{6,})/);
+      if (m) return m[2];
+    }
+  } catch {}
   return null;
 }

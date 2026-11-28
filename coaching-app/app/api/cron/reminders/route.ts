@@ -1,3 +1,4 @@
+import { sendPrecallEmails } from "@/lib/precall";
 import { after } from "next/server";
 import { resendReadConfigured, syncResend } from "@/lib/resend-read";
 import { runReminders, sendReminderNow } from "@/lib/reminders";
@@ -28,7 +29,12 @@ export async function GET(request: Request): Promise<Response> {
     console.error("At-risk digest failed", err);
     return { sent: false, clients: 0 };
   });
+  // Strategy sessions starting in ~4 hours: send the pre-call video email.
+  const precall = await sendPrecallEmails().catch((err) => {
+    console.error("Pre-call emails failed", err);
+    return { error: true };
+  });
   // Keep the Lead magnets numbers fresh even when nobody opens the tab.
   if (resendReadConfigured()) after(() => syncResend().then(() => undefined));
-  return Response.json({ ...result, atRisk });
+  return Response.json({ ...result, atRisk, precall });
 }

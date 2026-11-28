@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { saveSettingsAction, type SettingsState } from "./actions";
+import PrecallTest from "./PrecallTest";
 import { parseDays, WEEKDAYS } from "@/lib/calendar";
 
 export default function SettingsForm({ initial }: { initial: Record<string, string> }) {
@@ -41,6 +42,19 @@ export default function SettingsForm({ initial }: { initial: Record<string, stri
           Every check-in email starts with <b>[Check-in]</b>, so a Gmail filter can file them into a Check-ins label.
         </span>
       </div>
+      <h3 className="builder-section" id="precall">Strategy session reminder</h3>
+      <p className="small muted" style={{ marginTop: 0 }}>
+        About 4 hours before every strategy session booked in Cal.com, the person who booked gets an email from you with the call
+        time (in their time zone), the join link and this video. Leave it empty to turn the email off.
+      </p>
+      <div className="field">
+        <label htmlFor="precall_video_url">Pre-call video link</label>
+        <input id="precall_video_url" name="precall_video_url" type="url" inputMode="url" placeholder="https://youtu.be/…" defaultValue={initial.precall_video_url} />
+        <span className="hint">
+          YouTube (Unlisted is fine), Vimeo or Loom. YouTube links show the video's picture in the email.
+        </span>
+      </div>
+      <PrecallTest enabled={Boolean(initial.precall_video_url)} />
       <h3 className="builder-section">New clients' starting schedule</h3>
       <p className="small muted" style={{ marginTop: 0 }}>
         Added when you first publish a client's plan (with a daily step goal from their onboarding answers). You can change it

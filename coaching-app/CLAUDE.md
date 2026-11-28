@@ -304,3 +304,10 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   (`byCampaign`), each ad with funnel steps + cost per step, impressions / clicks / cost per click when `ad_spend` has
   rows, lead names, and the URL-parameters line for new ads. Ad names from `ad_spend` (Meta's current name) win over the
   name the link carried.
+- Strategy session pre-call email (Nov 28): `lib/precall.ts`, run from the hourly reminders cron. Reads upcoming Cal.com
+  bookings (`loadUpcomingCalls`, CAL_API_KEY), picks strategy sessions (title contains "strateg") starting in 30 min–4.5 h
+  (`duePrecalls`; hourly job → lands ~3.5–4.5 h before; late bookings still get it if 30+ min away), claims each booking
+  in `precall_emails` (booking_uid pk) and sends `precallEmail` (lib/email.ts: time in the attendee's Cal.com time zone,
+  YouTube thumbnail or a button, join link, reply-to Tyler; Resend Idempotency-Key `precall-<uid>`). Video link =
+  setting `precall_video_url` (coach Settings → "Strategy session reminder", empty = off, "Send me a test email").
+  The cron's JSON response includes `precall` (visible in Supabase `net._http_response`). Tests `tests/precall.test.ts`.

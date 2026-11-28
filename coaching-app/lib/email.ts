@@ -1,3 +1,4 @@
+import { youtubeId } from "./settings";
 import { env } from "./env";
 
 function esc(s: string): string {
@@ -18,10 +19,16 @@ export async function sendEmail(msg: {
   text: string;
   attachments?: Attachment[];
   replyTo?: string;
+  /** Resend drops a second send with the same key (within 24 h). */
+  idempotencyKey?: string;
 }): Promise<void> {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${env.resendApiKey()}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${env.resendApiKey()}`,
+      "Content-Type": "application/json",
+      ...(msg.idempotencyKey ? { "Idempotency-Key": msg.idempotencyKey.slice(0, 256) } : {}),
+    },
     body: JSON.stringify({
       from: env.fromEmail(),
       to: [msg.to],
@@ -136,6 +143,51 @@ function card(heading: string, bodyHtml: string, footnote = ""): string {
 
 function button(label: string, link: string): string {
   return `<p style="margin:22px 0 4px"><a href="${esc(link)}" style="display:inline-block;background:#6a9fc6;color:#ffffff;font-weight:700;font-size:16px;text-decoration:none;border-radius:12px;padding:13px 24px">${esc(label)}</a></p>`;
+}
+
+/**
+ * Sent ~4 hours before a strategy session (lib/precall.ts): the time in their own time zone, and the pre-call video.
+ * YouTube links get the video's thumbnail as a tappable picture; any other link gets a button.
+ */
+export function precallEmail(o: { firstName: string; start: string; timeZone: string | null; videoUrl: string; joinUrl: string | null; title: string }) {
+  const tz = o.timeZone && isTimeZone(o.timeZone) ? o.timeZone : "America/New_York";
+  const d = new Date(o.start);
+  const time = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(d);
+  const zone = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(d).find((p) => p.type === "timeZoneName")?.value ?? "";
+  const when = `${time}${zone ? ` ${zone}` : ""}`;
+  const callName = /strateg/i.test(o.title) ? "strategy session" : "call";
+  const yt = youtubeThumb(o.videoUrl);
+  const video = yt
+    ? `<p style="margin:18px 0 6px"><a href="${esc(o.videoUrl)}" style="display:block;text-decoration:none"><img src="${esc(yt)}" width="100%" alt="Watch the pre-call video" style="display:block;width:100%;max-width:516px;border-radius:12px;border:1px solid #2a2d35"></a></p>${button("▶ Watch the video", o.videoUrl)}`
+    : button("▶ Watch the video", o.videoUrl);
+  const join = o.joinUrl ? `<p style="margin:16px 0 0">When it's time, join here: <a href="${esc(o.joinUrl)}" style="color:#6a9fc6">${esc(o.joinUrl)}</a></p>` : "";
+  return {
+    subject: `Before our call at ${time} today 🎥`,
+    html: card(
+      `Hey ${o.firstName}, see you at ${when}!`,
+      `<p style="margin:0 0 12px">Looking forward to our ${callName} today at <b>${esc(when)}</b>.</p>
+       <p style="margin:0">Before we hop on, please watch this short video. It walks you through what we'll cover so we can make the most of our time together.</p>
+       ${video}
+       ${join}
+       <p style="margin:16px 0 0">If something came up and you need a different time, just reply to this email.</p>
+       <p style="margin:12px 0 0">– Tyler</p>`,
+    ),
+    text: `Hey ${o.firstName},\n\nLooking forward to our ${callName} today at ${when}.\n\nBefore we hop on, please watch this short video. It walks you through what we'll cover so we can make the most of our time together:\n${o.videoUrl}\n${o.joinUrl ? `\nWhen it's time, join here: ${o.joinUrl}\n` : ""}\nIf something came up and you need a different time, just reply to this email.\n\n– Tyler`,
+  };
+}
+
+function isTimeZone(tz: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function youtubeThumb(url: string): string | null {
+  const id = youtubeId(url);
+  return id && /^[\w-]{6,20}$/.test(id) ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : null;
 }
 
 /** Receipt to the client with their signed agreement attached. */
