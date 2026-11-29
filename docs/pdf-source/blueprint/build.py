@@ -6,7 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "The-Blueprint.pdf")
 APPLY = "https://vitalfusioncoaching.com/apply?source=blueprint"  # straight to the application
 LOGO = "data:image/png;base64," + base64.b64encode(open(os.path.join(HERE, "vf-logo.png"), "rb").read()).decode()
-PHOTO = os.path.join(HERE, "straight-arm-pulldown.jpg")  # Tyler's photo; a placeholder shows until it exists
+PHOTO = os.path.join(HERE, "straight-arm-pulldown.jpg")
+IMG = lambda f: "data:image/jpeg;base64," + base64.b64encode(open(os.path.join(HERE, f), "rb").read()).decode()  # Tyler's photos (Nov 28)  # Tyler's photo; a placeholder shows until it exists
 DISCLAIMER = "General information, not medical advice. Check with your doctor before starting a new training, diet or supplement plan."
 
 CSS = """
@@ -77,6 +78,14 @@ td.s span { display: block; font-weight: 500; font-size: 12px; color: #5b6370 }
 .wk .rest b { color: #8a91a0 }
 .btn { display: inline-block; margin: 14px 0 10px; background: #0f1216; color: #fff; font-weight: 700; font-size: 16px; padding: 15px 28px; border-radius: 8px; text-decoration: none }
 .small { font-size: 12px; color: #6b7280 }
+.ba { display: flex; gap: 0.25in; margin: 12px 0 6px }
+.ba figure { flex: 1; margin: 0 }
+.ba img { width: 100%; height: 3.3in; object-fit: cover; display: block; border-radius: 6px }
+.ba figcaption { font-size: 12px; color: #5b6370; margin-top: 6px }
+.ba figcaption b { font-size: 20px; letter-spacing: -0.02em; margin-right: 6px }
+.side { float: right; width: 2.2in; margin: 4px 0 10px 24px }
+.side img { width: 100%; display: block; border-radius: 6px }
+.side p { font-size: 10.5px; color: #8a91a0; margin: 5px 0 0; line-height: 1.35 }
 """
 
 
@@ -118,9 +127,22 @@ overview = page(2, "Start here", '''
 <li>Before any exercise marked <b>go heavy</b>, do 1 or 2 lighter sets first. They don't count toward your sets.</li>
 <li>Each workout page has warm-up tips for that day.</li>
 </ul>
-<p>Each workout shouldn't take longer than 45 minutes. Page 7 shows two ways to fit the week around your job.</p>''')
+<p>Each workout shouldn't take longer than 45 minutes. Page 8 shows two ways to fit the week around your job.</p>''')
 
-day1 = page(3, "Training", f'''
+story = page(3, "Who made this", f'''
+<p class="eyebrow">Who made this</p><h2>I work a full-time<br>job too</h2>
+<div class="side"><img src="{IMG('tyler-sales.jpg')}"><p>Me in my work clothes. Same desk job, same long days.</p></div>
+<p class="lead">I'm Tyler, the founder of Vital Fusion Coaching.</p>
+<p>I'm not a trainer who lives in the gym. I work a full-time job in sales, 40-plus hours a week. Long days, work lunches, happy hours.</p>
+<p>On that schedule, I went from <b>215 pounds down to 190</b>. More importantly, I've kept it off.</p>
+<p>Everything in this Blueprint is built for a schedule like ours: short workouts, simple meals you can pack, and no hours in the gym.</p>
+<div style="clear:both"></div>
+<div class="ba">
+<figure><img src="{IMG('tyler-215.jpg')}"><figcaption><b>215 lbs</b>Before</figcaption></figure>
+<figure><img src="{IMG('tyler-190.jpg')}" style="object-position:center 30%"><figcaption><b>190 lbs</b>After</figcaption></figure>
+</div>''')
+
+day1 = page(4, "Training", f'''
 <p class="eyebrow">Day 1</p><h2>Chest, shoulders<br>and triceps</h2>
 <h3>Warm-up</h3>
 <ul>
@@ -140,7 +162,7 @@ day1 = page(3, "Training", f'''
 
 photo = (f'<img src="data:image/jpeg;base64,{base64.b64encode(open(PHOTO, "rb").read()).decode()}">' if os.path.exists(PHOTO)
          else '<div class="ph">Tyler\'s straight-arm pulldown photo goes here</div>')
-day2 = page(4, "Training", f'''
+day2 = page(5, "Training", f'''
 <p class="eyebrow">Day 2</p><h2>Back and biceps</h2>
 <div class="photo">{photo}<p>Straight-arm pulldown, also called a cable pullover: start (left) and finish (right).</p></div>
 <h3 style="margin-top:14px">Warm-up</h3>
@@ -160,7 +182,7 @@ day2 = page(4, "Training", f'''
     ("Hammer curl", "", "2 × 12", ""),
 ])}''')
 
-day3 = page(5, "Training", f'''
+day3 = page(6, "Training", f'''
 <p class="eyebrow">Day 3</p><h2>Legs and abs</h2>
 <h3>Warm-up</h3>
 <ul>
@@ -182,7 +204,7 @@ day3 = page(5, "Training", f'''
     ("Plank", "", "1 minute", ""),
 ])}''')
 
-cardio = page(6, "Cardio", '''
+cardio = page(7, "Cardio", '''
 <p class="eyebrow" style="font-size:20px;letter-spacing:.14em;margin-bottom:10px">Cardio</p><h2>20 minutes,<br>3 to 4 times a week</h2>
 <p class="lead">Pick one of these two.</p>
 <table><tr><th></th><th>Machine</th><th class="s">Settings</th></tr>
@@ -204,7 +226,7 @@ def wk(days):
 
 
 L1, L2, L3 = "Chest, shoulders, triceps", "Back and biceps", "Legs and abs"
-week = page(7, "Sample week", f'''
+week = page(8, "Sample week", f'''
 <p class="eyebrow">Sample week</p><h2>Two ways to fit it in</h2>
 <p class="lead">Each workout shouldn't take longer than 45 minutes. Cardio is 20 minutes. Pick the week that fits your job.</p>
 <h3 style="margin-top:30px">Option 1: Monday, Wednesday, Friday</h3>
@@ -249,7 +271,7 @@ def meal(m):
     return f'<div class="meal"><h3><small>{lab}</small>{name}</h3>{rows}</div>'
 
 
-nutrition = page(8, "Nutrition", f'''
+nutrition = page(9, "Nutrition", f'''
 <p class="eyebrow" style="margin-top:0.4in">Nutrition</p><h2>The 1,900-calorie meal plan</h2>
 <p class="lead">This meal plan is 1,900 calories, and it's made to get you shredded fast. It's not sustainable long term, but follow it exactly and you will get lean.</p>
 <p>Same four meals every day. Your whole day adds up to:</p>
@@ -257,7 +279,26 @@ nutrition = page(8, "Nutrition", f'''
 {"".join(meal(m) for m in MEALS)}
 <p class="small" style="margin-top:10px">Weigh the salmon, chicken and potatoes after cooking. On rest days, eat the pre- and post-workout meals anyway. Season everything however you like: spices, hot sauce, mustard and salsa are free.</p>''')
 
-grocery = page(9, "Nutrition", '''
+
+# From Tyler's Cronometer screenshot (Nov 28, 2026): % of the daily target for the whole meal plan.
+# B12 showed 10,429%, almost certainly a food-entry quirk, so it's shown as "100%+".
+MICROS = [("Fiber", "92%"), ("Iron", "103%"), ("Calcium", "107%"), ("Potassium", "138%"), ("Folate", "202%"), ("Vitamin A", "376%"), ("Vitamin C", "753%"), ("Vitamin B12", "100%+")]
+
+micros = page(10, "Nutrition", f'''
+<p class="eyebrow">Nutrition</p><h2>It's not just<br>protein and calories</h2>
+<p class="lead">A diet this lean can still cover your vitamins and minerals, if the foods are right. Here's what one day of the meal plan gives you, as a share of what you need each day.</p>
+<table><tr><th></th><th>Nutrient</th><th class="s">Daily target</th></tr>
+{"".join(f'<tr><td class="n">{i}</td><td class="x"><b>{n}</b></td><td class="s">{v}</td></tr>' for i, (n, v) in enumerate(MICROS, 1))}</table>
+<p class="small" style="margin-top:8px">From a Cronometer log of the full day. Your numbers will vary a little with the brands you buy and the veggies you pick.</p>
+<h3>Why these foods</h3>
+<ul>
+<li><b>Salmon</b> gives you omega-3 fats and B12.</li>
+<li><b>Greek yogurt</b> is one of your biggest sources of calcium.</li>
+<li><b>Sweet potatoes</b> bring the vitamin A, and both kinds of potatoes are high in potassium and keep you full.</li>
+<li><b>Berries and pineapple</b> bring the vitamin C.</li>
+</ul>''')
+
+grocery = page(11, "Nutrition", '''
 <p class="eyebrow">Grocery list</p><h2>What to buy<br>for one week</h2>
 <p class="lead">Everything for 7 days of the meal plan. Raw meat and fish shrink about 25% when you cook them, and these amounts already account for that.</p>
 <div class="cols"><div>
@@ -281,7 +322,7 @@ grocery = page(9, "Nutrition", '''
 </ol>
 <p>Breakfast takes two minutes: stir the protein powder into the yogurt, then add the berries, honey and almond butter. The shake and rice cakes travel well, so keep them in your gym bag.</p>''')
 
-recovery = page(10, "Recovery", '''
+recovery = page(12, "Recovery", '''
 <p class="eyebrow">Recovery</p><h2>Recovery, supplements<br>and sleep</h2>
 <p class="lead">You don't get leaner in the gym. You get leaner when you recover from it.</p>
 <h3>Recovery</h3>
@@ -302,8 +343,9 @@ recovery = page(10, "Recovery", '''
 <tr><td class="n">1</td><td class="x"><b>Magnesium glycinate</b></td><td class="s">400–600 mg</td></tr>
 <tr><td class="n">2</td><td class="x"><b>L-theanine</b></td><td class="s">400 mg</td></tr></table>''')
 
-cta = page(11, "What's next", f'''
+cta = page(13, "What's next", f'''
 <p class="eyebrow">What's next</p><h2>Want this built<br>around you?</h2>
+<div class="side" style="width:2.4in"><img src="{IMG('tyler-gym.jpg')}"></div>
 <p class="lead">The Busy Professional Blueprint works if you follow it. Following it by yourself, with a full-time job, is the hard part.</p>
 <p>With 1:1 coaching, I build the plan around your schedule and check in with you every week:</p>
 <ul>
@@ -317,7 +359,7 @@ cta = page(11, "What's next", f'''
 <p style="margin-top:40px">Tyler<br><span class="small">Vital Fusion Coaching</span></p>''')
 
 html = (f'<!doctype html><html><head><meta charset="utf-8"><title>The Busy Professional Blueprint · Vital Fusion Coaching</title>'
-        f'<style>{CSS}</style></head><body>{cover}{overview}{day1}{day2}{day3}{cardio}{week}{nutrition}{grocery}{recovery}{cta}</body></html>')
+        f'<style>{CSS}</style></head><body>{cover}{overview}{story}{day1}{day2}{day3}{cardio}{week}{nutrition}{micros}{grocery}{recovery}{cta}</body></html>')
 open(os.path.join(HERE, "blueprint.html"), "w").write(html)
 
 with sync_playwright() as p:
