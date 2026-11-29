@@ -78,9 +78,15 @@ td.s span { display: block; font-weight: 500; font-size: 12px; color: #5b6370 }
 .wk .rest b { color: #8a91a0 }
 .btn { display: inline-block; margin: 14px 0 10px; background: #0f1216; color: #fff; font-weight: 700; font-size: 16px; padding: 15px 28px; border-radius: 8px; text-decoration: none }
 .small { font-size: 12px; color: #6b7280 }
-.ba { display: flex; gap: 0.25in; margin: 12px 0 6px }
-.ba figure { flex: 1; margin: 0 }
-.ba img { width: 100%; height: 3.3in; object-fit: cover; display: block; border-radius: 6px }
+.mic { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.55in; row-gap: 18px; margin: 18px 0 6px }
+.mic div { border-top: 1.5px solid #0f1216; padding-top: 9px }
+.mic .mn { display: block; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #8a91a0 }
+.mic b { display: block; font-family: "Inter Display", Inter, sans-serif; font-size: 30px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 800; margin: 2px 0 7px }
+.mic i { display: block; height: 5px; background: #e4e7ec; border-radius: 3px; overflow: hidden }
+.mic u { display: block; height: 100%; background: #3d72a3; text-decoration: none }
+.ba { display: flex; justify-content: center; gap: 0.3in; margin: 14px 0 6px }
+.ba figure { margin: 0 }
+.ba img { height: 3.5in; width: auto; display: block; border-radius: 6px }
 .ba figcaption { font-size: 12px; color: #5b6370; margin-top: 6px }
 .ba figcaption b { font-size: 20px; letter-spacing: -0.02em; margin-right: 6px }
 .side { float: right; width: 2.2in; margin: 4px 0 10px 24px }
@@ -139,7 +145,7 @@ story = page(3, "Who made this", f'''
 <div style="clear:both"></div>
 <div class="ba">
 <figure><img src="{IMG('tyler-215.jpg')}"><figcaption><b>215 lbs</b>Before</figcaption></figure>
-<figure><img src="{IMG('tyler-190.jpg')}" style="object-position:center 30%"><figcaption><b>190 lbs</b>After</figcaption></figure>
+<figure><img src="{IMG('tyler-190.jpg')}"><figcaption><b>190 lbs</b>After</figcaption></figure>
 </div>''')
 
 day1 = page(4, "Training", f'''
@@ -286,9 +292,8 @@ MICROS = [("Fiber", "92%"), ("Iron", "103%"), ("Calcium", "107%"), ("Potassium",
 
 micros = page(10, "Nutrition", f'''
 <p class="eyebrow">Nutrition</p><h2>It's not just<br>protein and calories</h2>
-<p class="lead">A diet this lean can still cover your vitamins and minerals, if the foods are right. Here's what one day of the meal plan gives you, as a share of what you need each day.</p>
-<table><tr><th></th><th>Nutrient</th><th class="s">Daily target</th></tr>
-{"".join(f'<tr><td class="n">{i}</td><td class="x"><b>{n}</b></td><td class="s">{v}</td></tr>' for i, (n, v) in enumerate(MICROS, 1))}</table>
+<p class="lead">A diet this lean can still cover your vitamins and minerals, if the foods are right. Here's what one day of the meal plan gives you, as a share of what you need each day. A full bar means you hit 100% or more.</p>
+<div class="mic">{"".join(f'<div><span class="mn">{n}</span><b>{v}</b><i><u style="width:{min(100, int(v.strip("%+")))}%"></u></i></div>' for n, v in MICROS)}</div>
 <p class="small" style="margin-top:8px">From a Cronometer log of the full day. Your numbers will vary a little with the brands you buy and the veggies you pick.</p>
 <h3>Why these foods</h3>
 <ul>
