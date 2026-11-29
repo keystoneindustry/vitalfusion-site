@@ -1,4 +1,4 @@
-// Free "The Busy Professional Blueprint" guide (/blueprint): 3-day training split, cardio, the 1,800-calorie 9-to-5 meal plan with a
+// Free "The Busy Professional Blueprint" guide (/blueprint): 3-day training split, cardio, the 1,900-calorie meal plan with a
 // grocery list, recovery and supplements, for men working a full-time job. Same flow as the grocery list:
 // name + email, instant PDF download, a copy by email, follow-ups on day 2, 4, 7, 10 and 14 (Resend Automation
 // on the event below), lead saved for the dashboard.
@@ -13,7 +13,7 @@ export const BLUEPRINT = {
     { value: "3", label: "Gym days a week" },
     { value: "45", label: "Minute workouts" },
     { value: "20", label: "Minute cardio" },
-    { value: "1,800", label: "Calories a day" },
+    { value: "1,900", label: "Calories a day" },
   ],
   // The page shows these with the right-hand detail blurred, as a teaser.
   sections: [
@@ -21,7 +21,7 @@ export const BLUEPRINT = {
     { label: "Day 2", name: "Back and biceps", items: [["Lat pulldown", "3 × 12"], ["Seated cable row", "3 × 10"], ["Straight-arm pulldown", "3 × 12"], ["Rear delt fly", "3 × 12"], ["Barbell biceps curl", "2 × 12"], ["Hammer curl", "2 × 12"]] },
     { label: "Day 3", name: "Legs and abs", items: [["Leg press", "3 × 10"], ["Leg extension", "3 × 10"], ["Leg curl", "3 × 10"], ["Ab circuit", "3 rounds"]] },
     { label: "Cardio", name: "The fastest way to get shredded", items: [["How often", "3 times"], ["How long", "20 min"], ["Machine and settings", "Incline 10"]] },
-    { label: "Nutrition", name: "1,800-calorie meal plan", items: [["4 meals with exact amounts", "550 cal"], ["Grocery list for the week", "7 days"], ["Meal prep steps", "2 days"]] },
+    { label: "Nutrition", name: "1,900-calorie meal plan", items: [["4 meals with exact amounts", "175 g protein"], ["Grocery list for the week", "7 days"], ["Meal prep steps", "2 days"]] },
     { label: "Recovery", name: "Supplements and sleep", items: [["Daily supplements", "5 g a day"], ["What to take before bed", "400 mg"]] },
   ],
 } as const;
@@ -74,7 +74,7 @@ export function blueprintEmail(lead: BlueprintLead, siteUrl: string): { subject:
 <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
 <tr><td bgcolor="#ffffff" style="background-color:#ffffff;border-radius:12px;padding-top:28px;padding-bottom:28px;padding-left:24px;padding-right:24px;">
 <p style="${P}">Hi ${name},</p>
-<p style="${P}">Here's The Busy Professional Blueprint. It has your 3-day training split, cardio, the 1,800-calorie meal plan with a grocery list, and what to take for recovery and sleep.</p>
+<p style="${P}">Here's The Busy Professional Blueprint. It has your 3-day training split, cardio, the 1,900-calorie meal plan with a grocery list, and what to take for recovery and sleep.</p>
 <table cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;"><tr><td bgcolor="#5a8bb3" style="background-color:#5a8bb3;border-radius:10px;">
 <a href="${pdfUrl}" style="display:inline-block;padding-top:14px;padding-bottom:14px;padding-left:24px;padding-right:24px;font-family:Arial, Helvetica, sans-serif;font-size:16px;line-height:20px;font-weight:bold;color:#ffffff;text-decoration:none;">Download the Blueprint (PDF) &rarr;</a>
 </td></tr></table>
@@ -94,7 +94,7 @@ ${steps.map((s, i) => `<p style="margin-top:0;margin-bottom:8px;font-family:Aria
   const text = [
     `Hi ${lead.firstName || "there"},`,
     "",
-    "Here's The Busy Professional Blueprint. It has your 3-day training split, cardio, the 1,800-calorie meal plan with a grocery list, and what to take for recovery and sleep.",
+    "Here's The Busy Professional Blueprint. It has your 3-day training split, cardio, the 1,900-calorie meal plan with a grocery list, and what to take for recovery and sleep.",
     "",
     `Download the Blueprint (PDF): ${pdfUrl}`,
     "",

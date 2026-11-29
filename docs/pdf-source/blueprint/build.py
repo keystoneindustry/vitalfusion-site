@@ -46,6 +46,8 @@ td.s, th.s { text-align: right; white-space: nowrap; font-weight: 700; color: #0
 th.s { font-size: 9.5px; color: #8a91a0 }
 td.s span { display: block; font-weight: 500; font-size: 12px; color: #5b6370 }
 .big { display: flex; gap: 0.5in; margin: 14px 0 6px }
+.big.day { gap: 0.42in; margin: 4px 0 4px }
+.big.day div b { font-size: 30px }
 .big div b { display: block; font-family: "Inter Display", Inter, sans-serif; font-size: 40px; line-height: 1; letter-spacing: -0.03em; font-weight: 800 }
 .big div span { font-size: 12px; color: #5b6370 }
 .meal { margin-top: 13px }
@@ -103,7 +105,7 @@ overview = page(2, "Start here", '''
 <ol>
 <li><b>Lift 3 days a week.</b> Day 1 is chest, shoulders and triceps. Day 2 is back and biceps. Day 3 is legs and abs.</li>
 <li><b>Do cardio 3 to 4 times a week.</b> 20 minutes on the StairMaster or incline treadmill, plus a 10-minute walk after meals.</li>
-<li><b>Eat the 1,800-calorie meal plan.</b> Same four meals every day, with a grocery list for the week.</li>
+<li><b>Eat the 1,900-calorie meal plan.</b> Same four meals every day, with a grocery list for the week.</li>
 <li><b>Recover.</b> Sleep, plus a few basic supplements.</li>
 </ol>
 <p>Do all four and this is the best way to get shredded in 90 days.</p>
@@ -230,53 +232,54 @@ week = page(7, "Sample week", f'''
 <p class="small" style="margin-top:12px">Wednesday is an example. Use whichever weekday is lightest at work.</p>
 <p style="margin-top:30px">These are examples. Any 3 days work, as long as you get all 3 workouts and 3 to 4 cardio sessions in every week.</p>''')
 
+# Tyler's new plan (Nov 28, 2026). Day totals are from his Cronometer log: 1,926 calories, 175 g protein,
+# 187 g carbs, 41 g fat, 35 g fiber. Per-meal numbers aren't shown, only the day total.
 MEALS = [
-    ("Meal 1", "Overnight oats", "Make it the night before.", [("Rolled oats (dry)", "60 g · about ⅔ cup"), ("Whey protein", "1 scoop (30 g)"), ("Chia seeds", "12 g · 1 tbsp"), ("Kiwi, sliced", "1 medium"), ("Almond butter", "16 g · 1 tbsp")], (550, 38, 63, 18)),
-    ("Meal 2", "Desk lunch", "Pack it ahead.", [("Chicken breast (cooked)", "200 g · about 7 oz"), ("White rice (cooked)", "75 g · just over ⅓ cup"), ("Veggies of your choice", "150 g · about 1½ cups")], (480, 68, 32, 8)),
-    ("Meal 3", "Dinner", "", [("93/7 lean ground beef (cooked)", "150 g · about 5.3 oz"), ("Sweet potato (baked)", "200 g · 1 medium"), ("Veggies of your choice", "150 g · about 1½ cups")], (522, 48, 52, 15)),
-    ("Meal 4", "Greek yogurt bowl", "", [("2% plain Greek yogurt", "250 g · about 1 cup"), ("Mixed berries", "125 g · about ¾ cup"), ("Honey", "1 tsp")], (269, 26, 30, 5)),
+    ("Breakfast", "Greek yogurt bowl", [("Nonfat plain Greek yogurt", "300 g · about 1¼ cups"), ("Whey protein (stir it in)", "1 scoop"), ("Mixed berries", "150 g · about 1 cup"), ("Honey", "20 g · about 1 tbsp"), ("Almond butter", "25 g · about 1½ tbsp")]),
+    ("Lunch", "Salmon lunch", [("Sockeye salmon", "6 oz · 170 g"), ("Sweet potato", "250 g · about 1 large"), ("Veggies of your choice", "a handful"), ("Avocado", "60 g · just under ½")]),
+    ("Pre-workout", "Shake and rice cakes", [("Whey protein shake", "1 scoop with water"), ("Rice cakes", "6")]),
+    ("Post-workout", "Chicken and potatoes", [("Chicken breast", "5 oz · 142 g"), ("White potatoes", "250 g · about 1 large"), ("Pineapple", "100 g · about ⅔ cup"), ("Veggies of your choice", "a handful")]),
 ]
-tot = [sum(m[4][i] for m in MEALS) for i in range(4)]
-assert tot == [1821, 180, 177, 46], tot  # the 9-to-5 plan with more chicken and less rice at lunch (Tyler, Nov 26): 180 g protein
+DAY = [("1,900", "Calories"), ("175 g", "Protein"), ("187 g", "Carbs"), ("41 g", "Fat"), ("35 g", "Fiber")]
 
 
 def meal(m):
-    lab, name, note, ings, (cal, p, c, f) = m
+    lab, name, ings = m
     rows = "".join(f'<div class="ing"><span>{a}</span><span>{b}</span></div>' for a, b in ings)
-    return (f'<div class="meal"><h3><small>{lab}</small>{name}</h3>{rows}'
-            f'<p class="mac"><b>{cal} calories</b> · {p} g protein · {c} g carbs · {f} g fat</p></div>')
+    return f'<div class="meal"><h3><small>{lab}</small>{name}</h3>{rows}</div>'
 
 
 nutrition = page(8, "Nutrition", f'''
-<p class="eyebrow" style="margin-top:0.4in">Nutrition</p><h2>The 1,800-calorie meal plan</h2>
-<p class="lead">This meal plan is 1,800 calories, and it's made to get you shredded fast. It's not sustainable long term, but follow it exactly and you will get lean.</p>
-<p>Same four meals every day: about <b>1,820 calories</b> and <b>180 g of protein</b>. Amounts are cooked weights unless it says dry.</p>
+<p class="eyebrow" style="margin-top:0.4in">Nutrition</p><h2>The 1,900-calorie meal plan</h2>
+<p class="lead">This meal plan is 1,900 calories, and it's made to get you shredded fast. It's not sustainable long term, but follow it exactly and you will get lean.</p>
+<p>Same four meals every day. Your whole day adds up to:</p>
+<div class="big day">{"".join(f"<div><b>{v}</b><span>{k}</span></div>" for v, k in DAY)}</div>
 {"".join(meal(m) for m in MEALS)}
-<p class="small" style="margin-top:10px">Season everything however you like. Spices, hot sauce, mustard and salsa are free.</p>''')
+<p class="small" style="margin-top:10px">Weigh the salmon, chicken and potatoes after cooking. On rest days, eat the pre- and post-workout meals anyway. Season everything however you like: spices, hot sauce, mustard and salsa are free.</p>''')
 
 grocery = page(9, "Nutrition", '''
 <p class="eyebrow">Grocery list</p><h2>What to buy<br>for one week</h2>
-<p class="lead">Everything for 7 days of the meal plan. Raw meat shrinks about 25% when you cook it, and these amounts already account for that.</p>
+<p class="lead">Everything for 7 days of the meal plan. Raw meat and fish shrink about 25% when you cook them, and these amounts already account for that.</p>
 <div class="cols"><div>
 <h3>Protein</h3>
-<ul><li>Chicken breast: about 4 lb raw</li><li>93/7 lean ground beef: about 3 lb raw</li><li>Whey protein: 7 scoops</li><li>2% plain Greek yogurt: two 32 oz tubs</li></ul>
+<ul><li>Sockeye salmon: about 3 lb raw</li><li>Chicken breast: about 3 lb raw</li><li>Whey protein: 14 scoops</li><li>Nonfat plain Greek yogurt: three 32 oz tubs</li></ul>
 <h3>Carbs</h3>
-<ul><li>Rolled oats: one 18 oz canister</li><li>White rice: about ½ lb dry</li><li>Sweet potatoes: 7 medium (about 3 lb)</li></ul>
+<ul><li>Sweet potatoes: about 4 lb</li><li>White potatoes: about 4 lb</li><li>Rice cakes: 42 (about 3 bags)</li><li>Honey: one small bottle</li></ul>
 </div><div>
 <h3>Fruit and veggies</h3>
-<ul><li>Kiwis: 7</li><li>Mixed berries: about 2 lb (frozen is fine)</li><li>Veggies of your choice: about 4½ lb (fresh or frozen)</li></ul>
+<ul><li>Mixed berries: about 2½ lb (frozen is fine)</li><li>Pineapple: 1 whole, or about 1½ lb frozen chunks</li><li>Avocados: 4</li><li>Veggies of your choice: about 3 lb (fresh or frozen)</li></ul>
 <h3>Other</h3>
-<ul><li>Chia seeds: one small bag</li><li>Almond butter: one jar</li><li>Honey</li><li>Seasonings you like</li></ul>
+<ul><li>Almond butter: one jar</li><li>Seasonings you like</li></ul>
 </div></div>
 <h3 style="margin-top:30px">Prep twice a week</h3>
 <p>Sunday and Wednesday, about an hour each.</p>
 <ol>
-<li>Cook the chicken and ground beef for the next 3 to 4 days.</li>
-<li>Cook a big batch of rice and bake the sweet potatoes.</li>
+<li>Bake the salmon and chicken for the next 3 to 4 days.</li>
+<li>Bake the sweet potatoes and white potatoes.</li>
 <li>Roast or steam the veggies. Frozen bags save time.</li>
-<li>Pack lunches (chicken, rice, veggies) and dinners (beef, sweet potato, veggies).</li>
+<li>Pack lunches (salmon, sweet potato, veggies) and post-workout meals (chicken, potatoes, veggies). Add the avocado and pineapple the day you eat them.</li>
 </ol>
-<p>Each night, mix tomorrow's oats, protein powder and chia with about 1 cup of water or milk. Add the kiwi and almond butter in the morning.</p>''')
+<p>Breakfast takes two minutes: stir the protein powder into the yogurt, then add the berries, honey and almond butter. The shake and rice cakes travel well, so keep them in your gym bag.</p>''')
 
 recovery = page(10, "Recovery", '''
 <p class="eyebrow">Recovery</p><h2>Recovery, supplements<br>and sleep</h2>
@@ -290,7 +293,7 @@ recovery = page(10, "Recovery", '''
 <h3>Daily supplements</h3>
 <table><tr><th></th><th>Supplement</th><th class="s">How much</th></tr>
 <tr><td class="n">1</td><td class="x"><b>Multivitamin</b></td><td class="s">1 a day</td></tr>
-<tr><td class="n">2</td><td class="x"><b>Fish oil</b></td><td class="s">3 g a day</td></tr>
+<tr><td class="n">2</td><td class="x"><b>Fish oil</b></td><td class="s">2 g a day</td></tr>
 <tr><td class="n">3</td><td class="x"><b>Creatine</b><span>It doesn't matter when you take it. Just take it every day.</span></td><td class="s">5 g a day</td></tr>
 <tr><td class="n">4</td><td class="x"><b>Caffeine (optional)</b><span>It can help suppress your appetite and give you better gym performance.</span></td><td class="s">200–400 mg a day<span>Don't go over 400 mg</span></td></tr></table>
 <h3>For sleep</h3>
