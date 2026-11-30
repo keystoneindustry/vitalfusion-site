@@ -26,7 +26,7 @@ export const site = {
     photo: "/images/coach-photo.webp",
   },
 
-  // Homepage video, stored on this site at public/video/vsl.mp4 (720p, ~20 MB, 4:15; new edit Nov 28, 2026).
+  // Homepage video, stored on this site at public/video/vsl.mp4 (720p, ~20 MB, 4:15; new edit Nov 28, 2026; v4 with new pictures Nov 30).
   // To swap it, replace that file (keep the same name) and the poster image.
   video: {
     src: "/video/vsl.mp4",
