@@ -83,7 +83,7 @@ is not a developer; explain changes plainly and keep the site simple.
   Playwright; the pulldown picture is `straight-arm-pulldown.jpg` next to it; 13 pages: page 3 "Who made this" with Tyler's work-clothes photo and 215 → 190 lbs before/after, page 8 is a sample week, page 10 is micronutrients from his Cronometer log, the last page has his gym photo; photos are tyler-*.jpg next to build.py; its coaching button goes to
   `/apply?source=blueprint` (straight to the application)). For men with full-time jobs: 3-day split, cardio, its own 1,900-calorie meal plan + grocery list (Nov 28, 2026, Tyler's
   Cronometer day: 1,926 cal, 175 g protein, 187 g carbs, 41 g fat, 35 g fiber; breakfast Greek yogurt bowl, salmon lunch,
-  pre-workout shake + 6 rice cakes, post-workout chicken + potatoes; only the day total is shown, not per-meal macros),
+  pre-workout shake + 6 rice cakes, post-workout chicken + potatoes; only the day total is shown, not per-meal macros; rest days (Dec 1): swap the pre-workout meal for 3½ oz chicken + 50 g avocado + salsa, or a protein bar + fruit, about 250 cal),
   recovery, supplements (fish oil 2 g). Tyler wants this PDF plain (no cards, tiles or pills) and no "results vary" line next to the
   meal plan. `/api/blueprint` emails the PDF link, sends `blueprint.signed_up` (Resend Automation "Blueprint follow-up
   (day 2, 4, 7, 10, 14)", stopped by `coaching.applied`, duplicate guard contact property `blueprint_sequence = started`;

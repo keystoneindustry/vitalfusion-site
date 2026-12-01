@@ -279,11 +279,11 @@ def meal(m):
 
 nutrition = page(9, "Nutrition", f'''
 <p class="eyebrow" style="margin-top:0.4in">Nutrition</p><h2>The 1,900-calorie meal plan</h2>
-<p class="lead">This meal plan is 1,900 calories, and it's made to get you shredded fast. It's not sustainable long term, but follow it exactly and you will get lean.</p>
-<p>Same four meals every day. Your whole day adds up to:</p>
+<p class="lead">This meal plan is 1,900 calories, and it's made to get you shredded fast. It's not sustainable long term, but follow it exactly and you will get lean. Same four meals every day, and the whole day adds up to:</p>
 <div class="big day">{"".join(f"<div><b>{v}</b><span>{k}</span></div>" for v, k in DAY)}</div>
 {"".join(meal(m) for m in MEALS)}
-<p class="small" style="margin-top:10px">Weigh the salmon, chicken and potatoes after cooking. On rest days, eat the pre- and post-workout meals anyway. Season everything however you like: spices, hot sauce, mustard and salsa are free.</p>''')
+<p style="margin:4px 0 0"><b>Rest days:</b> swap the pre-workout meal for 3½ oz (100 g) cooked chicken breast with 50 g avocado and salsa, or a protein bar and a piece of fruit. Keep it around 250 calories.</p>
+<p class="small" style="margin-top:4px;margin-bottom:0">Weigh the salmon, chicken and potatoes after cooking. Spices, hot sauce, mustard and salsa are free.</p>''')
 
 
 # From Tyler's Cronometer screenshot (Nov 28, 2026): % of the daily target for the whole meal plan.
@@ -308,14 +308,14 @@ grocery = page(11, "Nutrition", '''
 <p class="lead">Everything for 7 days of the meal plan. Raw meat and fish shrink about 25% when you cook them, and these amounts already account for that.</p>
 <div class="cols"><div>
 <h3>Protein</h3>
-<ul><li>Sockeye salmon: about 3 lb raw</li><li>Chicken breast: about 3 lb raw</li><li>Whey protein: 14 scoops</li><li>Nonfat plain Greek yogurt: three 32 oz tubs</li></ul>
+<ul><li>Sockeye salmon: about 3 lb raw</li><li>Chicken breast: about 4 lb raw (includes rest days)</li><li>Whey protein: 14 scoops</li><li>Nonfat plain Greek yogurt: three 32 oz tubs</li></ul>
 <h3>Carbs</h3>
 <ul><li>Sweet potatoes: about 4 lb</li><li>White potatoes: about 4 lb</li><li>Rice cakes: 42 (about 3 bags)</li><li>Honey: one small bottle</li></ul>
 </div><div>
 <h3>Fruit and veggies</h3>
-<ul><li>Mixed berries: about 2½ lb (frozen is fine)</li><li>Pineapple: 1 whole, or about 1½ lb frozen chunks</li><li>Avocados: 4</li><li>Veggies of your choice: about 3 lb (fresh or frozen)</li></ul>
+<ul><li>Mixed berries: about 2½ lb (frozen is fine)</li><li>Pineapple: 1 whole, or about 1½ lb frozen chunks</li><li>Avocados: 6</li><li>Veggies of your choice: about 3 lb (fresh or frozen)</li></ul>
 <h3>Other</h3>
-<ul><li>Almond butter: one jar</li><li>Seasonings you like</li></ul>
+<ul><li>Almond butter: one jar</li><li>Salsa: one jar</li><li>Seasonings you like</li></ul>
 </div></div>
 <h3 style="margin-top:30px">Prep twice a week</h3>
 <p>Sunday and Wednesday, about an hour each.</p>
