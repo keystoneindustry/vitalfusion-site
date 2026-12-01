@@ -5,7 +5,8 @@
  */
 import { randomBytes } from "node:crypto";
 import { db, q } from "./supabase";
-import type { Contact, PackageTerms } from "./agreement";
+import { dollars, planSchedule, type Contact, type PackageTerms } from "./agreement";
+import { formatDate } from "./dates";
 
 export type LegalRequest = {
   id: string;
@@ -18,6 +19,9 @@ export type LegalRequest = {
   start_date: string;
   end_date: string | null;
   include_parq: boolean;
+  plan_total: number | string | null;
+  plan_payments: number | null;
+  plan_first_due: string | null;
   status: "sent" | "signed";
   last_sent_at: string;
   opened_at: string | null;
@@ -41,8 +45,16 @@ export function isToken(s: string): boolean {
   return /^[A-Za-z0-9_-]{20,64}$/.test(s);
 }
 
-export function packageOf(r: Pick<LegalRequest, "billing" | "coaching_weeks" | "start_date" | "end_date">): PackageTerms {
-  return { billing: r.billing, coachingWeeks: r.coaching_weeks, startDate: r.start_date, endDate: r.end_date };
+export function packageOf(r: Pick<LegalRequest, "billing" | "coaching_weeks" | "start_date" | "end_date" | "plan_total" | "plan_payments" | "plan_first_due">): PackageTerms {
+  const plan = r.plan_total && r.plan_payments && r.plan_first_due ? { total: Number(r.plan_total), payments: r.plan_payments, firstDue: r.plan_first_due } : null;
+  return { billing: r.billing, coachingWeeks: r.coaching_weeks, startDate: r.start_date, endDate: r.end_date, plan };
+}
+
+/** "Payment plan: $1,200.00 in 4 × $300.00, first due Dec 1" for the Legal list. */
+export function planSummary(r: Pick<LegalRequest, "plan_total" | "plan_payments" | "plan_first_due">): string | null {
+  if (!r.plan_total || !r.plan_payments || !r.plan_first_due) return null;
+  const s = planSchedule({ total: Number(r.plan_total), payments: r.plan_payments, firstDue: r.plan_first_due });
+  return `Payment plan: ${dollars(Number(r.plan_total))} in ${r.plan_payments} payments of ${dollars(s[0].amount)}, first due ${formatDate(r.plan_first_due, false)}`;
 }
 
 export async function listLegalRequests(): Promise<LegalRequest[]> {
@@ -70,6 +82,9 @@ export async function insertLegalRequest(r: {
   start_date: string;
   end_date: string | null;
   include_parq: boolean;
+  plan_total?: number | null;
+  plan_payments?: number | null;
+  plan_first_due?: string | null;
 }): Promise<LegalRequest> {
   const rows = await db<LegalRequest[]>("legal_requests", { method: "POST", prefer: "return=representation", body: { ...r, token: newToken() } });
   return rows[0];

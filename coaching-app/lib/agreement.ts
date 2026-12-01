@@ -46,7 +46,42 @@ export const PARQ_STATEMENT =
 
 export type AgreementSection = { id: string; number: string; title: string; paragraphs: string[] };
 
-export type PackageTerms = { billing?: "package" | "monthly"; coachingWeeks: number | null; startDate: string | null; endDate: string | null };
+export type PaymentPlan = { total: number; payments: number; firstDue: string };
+export type PackageTerms = {
+  billing?: "package" | "monthly";
+  coachingWeeks: number | null;
+  startDate: string | null;
+  endDate: string | null;
+  /** In-house payment plan for a package (coach Legal tab): the total split into equal monthly payments, no interest. */
+  plan?: PaymentPlan | null;
+};
+
+/** The payment plan's schedule: equal payments (the last one absorbs any rounding), on the same day each month. */
+export function planSchedule(plan: PaymentPlan): { due: string; amount: number }[] {
+  const cents = Math.round(plan.total * 100);
+  const each = Math.floor(cents / plan.payments);
+  const [y, m, d] = plan.firstDue.split("-").map(Number);
+  return Array.from({ length: plan.payments }, (_, i) => {
+    const month = m - 1 + i;
+    const year = y + Math.floor(month / 12);
+    const mm = ((month % 12) + 12) % 12;
+    const lastDay = new Date(Date.UTC(year, mm + 1, 0)).getUTCDate();
+    const due = `${year}-${String(mm + 1).padStart(2, "0")}-${String(Math.min(d, lastDay)).padStart(2, "0")}`;
+    const amount = i === plan.payments - 1 ? cents - each * (plan.payments - 1) : each;
+    return { due, amount: amount / 100 };
+  });
+}
+
+export function dollars(n: number): string {
+  return `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function planParagraph(p: PackageTerms & { plan: PaymentPlan }, length: string, start: string, end: string): string {
+  const schedule = planSchedule(p.plan);
+  const allSame = schedule.every((s) => s.amount === schedule[0].amount);
+  const list = schedule.map((s, i) => `payment ${i + 1}: ${dollars(s.amount)} due ${formatDate(s.due)}`).join("; ");
+  return `The Client is purchasing ${length} of online coaching, beginning ${start} and ending ${end} (the “Term”), for a total price of ${dollars(p.plan.total)}. The Coach agrees to let the Client pay this total in ${p.plan.payments} monthly payments${allSame ? ` of ${dollars(schedule[0].amount)} each` : ""} (the “Payment Plan”), as follows: ${list}. No interest, finance charge or late fee is added. The Client authorizes the Coach to charge each payment on its due date to the payment method the Client provides and agrees to keep a valid payment method on file. The Client may pay the remaining balance early at any time without penalty. The Client owes the full total price even if the Client stops using the services, pauses, or ends coaching early, and all payments are non-refundable once paid, unless otherwise stated in writing. If a payment is not received within 7 days of its due date, the Coach may pause coaching services until all past-due payments are made. If a payment is still unpaid 30 days after its due date, the entire remaining balance becomes due immediately, and the Coach may end coaching services and take reasonable steps to collect the amount owed. Coaching services end on the end date unless the Client and Coach agree in writing to renew. Any pause, extension or change to the Term or the Payment Plan must be agreed in writing, including by email, and will be recorded in an updated version of this Agreement.`;
+}
 
 function packageParagraph(p: PackageTerms): string {
   if (p.billing === "monthly") {
@@ -56,6 +91,7 @@ function packageParagraph(p: PackageTerms): string {
   const length = p.coachingWeeks ? `${p.coachingWeeks} week${p.coachingWeeks === 1 ? "" : "s"}` : "the agreed length";
   const start = p.startDate ? formatDate(p.startDate) : "the agreed start date";
   const end = p.endDate ? formatDate(p.endDate) : "the agreed end date";
+  if (p.plan) return planParagraph({ ...p, plan: p.plan }, length, start, end);
   return `The Client is purchasing ${length} of online coaching, beginning ${start} and ending ${end} (the “Term”). Payment for the Term is due in advance according to the agreed-upon schedule. Failure to maintain payment may result in suspension or termination of services. All payments are non-refundable once paid, including if the Client stops using the services or ends coaching early, unless otherwise stated in writing. If the Client pays in installments, the Client agrees to pay every installment for the full Term. Coaching services end on the end date unless the Client and Coach agree in writing to renew. Any pause, extension or change to the Term must be agreed in writing, including by email, and will be recorded in an updated version of this Agreement.`;
 }
 

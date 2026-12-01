@@ -311,3 +311,10 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   YouTube thumbnail or a button, join link, reply-to Tyler; Resend Idempotency-Key `precall-<uid>`). Video link =
   setting `precall_video_url`, edited at the bottom of the Business tab (`app/coach/business/PrecallForm.tsx` + `precall-actions.ts`; empty = off, "Send me a test email"); the coach Settings form never touches it.
   The cron's JSON response includes `precall` (visible in Supabase `net._http_response`). Tests `tests/precall.test.ts`.
+- Legal payment plan (Nov 30): coach Legal form → Package → "How are they paying?" Paid in full / Payment plan (monthly):
+  total, number of payments (2–36), first due date, live schedule preview (warning above 4 payments: TILA's four-installment
+  rule). Saved on `legal_requests.plan_total / plan_payments / plan_first_due` (check constraint: all or none, package only).
+  `PackageTerms.plan` → `planParagraph` in lib/agreement.ts lists every payment (`planSchedule`: equal payments, last absorbs
+  rounding, same day each month clamped to month end) and states no interest/late fees, payment authorization, early payoff,
+  full total owed, pause after 7 days late, balance due after 30 days late. Only the Legal tab offers it (not app onboarding).
+  No Stripe automation yet: Tyler charges the payments himself.

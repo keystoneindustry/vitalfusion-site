@@ -36,7 +36,7 @@ export type ClientInput = {
   notes: string | null;
 };
 
-export type FieldErrors = Partial<Record<"fullName" | "email" | "phone" | "coachingWeeks" | "startDate" | "endDate", string>>;
+export type FieldErrors = Partial<Record<"fullName" | "email" | "phone" | "coachingWeeks" | "startDate" | "endDate" | "planTotal" | "planPayments" | "planFirstDue", string>>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

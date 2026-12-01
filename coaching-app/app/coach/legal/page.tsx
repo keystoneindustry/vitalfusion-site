@@ -1,7 +1,7 @@
 import { requireCoach } from "@/lib/auth";
 import { coachingSummary } from "@/lib/client-input";
 import { formatDate, timeAgo, todayIn } from "@/lib/dates";
-import { listLegalRequests } from "@/lib/legal";
+import { listLegalRequests, planSummary } from "@/lib/legal";
 import { appOrigin } from "@/lib/origin";
 import { sendLegalAction } from "./actions";
 import LegalForm from "./LegalForm";
@@ -42,6 +42,7 @@ export default async function LegalPage() {
               <p className="small muted">
                 {r.email} · {coachingSummary(r)}
                 {r.include_parq ? "" : " · no health questions"}
+                {planSummary(r) ? <><br />{planSummary(r)}</> : null}
                 <br />
                 Sent {timeAgo(r.last_sent_at)}
               </p>
@@ -64,6 +65,7 @@ export default async function LegalPage() {
               </div>
               <p className="small muted">
                 {r.email} · {coachingSummary(r)}
+                {planSummary(r) ? <><br />{planSummary(r)}</> : null}
               </p>
               {r.parq_any_yes && <p className="notice notice-warn">⚠️ Answered YES on the health questions: {r.parq_explanation || "no explanation given"}</p>}
               <LegalRowActions id={r.id} signed link="" name={r.full_name} />

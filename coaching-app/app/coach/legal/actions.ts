@@ -7,6 +7,7 @@ import { legalRequestEmail, sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { deleteLegalRequest, getLegalRequest, insertLegalRequest, updateLegalRequest, type LegalRequest } from "@/lib/legal";
 import { appOrigin } from "@/lib/origin";
+import { isIsoDate } from "@/lib/dates";
 import { deleteFile } from "@/lib/storage";
 
 export type LegalFormState = { error?: string; fieldErrors?: FieldErrors; sentTo?: string };
@@ -21,7 +22,19 @@ async function sendLink(r: LegalRequest): Promise<void> {
 export async function sendLegalAction(_prev: LegalFormState, form: FormData): Promise<LegalFormState> {
   await requireCoach("/coach/legal");
   const { input, errors } = parseClientForm(form);
-  if (!input) return { fieldErrors: errors, error: "Please fix the highlighted fields." };
+  // Payment plan (packages only): total split into equal monthly payments.
+  const usePlan = input?.billing !== "monthly" && form.get("payment") === "plan";
+  let plan: { plan_total: number; plan_payments: number; plan_first_due: string } | null = null;
+  if (usePlan) {
+    const total = Number(String(form.get("planTotal") ?? "").replace(/[$,\s]/g, ""));
+    const payments = Number(form.get("planPayments"));
+    const firstDue = String(form.get("planFirstDue") ?? "");
+    if (!Number.isFinite(total) || total < 1 || total > 100000) errors.planTotal = "Enter the total they owe, in dollars.";
+    if (!Number.isInteger(payments) || payments < 2 || payments > 36) errors.planPayments = "Use 2 to 36 payments.";
+    if (!isIsoDate(firstDue)) errors.planFirstDue = "Pick the first payment's due date.";
+    if (!errors.planTotal && !errors.planPayments && !errors.planFirstDue) plan = { plan_total: Math.round(total * 100) / 100, plan_payments: payments, plan_first_due: firstDue };
+  }
+  if (!input || (usePlan && !plan)) return { fieldErrors: errors, error: "Please fix the highlighted fields." };
   const row = await insertLegalRequest({
     full_name: input.fullName,
     email: input.email,
@@ -31,6 +44,7 @@ export async function sendLegalAction(_prev: LegalFormState, form: FormData): Pr
     start_date: input.startDate,
     end_date: input.billing === "monthly" ? null : input.endDate,
     include_parq: form.get("skipParq") !== "on",
+    ...(plan ?? {}),
   });
   try {
     await sendLink(row);
