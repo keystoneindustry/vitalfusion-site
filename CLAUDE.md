@@ -6,17 +6,14 @@ is not a developer; explain changes plainly and keep the site simple.
 - Stack: Next.js (App Router, TypeScript), plain CSS in `app/globals.css` (no Tailwind),
   hosted on Vercel. Email via Resend REST API (`lib/email.ts`), optional Supabase via
   REST (`lib/store.ts`). Avoid adding dependencies unless they clearly earn their place.
-- The homepage is a video landing page (styled after a reference VSL page, in Vital Fusion colors) that only
-  sells the coaching application. Order: hero (eyebrow, "Lose your first 15+ lbs in 90 days without extreme
-  diets.", no sub-paragraph, self-hosted video (`public/video/vsl.mp4`, native <video>) autoplaying muted on a loop; tapping anywhere on it / the "Tap to watch with sound" button restarts it with sound and shows native controls, Start Now, holiday line)
-  → 3 pillars → how it works (4 steps) → client results (Charlie featured with his family quote, 2 other
-  quote cards) → what you get (+ swipeable phone `AppTour.tsx` with 8 app screenshots, caption per screen,
-  from `whatYouGet.appScreens`) → your coach → for you / not for you → closing
-  ("90 days will pass either way"). Every CTA goes to `/apply`. No price, no guarantee on the page.
-  "90 days" is the hook only (clients sign up for different lengths). Video path + poster live in
-  `content/site.ts` → `video` (swap the file, keep the name). Source edit: Tyler's VSL, also on Vimeo. Words in *stars* in headings render in the italic accent font (Instrument
-  Serif via next/font; body font Inter). Pieces: `app/components/VideoHero.tsx`, `Reveal.tsx` (scroll fade-in),
-  `Icon.tsx`, `Rich.tsx`. No sticky Start Now bar on the homepage (Tyler's call: Start Now already repeats). The holiday line (`hero.holiday`) can be set to "" after New Year's.
+- The homepage (Dec 7, 2026) is a simple 1:1 physique coaching page (no longer aimed at busy professionals). Hero: bubble
+  "1:1 physique coaching", headline "Build muscle. / Get lean.", then the application embedded right there (`ApplyForm`
+  with `embedded`). Then "I've been at both ends." with 3 photos of Tyler (skinny → 205 lb fluffy → now 190 lb, in
+  `public/images/transformation/`) as a swipe carousel on phones / 3 across on desktop, 3 short paragraphs, a client
+  results carousel (Charlie + 2 quote cards with weigh-in graphs, from `results` in content/site.ts) and one button back
+  up to the application (#apply). Copy: `hero` + `story` in content/site.ts. Old sections' copy (pain, pillars, how, fit,
+  about, video, appScreens) is still in site.ts but not shown. The old video landing page is saved on the git branch
+  `backup-video-homepage` (to switch back: push that branch to main).
 - All homepage copy lives in `content/site.ts`; layout in `app/page.tsx`; promo landing page in
   `app/vital-method/`. Images are in `public/images/`. Only add real client results and testimonials.
 - CSS is phone-first: base rules are for phones, `@media (min-width: 860px)` for desktop.
