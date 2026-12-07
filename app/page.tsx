@@ -36,26 +36,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
     <main className="home lp">
       <Reveal />
 
-      {/* HERO: headline + proof on the left, the application on the right (stacked on phones) */}
+      {/* HERO: just the headline, one line, and the application (no video) */}
       <section className="lp-hero hero-apply">
-        <div className="lp-inner hero-grid">
-          <div className="hero-copy">
-            <p className="hero-eyebrow">{hero.eyebrow}</p>
-            <h1 className="hero-title">
-              <span className="line">{hero.headline[0]}</span>{" "}
-              <span className="line"><span className="accent">{hero.headline[1]}</span> {hero.headline[2]}</span>
-            </h1>
-            {hero.sub && <p className="hero-sub"><Rich text={hero.sub} /></p>}
-          </div>
+        <div className="lp-inner hero-simple">
+          <h1 className="hero-title">
+            <span className="line">{hero.headline[0]}</span>{" "}
+            <span className="line"><span className="accent">{hero.headline[1]}</span> {hero.headline[2]}</span>
+          </h1>
+          <p className="hero-line">{hero.line}</p>
           <div className="hero-form" id="apply">
             <ApplyForm source={sourceLabel(tag)} embedded />
-            {hero.holiday && <p className="holiday">{hero.holiday}</p>}
           </div>
-          <ul className="hero-proof">
-            {hero.proof.map((p) => (
-              <li key={p.big}><b>{p.big}</b><span>{p.small}</span></li>
-            ))}
-          </ul>
+          <p className="hero-proof-line">{hero.proofLine}</p>
         </div>
       </section>
 

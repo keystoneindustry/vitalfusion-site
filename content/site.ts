@@ -18,12 +18,9 @@ export const site = {
     headline: ["Get back in shape", "and keep it off", "for good."],
     // Blurb under the headline, above the application. **Double stars** = bold.
     sub: "1:1 coaching that helps busy professionals lose fat, build muscle and **regain the confidence you once had**, even if you've *tried everything* before.",
-    // Three proof lines next to the application (real results only).
-    proof: [
-      { big: "−16 lbs", small: "Charlie G. in 8 weeks, with a full-time job and a family" },
-      { big: "215 → 190", small: "Coach Tyler, while working 40+ hours a week in sales" },
-      { big: "1:1", small: "Weekly check-ins with Tyler, plus messaging anytime" },
-    ],
+    // One short line under the headline, and one proof line under the application (real results only).
+    line: "1:1 coaching for busy professionals.",
+    proofLine: "Charlie G. lost 16 lbs in 8 weeks · Coach Tyler went from 215 to 190 working full-time",
     // Button lower on the page that scrolls back up to the application.
     button: "Start My Transformation",
     note: "Takes 60 seconds",
