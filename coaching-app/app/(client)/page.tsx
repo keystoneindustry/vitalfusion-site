@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { requireClient } from "@/lib/auth";
 import { firstName } from "@/lib/client-input";
-import { bookingUrl, formatCallTime } from "@/lib/booking";
+import { formatCallTime } from "@/lib/booking";
 import { getResponse } from "@/lib/onboarding-data";
 import { getSettings, videoEmbedUrl } from "@/lib/settings";
 import { stepIndex } from "@/lib/onboarding";
-import { checkinDay, cleanTicks, replyByDay, TICK_GROUPS, todayTasks } from "@/lib/start";
+import { checkinDay, cleanTicks, TICK_GROUPS, todayTasks } from "@/lib/start";
 import TickList from "./TickList";
 import { listResources } from "@/lib/resources";
 
@@ -28,7 +28,6 @@ export default async function StartPage() {
   const setup = TICK_GROUPS[0];
   const kickoff = client.kickoff_at ? formatCallTime(client.kickoff_at, client.timezone) : null;
   const kickoffAhead = !!client.kickoff_at && Date.parse(client.kickoff_at) > Date.now();
-  const callUrl = bookingUrl(settings.checkin_link, { name: client.full_name, email: client.email, clientId: client.id });
   const embed = settings.welcome_video_url ? videoEmbedUrl(settings.welcome_video_url) : null;
 
   return (
@@ -134,38 +133,30 @@ export default async function StartPage() {
       </section>
 
       <section className="card">
-        <h2 className="h2">How check-ins work</h2>
-        <dl className="kv kv-wide" style={{ marginBottom: 14 }}>
-          <dt>Your day</dt>
-          <dd>{day ? <b>{day}</b> : "The day you pick in your onboarding form"}</dd>
-          <dt>Where</dt>
-          <dd>In Trainerize</dd>
-          <dt>I reply</dt>
-          <dd>{day ? `By the next day (${replyByDay(day)})` : "By the next day"}</dd>
-        </dl>
-        <ol className="steps">
-          <li>Open your weekly check-in in Trainerize.</li>
-          <li>Answer the questions. Be honest, especially about the tough parts. That's what I use to adjust your plan.</li>
-          <li>Add your progress photos: front, side and back. Same spot, light and clothes every week.</li>
-          <li>Submit. I'll review it and reply with any changes to your plan.</li>
-        </ol>
-        <p className="coming" style={{ margin: "0 0 12px" }}>
-          <b>Want to talk it through?</b> After you submit, you can book a 1-on-1 call with me.
-        </p>
-        <a className="btn btn-ghost btn-wide" href={callUrl} target="_blank" rel="noopener noreferrer">
-          📅 Book a 1-on-1 call
-        </a>
-      </section>
-
-      <section className="card">
         <h2 className="h2">How to reach me</h2>
         <p className="coming" style={{ margin: 0 }}>
-          Message me any time. You have 24/7 messaging access to me, so don't wait for your check-in if something comes up or you
-          have a question.
+          Text me any time on my personal number, which you already have. You have 24/7 messaging access to me, so don't wait for
+          your check-in if something comes up or you have a question.
         </p>
       </section>
 
       <h2 className="section-title">Your links</h2>
+      <Link href="/check-in" className="task-link">
+        <span className="task-icon">✅</span>
+        <span className="task-text">
+          <b>Check-ins and calls</b>
+          <span className="small">{day ? `Every ${day} · book your 1-on-1 call here` : "How they work · book your 1-on-1 call here"}</span>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </Link>
+      <Link href="/assistant" className="task-link">
+        <span className="task-icon">🤖</span>
+        <span className="task-text">
+          <b>AI food assistant</b>
+          <span className="small">Ask what to eat anywhere</span>
+        </span>
+        <span className="chev" aria-hidden="true">›</span>
+      </Link>
       <Link href="/guide" className="task-link">
         <span className="task-icon">📖</span>
         <span className="task-text">

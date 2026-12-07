@@ -78,7 +78,7 @@ export default async function GuidePage() {
           </li>
         </ul>
         <p className="small muted" style={{ margin: "12px 0 0" }}>
-          Want a 1-on-1 call? After your weekly check-in, you can book one from your <Link href="/">Home page</Link>.
+          Want a 1-on-1 call? After your weekly check-in, you can book one from the <Link href="/check-in">Check-ins tab</Link>.
         </p>
       </section>
 

@@ -350,3 +350,11 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
 - Resources switched off (Dec 7, 2026, Tyler: "remove all for now"): all 12 guides are unpublished (files kept). The client
   Resources tab and Home link only show when at least one resource is published (`ClientLayout` → `TabBar resources`), so
   republishing brings them back. Coach Resources is out of the sub-menu; it's linked from the bottom of coach Settings.
+- Check-ins tab + food assistant kept (Dec 7, 2026): client tabs are Home, Check-ins (`/check-in`), Food AI (`/assistant`),
+  How it works (`/guide`), ☰ (Resources when any is published, agreement PDF, Settings, Add to home screen). `/check-in`
+  (`app/(client)/check-in/page.tsx`): "Book a 1-on-1 call" at the top (the `checkin_link` setting via `bookingUrl`; shows the
+  next booked call from the Cal.com webhook), then the basics (their day, in Trainerize, reply by the next day), the steps,
+  a note that weeks 1 and 2 have their own shorter check-ins, and "text me". Tyler's Trainerize check-in forms end with a
+  question sending clients here to book, so keep this link working. The assistant no longer reads plan targets (they're in
+  Trainerize): `profileFor` passes `targets: null` and the prompt tells it to use numbers the client types, never to guess.
+  Welcome video: top of Home until setup is done. Clients text Tyler's personal number (not shown in the app).

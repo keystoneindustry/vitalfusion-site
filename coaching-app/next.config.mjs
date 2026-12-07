@@ -1,5 +1,5 @@
 /** Old client tracking screens. Clients track in Trainerize now (lib/mode.ts), so these go to the start page. */
-const RETIRED = ["calendar", "train", "nutrition", "food", "meals", "check-ins", "progress", "wins", "why", "assistant", "plan", "learn"];
+const RETIRED = ["calendar", "train", "nutrition", "food", "meals", "check-ins", "progress", "wins", "why", "plan", "learn"];
 
 /** Coach screens for the same tracking features: also retired. */
 const RETIRED_COACH = ["check-ins", "habits", "exercises", "forms"];

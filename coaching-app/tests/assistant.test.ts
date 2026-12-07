@@ -31,7 +31,7 @@ const p = systemPrompt({ firstName: "John", goal: "Lose fat", targets: { calorie
 assert.ok(p.includes("2100 kcal, 180 g protein"));
 assert.ok(p.includes("Allergies / intolerances: Nuts"));
 assert.ok(p.includes("mushrooms"));
-assert.ok(systemPrompt({ firstName: "", goal: "", targets: null, allergies: "", dietStyle: "", foodsAvoid: "", foodsLove: "" }, "x").includes("not set yet"));
+assert.ok(systemPrompt({ firstName: "", goal: "", targets: null, allergies: "", dietStyle: "", foodsAvoid: "", foodsLove: "" }, "x").includes("never guess or invent their targets"));
 
 console.log("assistant tests passed");
 

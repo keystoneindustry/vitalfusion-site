@@ -2,7 +2,6 @@ import { getViewer } from "@/lib/auth";
 import { AiError } from "@/lib/ai";
 import { askAssistant, cleanHistory, refundQuestion, countQuestion, type AssistantProfile } from "@/lib/assistant";
 import { todayIn } from "@/lib/dates";
-import { getPublishedPlan, hasContent } from "@/lib/plans";
 import { getResponse } from "@/lib/onboarding-data";
 import type { ClientRow } from "@/lib/clients";
 import { otherKey } from "@/lib/onboarding-questions";
@@ -21,14 +20,14 @@ function answer(v: unknown): string {
 }
 
 async function profileFor(client: ClientRow): Promise<AssistantProfile> {
-  const [plan, response] = await Promise.all([getPublishedPlan(client.id), getResponse(client.id)]);
+  // Targets live in Trainerize now, so the assistant works from the onboarding form (Tyler's choice, Dec 7, 2026).
+  const response = await getResponse(client.id);
   const a = (response?.answers ?? {}) as Record<string, unknown>;
   const withOther = (id: string) => [answer(a[id]), answer(a[otherKey(id)])].filter((x) => x && x !== "Other").join(", ");
-  const t = plan && hasContent(plan) && plan.content.meals.length ? plan.targets : null;
   return {
     firstName: client.full_name.split(" ")[0] ?? "",
     goal: withOther("goal"),
-    targets: t ? { calories: t.calories, protein: t.protein, carbs: t.carbs, fat: t.fat, fiber: t.fiber } : null,
+    targets: null,
     allergies: withOther("allergies"),
     dietStyle: withOther("dietStyle").replace(/^No$/, ""),
     foodsAvoid: answer(a.foodsAvoid),

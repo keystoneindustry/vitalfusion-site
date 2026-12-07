@@ -11,7 +11,7 @@ const MAX_SAVED = 50;
 const EXAMPLES = [
   "What should I order at Chick-fil-A?",
   "High-protein options at Starbucks",
-  "I'm going to Chipotle. Build me a bowl that fits my macros",
+  "I'm going to Chipotle. Build me a high-protein bowl",
   "Healthy snacks I can grab at a gas station",
 ];
 
@@ -261,7 +261,7 @@ export default function AssistantChat({ storageKey, initialLeft, limit }: { stor
           </button>
         )}
       </div>
-      <p className="small muted chat-note">AI answers can be off. Restaurant numbers are looked up online. For anything medical or about your plan, ask Tyler in your check-in.</p>
+      <p className="small muted chat-note">AI answers can be off. Restaurant numbers are looked up online. For anything medical or about your plan, message Tyler.</p>
     </div>
   );
 }
