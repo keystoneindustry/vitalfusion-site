@@ -35,12 +35,12 @@ export const site = {
     eyebrow: "Your coach",
     headline: "I've been at *both ends.*",
     photos: [
-      { src: "", label: "Skinny" },
-      { src: "/images/transformation/heavy.webp", label: "215 lb" },
+      { src: "/images/transformation/skinny.webp", label: "Skinny" },
+      { src: "/images/transformation/heavy.webp", label: "205 lb" },
       { src: "/images/transformation/now.webp", label: "Now · 190 lb" },
     ],
     paragraphs: [
-      "I was the skinny guy who couldn't put on size. Then I swung the other way and ended up at 215 pounds and soft.",
+      "I was the skinny guy who couldn't put on size. Then I swung the other way and ended up at 205 pounds and fluffy.",
       "I figured out how to build muscle and get lean at the same time, without crash diets. Now I'm a lean 190.",
       "Now I help people do the same: build muscle, drop the fat and finally have a physique they're proud of.",
     ],
