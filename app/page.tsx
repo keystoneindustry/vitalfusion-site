@@ -46,16 +46,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
               <span className="line"><span className="accent">{hero.headline[1]}</span> {hero.headline[2]}</span>
             </h1>
             {hero.sub && <p className="hero-sub"><Rich text={hero.sub} /></p>}
-            <ul className="hero-proof">
-              {hero.proof.map((p) => (
-                <li key={p.big}><b>{p.big}</b><span>{p.small}</span></li>
-              ))}
-            </ul>
           </div>
           <div className="hero-form" id="apply">
             <ApplyForm source={sourceLabel(tag)} embedded />
             {hero.holiday && <p className="holiday">{hero.holiday}</p>}
           </div>
+          <ul className="hero-proof">
+            {hero.proof.map((p) => (
+              <li key={p.big}><b>{p.big}</b><span>{p.small}</span></li>
+            ))}
+          </ul>
         </div>
       </section>
 

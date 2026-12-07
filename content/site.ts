@@ -22,7 +22,7 @@ export const site = {
     proof: [
       { big: "−16 lbs", small: "Charlie G. in 8 weeks, with a full-time job and a family" },
       { big: "215 → 190", small: "Coach Tyler, while working 40+ hours a week in sales" },
-      { big: "0", small: "Extreme diets or 2-hour gym sessions needed" },
+      { big: "1:1", small: "Weekly check-ins with Tyler, plus messaging anytime" },
     ],
     // Button lower on the page that scrolls back up to the application.
     button: "Start My Transformation",
