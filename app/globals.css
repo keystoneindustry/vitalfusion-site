@@ -776,3 +776,4 @@ body:has(.apply-lp):not(:has(.home)) {
 @media (min-width: 860px) { .hero-simple { padding-top: 24px; } .hero-line { font-size: 19px; } }
 .hero-apply .hero-title { font-size: clamp(23px, 6.5vw, 54px); }
 .get.get-solo { display: block; max-width: 720px; margin: 0 auto; }
+@media (min-width: 860px) { .get.get-solo { max-width: 980px; } .get.get-solo .get-list { grid-template-columns: repeat(3, 1fr); } }
