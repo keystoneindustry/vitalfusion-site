@@ -758,7 +758,7 @@ body:has(.apply-lp):not(:has(.home)) {
 /* ───────── Homepage: headline + the application, nothing else (no video, Dec 2026) ───────── */
 .hero-apply { padding-bottom: 36px; }
 .hero-simple { max-width: 600px; text-align: center; }
-.hero-apply .hero-title { margin: 0 0 10px; }
+.hero-apply .hero-title { margin: 0 0 36px; }
 .hero-line { margin: 0 0 22px; color: var(--text-2); font-size: 17px; font-weight: 500; }
 .hero-form { scroll-margin-top: 16px; text-align: left; }
 .apply-embed .apply-card {
