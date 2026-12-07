@@ -32,7 +32,6 @@ export const site = {
   // Homepage "my story" section: 3 photos (skinny → 215 → now) and a few lines about Tyler.
   // A photo set to "" shows a "photo coming soon" box instead.
   story: {
-    eyebrow: "Your coach",
     headline: "I've been at *both ends.*",
     photos: [
       { src: "/images/transformation/skinny.webp", label: "Skinny" },
@@ -44,12 +43,7 @@ export const site = {
       "I figured out how to build muscle and get lean at the same time, without crash diets. Now I'm a lean 190.",
       "Now I help people do the same: build muscle, drop the fat and finally have a physique they're proud of.",
     ],
-    included: [
-      "Custom training plan",
-      "Custom nutrition plan",
-      "Weekly 1:1 check-ins",
-      "Message me anytime",
-    ],
+    resultsTitle: "Client *results*",
     button: "Apply for 1:1 Coaching",
   },
 

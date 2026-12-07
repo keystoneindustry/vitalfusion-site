@@ -262,7 +262,6 @@ export default function ApplyForm({
       {embedded && (
         <div className="embed-head">
           <p className="embed-title">Apply for <em>1:1 coaching</em></p>
-          <p className="embed-sub">7 quick questions · about 60 seconds</p>
         </div>
       )}
 
