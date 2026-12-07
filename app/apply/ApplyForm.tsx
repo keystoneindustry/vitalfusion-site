@@ -60,11 +60,15 @@ export default function ApplyForm({
   source,
   initialAge = "",
   resumeId = "",
+  embedded = false,
 }: {
   source: string;
   initialAge?: string;
   resumeId?: string;
+  /** On the homepage: no page header, and the outer tag is a <div> instead of <main>. */
+  embedded?: boolean;
 }) {
+  const Wrap = embedded ? "div" : "main";
   const [a, setA] = useState<Answers>(initialAge ? { ...EMPTY, ageRange: initialAge } : EMPTY);
   const [step, setStep] = useState(0);
   const [draftId, setDraftId] = useState("");
@@ -217,7 +221,7 @@ export default function ApplyForm({
 
   if (status === "done") {
     return (
-      <main className="wrap center lp apply-lp apply-done">
+      <Wrap className={embedded ? "apply-lp apply-embed apply-done center" : "wrap center lp apply-lp apply-done"}>
         <div className="check" aria-hidden>✓</div>
         <p className="kicker">Thank you</p>
         <h1 className="title">Application <em>received.</em></h1>
@@ -228,8 +232,8 @@ export default function ApplyForm({
           </p>
           <p className="thanks thanks-email">Check your email for additional information.</p>
         </div>
-        <Link href="/" className="btn-ghost">← Back to Home</Link>
-      </main>
+        {!embedded && <Link href="/" className="btn-ghost">← Back to Home</Link>}
+      </Wrap>
     );
   }
 
@@ -244,15 +248,23 @@ export default function ApplyForm({
   );
 
   return (
-    <main className="wrap apply lp apply-lp">
-      <div ref={topRef} />
-      <header className="apply-head">
-        <p className="kicker">Coaching application</p>
-        <h1 className="apply-title">Apply for <em>1:1 coaching</em></h1>
-        <p className="apply-sub">Takes about 60 seconds</p>
-      </header>
+    <Wrap className={embedded ? "apply-lp apply-embed" : "wrap apply lp apply-lp"}>
+      <div ref={topRef} className="apply-top" />
+      {!embedded && (
+        <header className="apply-head">
+          <p className="kicker">Coaching application</p>
+          <h1 className="apply-title">Apply for <em>1:1 coaching</em></h1>
+          <p className="apply-sub">Takes about 60 seconds</p>
+        </header>
+      )}
 
       <div className="apply-card card-lp">
+      {embedded && (
+        <div className="embed-head">
+          <p className="embed-title">Apply for <em>1:1 coaching</em></p>
+          <p className="embed-sub">7 quick questions · about 60 seconds</p>
+        </div>
+      )}
 
       <div className="progress" aria-hidden>
         <div className="progress-bar" style={{ width: `${pct}%` }} />
@@ -447,6 +459,6 @@ export default function ApplyForm({
         {step === LAST && <p className="privacy">By applying, you agree to our {terms}.</p>}
       </form>
       </div>
-    </main>
+    </Wrap>
   );
 }

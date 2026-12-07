@@ -1,22 +1,23 @@
 /* eslint-disable @next/next/no-img-element */
 import { site } from "@/content/site";
 import AppTour from "./components/AppTour";
-import VideoHero from "./components/VideoHero";
+import ApplyForm from "./apply/ApplyForm";
+import { sourceLabel } from "@/lib/application";
 import Reveal from "./components/Reveal";
 import Icon from "./components/Icon";
 import Rich from "./components/Rich";
-import ApplyLink from "./components/ApplyLink";
 
-// Homepage: one goal — start the application.
-// Order: video hero → sound familiar? → 3 pillars → how it works → client results → what you get
-// → your coach → is this for you? → closing. (No sticky button bar; Start Now repeats in the page.) All text comes from content/site.ts.
+// Homepage: one goal — start the application, which sits right in the hero (no video).
+// Order: hero (headline + proof + application) → sound familiar? → 3 pillars → client results → how it works
+// → what you get → your coach → is this for you? → closing. Every button scrolls back up to the application (#apply).
+// All text comes from content/site.ts.
 
 function Cta({ label, note }: { label: string; note?: string }) {
   return (
     <div className="cta">
-      <ApplyLink className="btn-cta">
+      <a href="#apply" className="btn-cta">
         {label} <span aria-hidden>→</span>
-      </ApplyLink>
+      </a>
       {note && <p className="cta-note">{note}</p>}
     </div>
   );
@@ -26,27 +27,35 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   return <p className="kicker">{children}</p>;
 }
 
-export default function Home() {
-  const { hero, video, pain, pillars, how, results, whatYouGet, about, fit, closing, applyCta } = site;
+export default async function Home({ searchParams }: { searchParams: Promise<{ source?: string | string[] }> }) {
+  const { source } = await searchParams;
+  const tag = Array.isArray(source) ? source[0] : source;
+  const { hero, pain, pillars, how, results, whatYouGet, about, fit, closing, applyCta } = site;
 
   return (
     <main className="home lp">
       <Reveal />
 
-      {/* HERO */}
-      <section className="lp-hero">
-        <div className="lp-inner narrow">
-          <p className="hero-eyebrow">{hero.eyebrow}</p>
-          <h1 className="hero-title">
-            <span className="line">{hero.headline[0]}</span>{" "}
-            <span className="line"><span className="accent">{hero.headline[1]}</span> {hero.headline[2]}</span>
-          </h1>
-          {hero.sub && <p className="hero-sub"><Rich text={hero.sub} /></p>}
-          <VideoHero {...video} />
-          <div id="hero-form">
-            <Cta label={hero.button} note={hero.note} />
+      {/* HERO: headline + proof on the left, the application on the right (stacked on phones) */}
+      <section className="lp-hero hero-apply">
+        <div className="lp-inner hero-grid">
+          <div className="hero-copy">
+            <p className="hero-eyebrow">{hero.eyebrow}</p>
+            <h1 className="hero-title">
+              <span className="line">{hero.headline[0]}</span>{" "}
+              <span className="line"><span className="accent">{hero.headline[1]}</span> {hero.headline[2]}</span>
+            </h1>
+            {hero.sub && <p className="hero-sub"><Rich text={hero.sub} /></p>}
+            <ul className="hero-proof">
+              {hero.proof.map((p) => (
+                <li key={p.big}><b>{p.big}</b><span>{p.small}</span></li>
+              ))}
+            </ul>
           </div>
-          {hero.holiday && <p className="holiday">{hero.holiday}</p>}
+          <div className="hero-form" id="apply">
+            <ApplyForm source={sourceLabel(tag)} embedded />
+            {hero.holiday && <p className="holiday">{hero.holiday}</p>}
+          </div>
         </div>
       </section>
 
@@ -93,27 +102,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section className="lp-sec" id="how">
-        <div className="lp-inner narrow">
-          <div className="sec-head reveal">
-            <Eyebrow>{how.eyebrow}</Eyebrow>
-            <h2 className="sec-title"><Rich text={how.headline} /></h2>
-          </div>
-          <ol className="steps">
-            {how.steps.map((s, i) => (
-              <li key={s.title} className="how-step card-lp reveal">
-                <span className="step-num">{i + 1}</span>
-                <div>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
       {/* CLIENT RESULTS */}
       <section className="lp-sec alt" id="results">
         <div className="lp-inner">
@@ -148,6 +136,27 @@ export default function Home() {
             ))}
           </div>
           <Cta label={applyCta} />
+        </div>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section className="lp-sec" id="how">
+        <div className="lp-inner narrow">
+          <div className="sec-head reveal">
+            <Eyebrow>{how.eyebrow}</Eyebrow>
+            <h2 className="sec-title"><Rich text={how.headline} /></h2>
+          </div>
+          <ol className="steps">
+            {how.steps.map((s, i) => (
+              <li key={s.title} className="how-step card-lp reveal">
+                <span className="step-num">{i + 1}</span>
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

@@ -16,9 +16,15 @@ export const site = {
     eyebrow: "For busy professionals tired of belly fat, crash diets and Monday restarts",
     // Two lines: the first part, then the blue part followed by the last part.
     headline: ["Get back in shape", "and keep it off", "for good."],
-    // Blurb under the headline, above the video. **Double stars** = bold.
+    // Blurb under the headline, above the application. **Double stars** = bold.
     sub: "1:1 coaching that helps busy professionals lose fat, build muscle and **regain the confidence you once had**, even if you've *tried everything* before.",
-    // Only the top button says this; every other button uses applyCta.
+    // Three proof lines next to the application (real results only).
+    proof: [
+      { big: "−16 lbs", small: "Charlie G. in 8 weeks, with a full-time job and a family" },
+      { big: "215 → 190", small: "Coach Tyler, while working 40+ hours a week in sales" },
+      { big: "0", small: "Extreme diets or 2-hour gym sessions needed" },
+    ],
+    // Button lower on the page that scrolls back up to the application.
     button: "Start My Transformation",
     note: "Takes 60 seconds",
     // Holiday line under the button. Set to "" after New Year's to hide it.

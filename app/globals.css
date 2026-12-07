@@ -525,7 +525,7 @@ input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
 
 
 /* ───────── Application form, in the homepage style (scoped to .apply-lp so the macro quiz is unchanged) ───────── */
-body:has(.apply-lp) {
+body:has(.apply-lp):not(:has(.home)) {
   background:
     radial-gradient(640px 380px at 50% -40px, rgba(106, 159, 198, 0.2), transparent 70%),
     linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px) 0 0 / 44px 44px,
@@ -754,3 +754,28 @@ body:has(.apply-lp) {
 .m-comp-label { margin: 0; color: var(--text-3); font-size: 14px; }
 .m-comp-big { margin: 4px 0 8px; font-size: 21px; font-weight: 800; line-height: 1.25; }
 @media (min-width: 860px) { .body-grid { grid-template-columns: repeat(6, 1fr); } }
+
+/* ───────── Homepage with the application in the hero (no video, Dec 2026) ───────── */
+.hero-apply { padding-bottom: 40px; }
+.hero-grid { display: grid; gap: 26px; }
+.hero-copy { text-align: center; }
+.hero-proof { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 10px; max-width: 30em; text-align: left; }
+.hero-proof li { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid rgba(143, 189, 223, 0.22); border-radius: 16px; background: rgba(21, 25, 34, 0.7); }
+.hero-proof b { flex: none; min-width: 4.6em; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--accent-hi, #8fbddf); white-space: nowrap; }
+.hero-proof span { color: var(--text-2); font-size: 14px; line-height: 1.4; }
+.hero-form { scroll-margin-top: 16px; }
+.apply-embed .apply-card { position: relative; }
+.apply-embed .embed-head { text-align: center; margin: 0 0 14px; }
+.apply-embed .embed-title { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.apply-embed .embed-title em { color: var(--accent-hi, #8fbddf); }
+.apply-embed .embed-sub { margin: 4px 0 0; color: var(--text-3); font-size: 14px; font-weight: 500; }
+.apply-embed.apply-done { padding: 26px 18px; border-radius: 22px; background: rgba(21, 25, 34, 0.85); border: 1px solid rgba(143, 189, 223, 0.25); }
+.hero-form .holiday { text-align: center; margin-top: 14px; }
+@media (min-width: 980px) {
+  .hero-grid { grid-template-columns: 1.05fr 1fr; align-items: start; gap: 56px; }
+  .hero-copy { text-align: left; padding-top: 10px; }
+  .hero-copy .hero-eyebrow { margin-left: 0; }
+  .hero-copy .hero-title { margin-left: 0; }
+  .hero-copy .hero-sub { margin-left: 0; }
+  .hero-proof { margin: 0; }
+}
