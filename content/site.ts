@@ -35,7 +35,7 @@ export const site = {
     headline: "I've been at *both ends.*",
     photos: [
       { src: "/images/transformation/skinny.webp", label: "Skinny" },
-      { src: "/images/transformation/heavy.webp", label: "205 lb" },
+      { src: "/images/transformation/heavy.webp", label: "205 lb fluffy" },
       { src: "/images/transformation/now.webp", label: "Now · 190 lb" },
     ],
     paragraphs: [
