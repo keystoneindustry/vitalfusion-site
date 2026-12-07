@@ -15,18 +15,42 @@ export const site = {
   hero: {
     eyebrow: "For busy professionals tired of belly fat, crash diets and Monday restarts",
     // Two lines: the first part, then the blue part followed by the last part.
-    headline: ["Get back in shape &", "regain confidence", ", for good."],
+    headline: ["Build muscle.", "Get lean.", ""],
     // Blurb under the headline, above the application. **Double stars** = bold.
     sub: "1:1 coaching that helps busy professionals lose fat, build muscle and **regain the confidence you once had**, even if you've *tried everything* before.",
     // One short line under the headline, and one proof line under the application (real results only).
-    line: "1:1 coaching for busy professionals.",
-    proofLine: "Charlie G. lost 16 lbs in 8 weeks · Coach Tyler went from 215 to 190 working full-time",
+    line: "1:1 physique coaching with Coach Tyler.",
+    proofLine: "Charlie G. lost 16 lbs in 8 weeks · Coach Tyler went from 215 to 190",
     // Button lower on the page that scrolls back up to the application.
     button: "Start My Transformation",
     note: "Takes 60 seconds",
     // Holiday line under the button. Set to "" after New Year's to hide it.
     holiday: "Start now and get a head start on the holidays, instead of starting over in January.",
     photo: "/images/coach-photo.webp",
+  },
+
+  // Homepage "my story" section: 3 photos (skinny → 215 → now) and a few lines about Tyler.
+  // A photo set to "" shows a "photo coming soon" box instead.
+  story: {
+    eyebrow: "Your coach",
+    headline: "I've been at *both ends.*",
+    photos: [
+      { src: "", label: "Skinny" },
+      { src: "/images/transformation/heavy.webp", label: "215 lb" },
+      { src: "/images/transformation/now.webp", label: "Now · 190 lb" },
+    ],
+    paragraphs: [
+      "I was the skinny guy who couldn't put on size. Then I swung the other way and ended up at 215 pounds and soft.",
+      "I figured out how to build muscle and get lean at the same time, without crash diets. Now I'm a lean 190.",
+      "Now I help people do the same: build muscle, drop the fat and finally have a physique they're proud of.",
+    ],
+    included: [
+      "Custom training plan",
+      "Custom nutrition plan",
+      "Weekly 1:1 check-ins",
+      "Message me anytime",
+    ],
+    button: "Apply for 1:1 Coaching",
   },
 
   // Homepage video, stored on this site at public/video/vsl.mp4 (720p, ~20 MB, 4:15; new edit Nov 28, 2026; v4 with new pictures Nov 30).
