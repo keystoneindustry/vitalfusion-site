@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
 import { formatCallTime } from "@/lib/booking";
-import { listClients, type ClientRow } from "@/lib/clients";
-import { coachFlags } from "@/lib/coach-flags";
 import { loadPeople } from "@/lib/crm";
 import { followUps } from "@/lib/crm-logic";
 import { addDays, daysBetween, formatDate, todayIn } from "@/lib/dates";
@@ -21,7 +19,7 @@ function greeting(): string {
 
 type Todo = { icon: string; title: string; note: string; href: string };
 
-/** Home base: what needs Tyler today across leads, legal and the coaching app, plus how the business is running. */
+/** Home base: what needs Tyler today across leads and legal, plus how the business is running. */
 export default async function HomeBase() {
   await requireCoach("/coach");
   const today = todayIn();
@@ -31,38 +29,25 @@ export default async function HomeBase() {
       return fallback;
     });
 
-  const [{ people, funnel }, legal, clients, snap, history, revenue, schedule] = await Promise.all([
+  const [{ people, funnel }, legal, snap, history, revenue, schedule] = await Promise.all([
     safe(loadPeople(), { people: [], funnel: [] }, "leads"),
     safe(listLegalRequests(), [], "legal"),
-    safe(listClients(), [] as ClientRow[], "clients"),
     safe(latestSnapshot(), null, "social"),
     safe(followerHistory(8), [], "followers"),
     safe(loadRevenue(), null, "revenue"),
     loadUpcomingCalls(),
   ]);
-  const current = clients.filter((c) => c.stage !== "finished");
-  const flags = coachFlags(current, today);
   const due = followUps(people, today);
   const waiting = legal.filter((l) => l.status === "sent");
   const stale = waiting.filter((l) => daysBetween(l.last_sent_at.slice(0, 10), today) >= 2);
 
-  const calls: { who: string; at: string; kind: string; id: string }[] = [];
-  for (const c of current) {
-    if (c.kickoff_at && todayIn("America/New_York", new Date(c.kickoff_at)) === today) calls.push({ who: c.full_name, at: c.kickoff_at, kind: "Kickoff call", id: c.id });
-    if (c.next_call_at && todayIn("America/New_York", new Date(c.next_call_at)) === today) calls.push({ who: c.full_name, at: c.next_call_at, kind: "1-on-1 call", id: c.id });
-  }
-  calls.sort((a, b) => a.at.localeCompare(b.at));
-
   // Today's list, most important first.
   const todos: Todo[] = [];
-  for (const c of calls) todos.push({ icon: "📞", title: `${c.kind} with ${c.who}`, note: formatCallTime(c.at).split(" at ")[1] ?? "Today", href: `/coach/clients/${c.id}` });
   for (const d of due.slice(0, 6)) {
     todos.push({ icon: d.priority === 0 ? "🔥" : "💬", title: `Follow up with ${d.person.name}`, note: d.reason, href: `/coach/crm?show=followup#lead-${d.person.key.replace(/[^a-z0-9]/gi, "-")}` });
   }
   if (due.length > 6) todos.push({ icon: "💬", title: `${due.length - 6} more to follow up with`, note: "See the full list in your CRM", href: "/coach/crm?show=followup" });
   for (const l of stale) todos.push({ icon: "✍️", title: `${l.full_name} hasn't signed their agreement`, note: `${l.opened_at ? "Opened it" : "Hasn't opened it"} · sent ${daysBetween(l.last_sent_at.slice(0, 10), today)} days ago. Resend or text them the link.`, href: "/coach/legal" });
-  for (const f of flags.slice(0, 4)) todos.push({ icon: "🏋️", title: f.text.replace(/^\S+\s(?=[A-Z])/u, ""), note: "Coaching app", href: f.href ?? `/coach/clients/${f.id}` });
-  if (flags.length > 4) todos.push({ icon: "⚑", title: `${flags.length - 4} more to look at in the coaching app`, note: "Client setup and renewals", href: "/coach/app" });
 
   // How the business is running.
   const weekAgo = addDays(today, -7);
@@ -155,10 +140,6 @@ export default async function HomeBase() {
         <Link href="/coach/magnets">
           <b>Lead magnets</b>
           <span>Signups and follow-up emails</span>
-        </Link>
-        <Link href="/coach/app">
-          <b>Coaching app</b>
-          <span>{current.length} client{current.length === 1 ? "" : "s"} · {current.filter((c) => c.onboarding_step !== "done").length} setting up</span>
         </Link>
       </div>
     </>

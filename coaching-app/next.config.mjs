@@ -3,7 +3,6 @@ const RETIRED = ["calendar", "train", "nutrition", "food", "meals", "check-ins",
 
 /** Coach screens for the same tracking features: also retired. */
 const RETIRED_COACH = ["check-ins", "habits", "exercises", "forms"];
-const RETIRED_CLIENT_TABS = ["food", "meals", "training", "calendar", "habits", "progress", "check-ins", "plan", "share"];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -25,13 +24,10 @@ const nextConfig = {
         { source: `/${p}`, destination: "/", permanent: false },
         { source: `/${p}/:path*`, destination: "/", permanent: false },
       ]),
-      ...RETIRED_COACH.flatMap((p) => [
-        { source: `/coach/${p}`, destination: "/coach/app", permanent: false },
-        { source: `/coach/${p}/:path*`, destination: "/coach/app", permanent: false },
-      ]),
-      ...RETIRED_CLIENT_TABS.flatMap((p) => [
-        { source: `/coach/clients/:id/${p}`, destination: "/coach/clients/:id", permanent: false },
-        { source: `/coach/clients/:id/${p}/:path*`, destination: "/coach/clients/:id", permanent: false },
+      // The whole Coaching app section is off the coach side (Dec 7, 2026): clients use Trainerize + Commas.
+      ...[...RETIRED_COACH, "app", "clients", "resources", "settings"].flatMap((p) => [
+        { source: `/coach/${p}`, destination: "/coach", permanent: false },
+        { source: `/coach/${p}/:path*`, destination: "/coach", permanent: false },
       ]),
       // Onboarding screens that became part of the start page.
       { source: "/onboarding/welcome", destination: "/", permanent: false },

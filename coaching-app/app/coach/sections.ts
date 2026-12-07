@@ -1,4 +1,8 @@
-/** The coach portal's sections (top tabs) and the pages inside the Coaching app section. Shared by the top menu and the phone tab bar. */
+/**
+ * The coach portal's sections (top tabs). Shared by the top menu and the phone tab bar.
+ * The Coaching app section was removed from the menus on Dec 7, 2026 (clients use Trainerize + Commas);
+ * its pages redirect to Home in next.config.mjs. COACHING_PAGES is kept for the dormant sub-menu.
+ */
 export const COACHING_PATHS = ["/coach/app", "/coach/clients", "/coach/resources", "/coach/settings"];
 
 export const SECTIONS = [
@@ -9,7 +13,6 @@ export const SECTIONS = [
   { id: "social", href: "/coach/social", label: "Social media" },
   { id: "legal", href: "/coach/legal", label: "Legal" },
   { id: "magnets", href: "/coach/magnets", label: "Lead magnets" },
-  { id: "coaching", href: "/coach/app", label: "Coaching app" },
 ] as const;
 
 export const COACHING_PAGES = [

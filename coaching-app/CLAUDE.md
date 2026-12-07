@@ -364,3 +364,9 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   Resources tab lit) pinned first, category chips with counts, "New this week" (unlocked items added in the last 7 days, max 3),
   then each category. The tab always shows, even with nothing published. The 12 older guides are still hidden (unpublished)
   until Tyler switches them on; some were written for the old in-app tracking.
+- **Coaching app section removed from the coach side (Dec 7, 2026, evening)**: Tyler now runs clients in Trainerize (onboarding
+  form, check-in forms, tracking) plus a Commas studio (coaching info + education). The coach portal's sections are Home,
+  Business, Ads, CRM, Social media, Legal, Lead magnets. `/coach/app`, `/coach/clients`, `/coach/resources`, `/coach/settings`
+  (and the earlier retired pages) redirect to `/coach`; Home no longer loads clients or coach flags. The client app and all
+  its code still exist but nobody is invited (0 clients). **Legal stays** and is independent of the client app: the Legal tab
+  emails a signing link (`/sign/[token]`) and sends back the signed PDF.

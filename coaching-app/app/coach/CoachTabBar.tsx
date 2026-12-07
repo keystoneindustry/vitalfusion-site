@@ -20,7 +20,6 @@ const MORE = [
   { id: "social", href: "/coach/social", label: "Social media", emoji: "📱" },
   { id: "legal", href: "/coach/legal", label: "Legal", emoji: "📝" },
   { id: "magnets", href: "/coach/magnets", label: "Lead magnets", emoji: "🧲" },
-  { id: "coaching", href: "/coach/app", label: "Coaching app", emoji: "🏋️" },
 ];
 
 /** Bottom tab bar for the coach side on phones (desktop uses the top menu). */
