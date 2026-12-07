@@ -83,7 +83,7 @@ export const STEPS: (keyof Application)[][] = [
 /** The question text for each step (used by the form and the coach emails). */
 export const QUESTIONS = {
   contact: "First things first, who am I talking to?",
-  contactHint: "Your name and email, so I can send you your next steps.",
+  contactHint: "", // hint under the first question; "" hides it
   ageRange: "What is your age range?",
   fitnessLevel: "What best describes your current level of fitness?",
   goal: "What's your main goal?",

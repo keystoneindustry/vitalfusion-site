@@ -19,7 +19,7 @@ export const site = {
     // Blurb under the headline, above the application. **Double stars** = bold.
     sub: "1:1 coaching that helps busy professionals lose fat, build muscle and **regain the confidence you once had**, even if you've *tried everything* before.",
     // One short line under the headline, and one proof line under the application (real results only).
-    line: "1:1 physique coaching with Coach Tyler.",
+    line: "1:1 physique coaching",
     proofLine: "Charlie G. lost 16 lbs in 8 weeks · Coach Tyler went from 215 to 190",
     // Button lower on the page that scrolls back up to the application.
     button: "Start My Transformation",

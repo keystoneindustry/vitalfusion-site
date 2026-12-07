@@ -283,7 +283,7 @@ export default function ApplyForm({
           {step === 0 && (
             <div>
               <p className="q">{QUESTIONS.contact}</p>
-              <p className="hint">{QUESTIONS.contactHint}</p>
+              {QUESTIONS.contactHint && <p className="hint">{QUESTIONS.contactHint}</p>}
               <div className="field">
                 <label htmlFor="fullName">Full Name</label>
                 <input id="fullName" autoComplete="name" value={a.fullName} onChange={(e) => set("fullName", e.target.value)} placeholder="John Doe" />
