@@ -34,16 +34,6 @@ export default async function SettingsPage() {
         </div>
       </section>
 
-      <section className="card">
-        <h2 className="h2">Guides and videos</h2>
-        <p className="coming" style={{ marginTop: 0 }}>
-          The Resources tab is hidden from clients while every guide is switched off. Switch one back on and the tab comes back.
-        </p>
-        <a className="btn btn-ghost btn-wide" href="/coach/resources">
-          Open your guides
-        </a>
-      </section>
-
       {settings.welcome_video_url && (
         <section className="card">
           <h2 className="h2">Welcome video preview</h2>

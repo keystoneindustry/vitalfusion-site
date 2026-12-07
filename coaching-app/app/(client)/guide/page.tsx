@@ -25,6 +25,9 @@ export default async function GuidePage() {
 
   return (
     <>
+      <p className="small" style={{ margin: "0 0 8px" }}>
+        <Link href="/resources">← Resources</Link>
+      </p>
       <p className="eyebrow">Start here</p>
       <h1 className="h1">How your coaching works</h1>
       <p className="lead">Your first two weeks, your daily routine, and how to do your weigh-ins and photos.</p>

@@ -176,9 +176,14 @@ export default async function CoachingOverview() {
               <li>They sign, fill in the form and book their kickoff call. You get an email at each step.</li>
               <li>Build their plan in Trainerize before the call.</li>
             </ol>
-            <Link className="btn btn-ghost btn-wide" href="/coach/settings">
-              Settings
-            </Link>
+            <div className="grid-2">
+              <Link className="btn btn-ghost" href="/coach/resources">
+                Resources
+              </Link>
+              <Link className="btn btn-ghost" href="/coach/settings">
+                Settings
+              </Link>
+            </div>
           </section>
         </div>
       </div>

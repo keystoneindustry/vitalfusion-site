@@ -11,7 +11,7 @@ const TABS = [
   { href: "/", label: "Home", icon: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" },
   { href: "/check-in", label: "Check-ins", icon: "M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" },
   { href: "/assistant", label: "Food AI", icon: "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" },
-  { href: "/guide", label: "How it works", icon: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20M8 8h8M8 12h6" },
+  { href: "/resources", label: "Resources", icon: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20M8 8h8M8 12h6" },
 ];
 
 /** Extra screens behind the ☰ tab. Tracking (workouts, meals, weigh-ins, check-ins) happens in Trainerize. */
@@ -19,7 +19,6 @@ const MORE_GROUPS: { label: string; items: { href: string; label: string; emoji:
   {
     label: "Account",
     items: [
-      { href: "/resources", label: "Resources", emoji: "📚", hint: "Guides and videos" },
       { href: "/agreement", label: "My coaching agreement", emoji: "📄", hint: "Your signed copy (PDF)", external: true },
       { href: "/settings", label: "Settings", emoji: "⚙️" },
       { href: "/install", label: "Add to home screen", emoji: "📲" },
@@ -29,7 +28,7 @@ const MORE_GROUPS: { label: string; items: { href: string; label: string; emoji:
 const MORE = MORE_GROUPS.flatMap((g) => g.items);
 
 /** The bottom tab bar of the client app: four tabs plus a ☰ menu that slides up. */
-export default function TabBar({ resources = true }: { resources?: boolean }) {
+export default function TabBar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   // Hide the bar while typing so it doesn't float above the phone keyboard.
@@ -62,7 +61,7 @@ export default function TabBar({ resources = true }: { resources?: boolean }) {
                   {g.label}
                 </li>,
                 ...g.items
-                  .filter((m) => !(m.href === "/install" && installed) && !(m.href === "/resources" && !resources))
+                  .filter((m) => !(m.href === "/install" && installed))
                   .map((m) => (
                     <li key={m.href}>
                       {m.external ? (
@@ -95,7 +94,7 @@ export default function TabBar({ resources = true }: { resources?: boolean }) {
       <nav className={`tabbar${typing ? " tabbar-hidden" : ""}`} aria-label="Main">
         <ul>
           {TABS.map((tab) => {
-            const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
+            const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href) || (tab.href === "/resources" && pathname.startsWith("/guide"));
             return (
               <li key={tab.href}>
                 <Link href={tab.href} aria-current={active && !open ? "page" : undefined}>

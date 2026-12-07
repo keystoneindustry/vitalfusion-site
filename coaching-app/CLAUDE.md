@@ -358,3 +358,9 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   question sending clients here to book, so keep this link working. The assistant no longer reads plan targets (they're in
   Trainerize): `profileFor` passes `targets: null` and the prompt tells it to use numbers the client types, never to guess.
   Welcome video: top of Home until setup is done. Clients text Tyler's personal number (not shown in the app).
+- Resources back (Dec 7, 2026, later the same day): coach Resources is in the Coaching app sub-menu again (upload PDFs / videos
+  or add video links, categories, order, hide/show, unlock after N days). Client tabs are Home, Check-ins, Food AI, Resources,
+  ☰. Client `/resources`: "Start here: How your coaching works" (→ `/guide`, which has a "← Resources" link and keeps the
+  Resources tab lit) pinned first, category chips with counts, "New this week" (unlocked items added in the last 7 days, max 3),
+  then each category. The tab always shows, even with nothing published. The 12 older guides are still hidden (unpublished)
+  until Tyler switches them on; some were written for the old in-app tracking.

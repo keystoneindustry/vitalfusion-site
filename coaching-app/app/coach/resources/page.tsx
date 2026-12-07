@@ -24,7 +24,10 @@ export default async function CoachResourcesPage({ searchParams }: { searchParam
     <div className="detail-grid">
       <div>
         <h1 className="h1">Resources</h1>
-        <p className="lead">Videos and PDFs your clients see under ☰ → Resources.</p>
+        <p className="lead">
+          Videos and PDFs only your clients can see, on the Resources tab of their app. {all.filter((r) => r.published).length} showing
+          · {all.filter((r) => !r.published).length} hidden.
+        </p>
         {msg && MESSAGES[msg] && <div className="notice notice-good">{MESSAGES[msg]}</div>}
         {error && <div className="notice notice-error">{error}</div>}
 

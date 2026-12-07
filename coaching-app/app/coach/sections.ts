@@ -15,6 +15,7 @@ export const SECTIONS = [
 export const COACHING_PAGES = [
   { href: "/coach/app", label: "Overview" },
   { href: "/coach/clients", label: "Clients" },
+  { href: "/coach/resources", label: "Resources" },
   { href: "/coach/settings", label: "Settings" },
 ];
 

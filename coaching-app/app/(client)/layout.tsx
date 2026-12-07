@@ -2,12 +2,9 @@ import Link from "next/link";
 import TabBar from "./TabBar";
 import TimezoneSync from "@/app/components/TimezoneSync";
 import ViewAsBanner from "@/app/components/ViewAsBanner";
-import { listResources } from "@/lib/resources";
 
 /** Shell for every client screen: logo bar on top, tabs along the bottom. */
-export default async function ClientLayout({ children }: { children: React.ReactNode }) {
-  // The Resources tab only shows while Tyler has at least one guide switched on.
-  const hasResources = (await listResources(true).catch(() => [])).length > 0;
+export default function ClientLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="app">
       <ViewAsBanner />
@@ -20,7 +17,7 @@ export default async function ClientLayout({ children }: { children: React.React
       <main className="page" style={{ paddingTop: 8 }}>
         {children}
       </main>
-      <TabBar resources={hasResources} />
+      <TabBar />
       <TimezoneSync />
     </div>
   );
