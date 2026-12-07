@@ -15,7 +15,7 @@ export const site = {
   hero: {
     eyebrow: "For busy professionals tired of belly fat, crash diets and Monday restarts",
     // Two lines: the first part, then the blue part followed by the last part.
-    headline: ["Get back in shape", "and keep it off", "for good."],
+    headline: ["Get back in shape &", "regain confidence", ", for good."],
     // Blurb under the headline, above the application. **Double stars** = bold.
     sub: "1:1 coaching that helps busy professionals lose fat, build muscle and **regain the confidence you once had**, even if you've *tried everything* before.",
     // One short line under the headline, and one proof line under the application (real results only).

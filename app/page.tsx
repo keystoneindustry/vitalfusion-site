@@ -41,7 +41,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         <div className="lp-inner hero-simple">
           <h1 className="hero-title">
             <span className="line">{hero.headline[0]}</span>{" "}
-            <span className="line"><span className="accent">{hero.headline[1]}</span> {hero.headline[2]}</span>
+            <span className="line"><span className="accent">{hero.headline[1]}</span>{/^[,.!?]/.test(hero.headline[2]) ? "" : " "}{hero.headline[2]}</span>
           </h1>
           <p className="hero-line">{hero.line}</p>
           <div className="hero-form" id="apply">
