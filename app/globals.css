@@ -794,3 +794,5 @@ body:has(.apply-lp):not(:has(.home)) {
 .story-included svg { color: #6a9fc6; flex: none; }
 @media (max-width: 420px) { .story-included { grid-template-columns: 1fr; } }
 @media (min-width: 860px) { .story-photos { gap: 18px; } .story-text p { font-size: 18px; } }
+
+.hero-apply .hero-title { margin-bottom: 22px; }

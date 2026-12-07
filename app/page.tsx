@@ -21,11 +21,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       {/* HERO: headline and the application */}
       <section className="lp-hero hero-apply">
         <div className="lp-inner hero-simple">
+          <p className="hero-eyebrow">{hero.line}</p>
           <h1 className="hero-title">
             <span className="line">{hero.headline[0]}</span>{" "}
             <span className="line"><span className="accent">{hero.headline[1]}</span>{last ? (/^[,.!?]/.test(last) ? "" : " ") + last : ""}</span>
           </h1>
-          <p className="hero-line">{hero.line}</p>
           <div className="hero-form" id="apply">
             <ApplyForm source={sourceLabel(tag)} embedded />
           </div>
