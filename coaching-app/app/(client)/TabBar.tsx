@@ -8,33 +8,17 @@ import { useTyping } from "@/app/components/useTyping";
 import { useBottomBarFix } from "@/app/components/useBottomBarFix";
 
 const TABS = [
-  { href: "/", label: "Today", icon: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" },
-  { href: "/calendar", label: "Calendar", icon: "M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" },
-  { href: "/train", label: "Training", icon: "M2 12h3M19 12h3M5 8v8M19 8v8M8 6v12M16 6v12M8 12h8" },
-  {
-    href: "/nutrition",
-    label: "Nutrition",
-    icon: "M12 21c-4.4 0-7-3.4-7-7.5C5 9 8 6.5 12 7.5c4-1 7 1.5 7 6 0 4.1-2.6 7.5-7 7.5zM12 7.5C12 5 13.5 3 16 3",
-  },
+  { href: "/", label: "Home", icon: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" },
+  { href: "/guide", label: "How it works", icon: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20M8 8h8M8 12h6" },
+  { href: "/resources", label: "Resources", icon: "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 9l5 3-5 3z" },
 ];
 
-/** Extra screens behind the ☰ tab, most-used first. */
-const MORE_GROUPS: { label: string; items: { href: string; label: string; emoji: string; hint?: string }[] }[] = [
-  {
-    label: "Your coaching",
-    items: [
-      { href: "/check-ins", label: "Check-ins", emoji: "📝", hint: "Past check-ins and replies" },
-      { href: "/progress/weight", label: "Progress", emoji: "📈", hint: "Weight graph and photos" },
-      { href: "/wins", label: "Wins & streaks", emoji: "🏆", hint: "Your streaks and milestones" },
-      { href: "/resources", label: "Resources", emoji: "📚", hint: "Guides and videos" },
-      { href: "/assistant", label: "AI Nutrition Assistant", emoji: "🤖", hint: "Ask what to eat anywhere" },
-      { href: "/meals", label: "Meal library", emoji: "🍽️", hint: "Meals to swap into your day" },
-      { href: "/food", label: "Food log", emoji: "📷", hint: "Your meal photos" },
-    ],
-  },
+/** Extra screens behind the ☰ tab. Tracking (workouts, meals, weigh-ins, check-ins) happens in Trainerize. */
+const MORE_GROUPS: { label: string; items: { href: string; label: string; emoji: string; hint?: string; external?: boolean }[] }[] = [
   {
     label: "Account",
     items: [
+      { href: "/agreement", label: "My coaching agreement", emoji: "📄", hint: "Your signed copy (PDF)", external: true },
       { href: "/settings", label: "Settings", emoji: "⚙️" },
       { href: "/install", label: "Add to home screen", emoji: "📲" },
     ],
@@ -42,7 +26,7 @@ const MORE_GROUPS: { label: string; items: { href: string; label: string; emoji:
 ];
 const MORE = MORE_GROUPS.flatMap((g) => g.items);
 
-/** The bottom tab bar of the client app: four tabs plus a ☰ menu that slides up. */
+/** The bottom tab bar of the client app: three tabs plus a ☰ menu that slides up. */
 export default function TabBar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -54,7 +38,7 @@ export default function TabBar() {
   useEffect(() => {
     setInstalled(window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
   }, []);
-  const inMore = MORE.some((m) => pathname.startsWith(m.href)) || pathname.startsWith("/progress") || pathname.startsWith("/agreement");
+  const inMore = MORE.some((m) => pathname.startsWith(m.href));
 
   // Close the menu when the page changes or Escape is pressed.
   useEffect(() => setOpen(false), [pathname]);
@@ -79,13 +63,23 @@ export default function TabBar() {
                   .filter((m) => !(m.href === "/install" && installed))
                   .map((m) => (
                     <li key={m.href}>
-                      <Link href={m.href} aria-current={pathname.startsWith(m.href) ? "page" : undefined}>
-                        <span aria-hidden="true">{m.emoji}</span>
-                        <span className="sheet-text">
-                          {m.label}
-                          {m.hint && <small>{m.hint}</small>}
-                        </span>
-                      </Link>
+                      {m.external ? (
+                        <a href={m.href} target="_blank" rel="noopener noreferrer">
+                          <span aria-hidden="true">{m.emoji}</span>
+                          <span className="sheet-text">
+                            {m.label}
+                            {m.hint && <small>{m.hint}</small>}
+                          </span>
+                        </a>
+                      ) : (
+                        <Link href={m.href} aria-current={pathname.startsWith(m.href) ? "page" : undefined}>
+                          <span aria-hidden="true">{m.emoji}</span>
+                          <span className="sheet-text">
+                            {m.label}
+                            {m.hint && <small>{m.hint}</small>}
+                          </span>
+                        </Link>
+                      )}
                     </li>
                   )),
               ])}
@@ -102,7 +96,7 @@ export default function TabBar() {
             const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
             return (
               <li key={tab.href}>
-                <Link href={tab.href} data-tour={tab.label.toLowerCase()} aria-current={active && !open ? "page" : undefined}>
+                <Link href={tab.href} aria-current={active && !open ? "page" : undefined}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d={tab.icon} />
                   </svg>

@@ -9,7 +9,7 @@ export default async function InstallPage() {
     <>
       <p className="eyebrow">Set up</p>
       <h1 className="h1">Add the app to your home screen</h1>
-      <p className="lead">Then it opens full-screen with its own icon, like any other app, and reminders can reach you.</p>
+      <p className="lead">Then it opens full-screen with its own icon, like any other app.</p>
       <InstallSteps />
     </>
   );

@@ -3,7 +3,7 @@ import TabBar from "./TabBar";
 import TimezoneSync from "@/app/components/TimezoneSync";
 import ViewAsBanner from "@/app/components/ViewAsBanner";
 
-/** Shell for every client screen: logo bar on top, five tabs along the bottom. */
+/** Shell for every client screen: logo bar on top, tabs along the bottom. */
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="app">

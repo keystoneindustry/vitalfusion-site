@@ -6,6 +6,7 @@ import { runDraft, startDraft } from "@/lib/plan-draft";
 import { formatCallTime } from "@/lib/booking";
 import { planDraftCoachEmail, sendEmail } from "@/lib/email";
 import { targetLine } from "@/lib/targets";
+import { TRACKING_IN_APP } from "@/lib/mode";
 
 /**
  * Runs once a day (vercel.json → crons). Drafts the plan for every client whose kickoff call is
@@ -24,6 +25,8 @@ export async function GET(request: Request): Promise<Response> {
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return new Response("Unauthorized", { status: 401 });
   }
+  // Plans are built in Trainerize now, so there is nothing to draft here.
+  if (!TRACKING_IN_APP) return Response.json({ skipped: "plans are built in Trainerize" });
   if (!aiConfigured()) return Response.json({ skipped: "ANTHROPIC_API_KEY not set" });
 
   const now = new Date();

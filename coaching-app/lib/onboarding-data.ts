@@ -66,7 +66,7 @@ export async function setAgreementPdf(id: string, path: string): Promise<void> {
  * Calling it twice (e.g. a double tap) does nothing the second time.
  */
 export async function completeStep(client: ClientRow, from: StepId, extra: Partial<ClientRow> = {}): Promise<StepId> {
-  const current = (client.onboarding_step || "welcome") as StepId;
+  const current = (client.onboarding_step || "agreement") as StepId;
   if (stepIndex(current) !== stepIndex(from) || from === "done") {
     if (Object.keys(extra).length) await updateClient(client.id, extra);
     return current;
@@ -75,6 +75,7 @@ export async function completeStep(client: ClientRow, from: StepId, extra: Parti
   const patch: Partial<ClientRow> = { ...extra, onboarding_step: next };
   if (next === "done") patch.onboarding_completed_at = new Date().toISOString();
   await updateClient(client.id, patch);
+  // (a client saved on a step that no longer exists is treated as the step it became)
   const label = ONBOARDING_STEPS.find((s) => s.id === from)?.label ?? from;
   await addEvent(client.id, "onboarding_step", { step: from, label });
   return next;

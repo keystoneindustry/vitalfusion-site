@@ -318,3 +318,21 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   rounding, same day each month clamped to month end) and states no interest/late fees, payment authorization, early payoff,
   full total owed, pause after 7 days late, balance due after 30 days late. Only the Legal tab offers it (not app onboarding).
   No Stripe automation yet: Tyler charges the payments himself.
+- **Trainerize switch (Dec 7, 2026)**: Tyler now coaches in Trainerize (habits, weight, nutrition, training, photos AND weekly
+  check-ins, using Trainerize's own check-in forms). This app is the client's front door only. `lib/mode.ts`
+  `TRACKING_IN_APP = false` turns off: daily reminders (`wantsReminders`), the at-risk digest (`watched`), the AI plan-draft
+  cron, and the "publish their plan" coach flag. The tracking code and coach screens are still in the repo; the old client
+  screens (/calendar, /train, /nutrition, /food, /meals, /check-ins, /progress, /wins, /why, /assistant, /plan, /learn)
+  redirect to `/` in `next.config.mjs`. Onboarding is now 3 steps (`lib/onboarding.ts`: agreement → questions → kickoff; the
+  old welcome / install / how_it_works values map onto them via `LEGACY`; DB default is `agreement`).
+  Client app: tabs Home, How it works (`/guide`), Resources, ☰ (agreement PDF, Settings, Add to home screen, Sign out).
+  **Home `/` is the start page** (`app/(client)/page.tsx`, modelled on Will Nelson's "welcome page" flow): welcome line
+  (+ welcome video until set up) → "Today" (the 3 onboarding steps as tasks, from `todayTasks`; "Day 1 done" when finished) →
+  "Get set up in Trainerize" (hand ticks) → Your first 2 weeks (kickoff time once booked) → How check-ins work (their day =
+  the onboarding `photoDay` answer via `checkinDay`; Tyler replies by the next day; "Book a 1-on-1 call" = the check-in
+  booking link) → How to reach me (24/7 messaging) → links. `/guide` is Tyler's "How your coaching works" PDF as a page
+  (meals, routine, your part / my part, weigh-ins, photos, shopping list, start-strong checklist). Hand ticks live in
+  `clients.start_ticks` (jsonb `{key: true}`; keys/groups in `lib/start.ts` `TICK_GROUPS`; `TickList.tsx` +
+  `setTickAction` in `start-actions.ts`). Tests `tests/start.test.ts`. Trainerize emails its own download invite when Tyler
+  adds the client there, so add them in Trainerize BEFORE inviting them here. No FAQ yet (Tyler will send the questions).
+  Copy says "in Trainerize" without tab names, because the exact Trainerize screens weren't confirmed.

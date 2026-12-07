@@ -97,18 +97,18 @@ function loginUrl(link: string): string {
 
 /** First email a new client gets when the coach adds them. */
 export function inviteEmail(firstName: string, link: string, code: string | null = null) {
-  const subject = "Welcome to Vital Fusion Coaching 💪 Your app is ready";
+  const subject = "Welcome to Vital Fusion Coaching 💪 Start here";
   const html = layout(
     `Welcome, ${firstName}!`,
-    `<p style="margin:0 0 12px">I'm excited to start working with you. Everything for your coaching lives in the Vital Fusion app: your plan, your workouts, your check-ins and our calls.</p>
-     <p style="margin:0">Tap the button below to open it. You'll set things up in a few minutes, and I'll walk you through every step.</p>
+    `<p style="margin:0 0 12px">I'm excited to start working with you. Your start page has the 3 things to do today: sign your coaching agreement, fill in your onboarding form and book your kickoff call. It takes about 15 minutes.</p>
+     <p style="margin:0">Tap the button below to open it. You'll also get a separate email from Trainerize, the app you'll use every day for your workouts, meals and check-ins.</p>
      <p style="margin:12px 0 0">– Tyler</p>`,
-    "Open my coaching app",
+    "Open my start page",
     link,
     code,
     `The button and code sign you in, so please don't forward this email. They work once and expire in 1 hour. If they've expired, go to ${loginUrl(link)} and enter your email to get new ones.`,
   );
-  const text = `Welcome, ${firstName}!\n\nEverything for your coaching lives in the Vital Fusion app. Open it here:\n${link}${codeText(code)}\n\nThe link and code sign you in, work once and expire in 1 hour. If they've expired, go to ${loginUrl(link)} and enter your email to get new ones.\n\n– Tyler`;
+  const text = `Welcome, ${firstName}!\n\nYour start page has the 3 things to do today: sign your coaching agreement, fill in your onboarding form and book your kickoff call (about 15 minutes). Open it here:\n${link}${codeText(code)}\n\nThe link and code sign you in, work once and expire in 1 hour. If they've expired, go to ${loginUrl(link)} and enter your email to get new ones.\n\n– Tyler`;
   return { subject, html, text };
 }
 

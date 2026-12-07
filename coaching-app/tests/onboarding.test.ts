@@ -16,15 +16,15 @@ import { videoEmbedUrl } from "../lib/settings";
 import { ageOn, signatureMatches, validateContact, validateParq } from "../lib/agreement";
 
 // Steps
-assert.equal(nextStep("welcome"), "install");
+assert.equal(nextStep("agreement"), "questions");
 assert.equal(nextStep("kickoff"), "done");
-assert.equal(stepIndex("done"), 6);
+assert.equal(stepIndex("done"), 3);
 assert.equal(stepPath("agreement"), "/onboarding/agreement");
 assert.equal(stepPath("done"), "/");
-const cl = checklist("agreement");
+const cl = checklist("questions");
 assert.deepEqual(
   cl.map((s) => s.state),
-  ["done", "done", "current", "locked", "locked", "locked"],
+  ["done", "current", "locked"],
 );
 
 // Questions: goal weight only shows for fat loss / muscle gain.

@@ -4,6 +4,7 @@
  * day ("[At risk] …") from the hourly reminders job.
  */
 
+import { TRACKING_IN_APP } from "./mode";
 import { db, q } from "./supabase";
 import { addDays, daysBetween, todayIn } from "./dates";
 import { habitDueOn, scheduleDueOn } from "./calendar";
@@ -87,6 +88,8 @@ export function assessRisk(x: RiskInput): { level: RiskLevel | null; reasons: st
 
 /** Clients the alerts apply to: active, onboarding finished. */
 export function watched(c: ClientRow): boolean {
+  // Nothing is logged in this app while clients track in Trainerize, so nobody can be "at risk" here.
+  if (!TRACKING_IN_APP) return false;
   return c.stage === "active" && !!c.onboarding_completed_at;
 }
 

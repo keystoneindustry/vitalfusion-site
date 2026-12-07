@@ -3,8 +3,6 @@ import { requireClient } from "@/lib/auth";
 import { stepIndex } from "@/lib/onboarding";
 import { formatDate } from "@/lib/dates";
 import SignOutButton from "@/app/components/SignOutButton";
-import Notifications from "@/app/components/Notifications";
-import { vapidPublicKey } from "@/lib/push";
 
 export const metadata = { title: "Settings · Vital Fusion" };
 
@@ -36,8 +34,6 @@ export default async function SettingsPage() {
         </p>
       </section>
 
-      <Notifications vapidKey={vapidPublicKey()} remindersOn={client.reminders_enabled !== false} />
-
       <section className="card">
         <h2 className="h2">Documents &amp; app</h2>
         {signed && (
@@ -48,19 +44,6 @@ export default async function SettingsPage() {
             <div className="spacer" />
           </>
         )}
-        <Link className="btn btn-ghost btn-wide" href="/?tour=1">
-          Take the app tour again
-        </Link>
-        <div className="spacer" />
-        <div className="grid-2">
-          <Link className="btn btn-ghost" href="/nutrition?tour=1">
-            Nutrition tour
-          </Link>
-          <Link className="btn btn-ghost" href="/train?tour=1">
-            Training tour
-          </Link>
-        </div>
-        <div className="spacer" />
         <Link className="btn btn-ghost btn-wide" href="/install">
           How to add the app to your home screen
         </Link>

@@ -5,8 +5,6 @@ import { onboardingPage } from "../guard";
 import StepHeader from "../StepHeader";
 import { kickoffSelfReport } from "../actions";
 import SubmitButton from "@/app/components/SubmitButton";
-import StartingPhotos from "@/app/components/StartingPhotos";
-import { listPhotos } from "@/lib/progress";
 
 export const metadata = { title: "Book your kickoff call · Vital Fusion" };
 
@@ -15,7 +13,6 @@ export default async function KickoffPage() {
   const { kickoff_link } = await getSettings();
   const url = bookingUrl(kickoff_link, { name: client.full_name, email: client.email, clientId: client.id });
 
-  const hasPhotos = (await listPhotos(client.id).catch(() => [])).length > 0;
   if (client.kickoff_at) {
     return (
       <>
@@ -24,11 +21,12 @@ export default async function KickoffPage() {
           <p className="coming" style={{ marginTop: 0 }}>
             <b>{formatCallTime(client.kickoff_at, client.timezone)}</b> on Google Meet. The link is in your calendar invite.
           </p>
-          <p className="coming">Until then, photograph your meals so Tyler can see how you eat now.</p>
+          <p className="coming" style={{ marginBottom: 0 }}>
+            Until then, photograph your meals in Trainerize so Tyler can see how you eat now.
+          </p>
         </section>
-        {!hasPhotos && <StartingPhotos timezone={client.timezone} />}
         <Link className="btn btn-wide" href="/">
-          Go to my app →
+          Back to my start page →
         </Link>
       </>
     );
@@ -45,7 +43,7 @@ export default async function KickoffPage() {
         <ul className="coming" style={{ marginTop: 0, paddingLeft: 20 }}>
           <li>A video call on Google Meet</li>
           <li>You'll go over your meals, goals and schedule together</li>
-          <li>Your full training and nutrition plan arrives right after</li>
+          <li>Your training and nutrition plan goes live in Trainerize right after</li>
         </ul>
         <a className="btn btn-wide" href={url} target="_blank" rel="noopener noreferrer">
           📅 Pick a time

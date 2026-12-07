@@ -3,7 +3,7 @@ import { requireCoach } from "@/lib/auth";
 import { listClients } from "@/lib/clients";
 import { STAGES, isStage, stageLabel, coachingSummary } from "@/lib/client-input";
 import { daysBetween, formatDate, packageLabel, renewalDue, timeAgo, todayIn } from "@/lib/dates";
-import { ONBOARDING_STEPS } from "@/lib/onboarding";
+import { ONBOARDING_STEPS, stepIndex } from "@/lib/onboarding";
 import { formatCallTime } from "@/lib/booking";
 import { planSummaries } from "@/lib/plans";
 import { awaitingReply } from "@/lib/forms";
@@ -11,7 +11,7 @@ import { loadAtRisk } from "@/lib/at-risk";
 
 function onboardingLine(step: string, kickoffAt: string | null, tz: string): string | null {
   if (step === "done") return kickoffAt ? `Kickoff: ${formatCallTime(kickoffAt, tz)}` : "Onboarding done";
-  const i = ONBOARDING_STEPS.findIndex((s) => s.id === step);
+  const i = stepIndex(step);
   return i >= 0 ? `Onboarding ${i + 1}/${ONBOARDING_STEPS.length}: ${ONBOARDING_STEPS[i].label}` : null;
 }
 

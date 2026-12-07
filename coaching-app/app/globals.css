@@ -974,3 +974,50 @@ input, select, textarea { font-size: max(16px, 1em); }
 .plan-schedule { margin: 4px 0 0; padding: 10px 12px; border-radius: 12px; background: #12151b; }
 .plan-schedule ol { margin: 0; padding-left: 20px; font-size: 14.5px; color: var(--text-2); }
 .plan-schedule li { margin: 2px 0; }
+
+/* ── Start page (Dec 7, 2026) ── */
+.h3 { font-size: 16px; font-weight: 750; margin: 16px 0 8px; }
+.today-list { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.today-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--card-border); color: var(--text); text-decoration: none; min-height: 64px; }
+.today-row.current { background: #1c2a3d; border-color: var(--accent); }
+.today-row.current:active { background: #22344b; }
+.today-row.locked { opacity: 0.6; }
+.today-num { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #4a4f5a; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--text-2); }
+.today-row.current .today-num { border-color: var(--gold); color: var(--gold); }
+.today-num.done { background: var(--good); border-color: var(--good); color: #0b0d12; }
+.today-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.today-text b { font-size: 16.5px; }
+.today-text .small { color: var(--text-3); line-height: 1.4; }
+.today-row.done .today-text .small { color: var(--good); }
+.tick-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tick-row { width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 12px 12px; min-height: 52px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--card-border); color: var(--text); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.tick-row:active { background: #22262f; }
+.tick-row.on { border-color: #23503a; }
+.tick-row.on .tick-box { background: var(--good); border-color: var(--good); color: #0b0d12; }
+.tick-row.on .tick-text { color: var(--text-3); }
+.tick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; line-height: 1.35; padding-top: 3px; }
+.tick-text small { color: var(--muted); font-size: 14px; line-height: 1.4; }
+.tick-group + .tick-group { margin-top: 18px; }
+.tl-when { color: var(--accent) !important; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin: 4px 0 0 !important; }
+.timeline-steps .tl-when + h3 { margin-top: 2px; }
+.jump { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(var(--pad-x) * -1) 16px; padding: 2px var(--pad-x) 6px; scrollbar-width: none; }
+.jump::-webkit-scrollbar { display: none; }
+.jump a { flex: 0 0 auto; padding: 9px 14px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--card-border); color: var(--text-2); text-decoration: none; font-size: 14.5px; font-weight: 600; }
+section[id] { scroll-margin-top: 76px; }
+.routine { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.routine li { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--card-border); color: var(--text-3); line-height: 1.45; }
+.routine li b { color: var(--text); font-size: 16.5px; }
+.routine-when { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.parts { display: grid; gap: 12px; }
+.parts > div { padding: 12px 14px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--card-border); }
+.parts h3 { margin: 0 0 8px; font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+.parts ul { margin: 0; padding-left: 20px; color: var(--text-2); line-height: 1.5; }
+.parts li { margin-bottom: 4px; }
+.shop { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.shop li { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--card-border); }
+.shop li span { color: var(--text-3); font-size: 14.5px; line-height: 1.4; }
+@media (min-width: 860px) {
+  .parts { grid-template-columns: 1fr 1fr; }
+  .shop { grid-template-columns: 1fr 1fr; }
+  .jump { flex-wrap: wrap; overflow: visible; margin: 0 0 16px; padding: 0; }
+}

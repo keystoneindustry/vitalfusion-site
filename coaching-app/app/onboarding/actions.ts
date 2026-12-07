@@ -53,17 +53,7 @@ function coachAddress(): string | null {
   return env.coachEmails()[0] ?? null;
 }
 
-// ───────── Simple steps ─────────
-
-const SIMPLE_STEPS = new Set<StepId>(["welcome", "install", "how_it_works"]);
-
-export async function finishStep(form: FormData): Promise<void> {
-  const step = String(form.get("step") || "") as StepId;
-  if (!SIMPLE_STEPS.has(step)) redirect("/onboarding");
-  const client = await clientAt(step, "/onboarding");
-  const next = await completeStep(client, step);
-  redirect(stepPath(next));
-}
+// ───────── Kickoff ─────────
 
 /** "I've booked my call" for when the booking hasn't come through from Cal.com yet. */
 export async function kickoffSelfReport(): Promise<void> {

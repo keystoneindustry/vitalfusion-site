@@ -13,7 +13,8 @@ import { reminderEmail, sendEmail } from "./email";
 import { formatCallTime } from "./booking";
 import { daysBetween, todayIn } from "./dates";
 import { listMeals, logStats } from "./meals";
-import { ONBOARDING_STEPS } from "./onboarding";
+import { stepLabel } from "./onboarding";
+import { TRACKING_IN_APP } from "./mode";
 
 export const MORNING_HOUR = 8;
 export const EVENING_HOUR = 19;
@@ -129,7 +130,7 @@ export const ONBOARDING_NUDGE_DAYS = [1, 3, 6];
 export function onboardingNudge(stepLabel: string | null): Reminder {
   const lines = stepLabel
     ? [`You're on: ${stepLabel}`, "It takes about 15 minutes in total, and your answers are saved as you go"]
-    : ["Open your invite email, or go to the app and sign in with your email", "Setup takes about 15–20 minutes"];
+    : ["Open your invite email, or go to your start page and sign in with your email", "It takes about 15 minutes"];
   return {
     lines,
     important: true,
@@ -179,6 +180,8 @@ async function record(clientId: string, date: string, kind: string, channel: "pu
 }
 
 function wantsReminders(c: ClientRow): boolean {
+  // Daily tracking reminders only make sense while clients track in this app (they use Trainerize now).
+  if (!TRACKING_IN_APP) return false;
   return c.onboarding_step === "done" && (c.stage === "active" || c.stage === "onboarding") && c.reminders_enabled !== false;
 }
 
@@ -276,10 +279,10 @@ export async function runReminders(origin: string, now = new Date()): Promise<{ 
     if (!ONBOARDING_NUDGE_DAYS.includes(day)) continue;
     try {
       if (!(await claim(c.id, date, "morning"))) continue;
-      const step = c.first_signed_in_at ? (ONBOARDING_STEPS.find((s) => s.id === c.onboarding_step)?.label ?? null) : null;
+      const step = c.first_signed_in_at ? stepLabel(c.onboarding_step) : null;
       const r = onboardingNudge(step);
       const channel = await deliver(c, date, "morning", r, origin, {
-        subject: "Finish setting up your coaching app",
+        subject: "Finish getting set up for your coaching",
         intro: `Hi ${firstName(c.full_name)}, you're almost ready to start. Pick up where you left off:`,
       });
       if (channel !== "none") sent.push({ client: c.id, kind: "onboarding", channel });
