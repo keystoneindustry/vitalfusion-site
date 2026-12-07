@@ -774,3 +774,4 @@ body:has(.apply-lp):not(:has(.home)) {
 .apply-embed.apply-done { padding: 26px 18px; border-radius: 22px; background: rgba(21, 25, 34, 0.85); border: 1px solid rgba(143, 189, 223, 0.35); }
 .hero-proof-line { margin: 18px auto 0; max-width: 30em; color: var(--text-3); font-size: 13.5px; line-height: 1.5; }
 @media (min-width: 860px) { .hero-simple { padding-top: 24px; } .hero-line { font-size: 19px; } }
+.hero-apply .hero-title { font-size: clamp(23px, 6.5vw, 54px); }
