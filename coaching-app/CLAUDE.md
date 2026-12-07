@@ -347,3 +347,6 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   tick `clients.in_trainerize` (`TrainerizeTick.tsx` → `setInTrainerizeAction`, timeline event `trainerize`), upcoming
   kickoffs, recent activity and the new-client steps. Home's "Do today" lists the first 4 coaching flags. Coach Settings only
   saves the welcome video, kickoff link and 1-on-1 call link.
+- Resources switched off (Dec 7, 2026, Tyler: "remove all for now"): all 12 guides are unpublished (files kept). The client
+  Resources tab and Home link only show when at least one resource is published (`ClientLayout` → `TabBar resources`), so
+  republishing brings them back. Coach Resources is out of the sub-menu; it's linked from the bottom of coach Settings.

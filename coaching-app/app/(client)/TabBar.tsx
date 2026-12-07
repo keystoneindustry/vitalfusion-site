@@ -27,7 +27,7 @@ const MORE_GROUPS: { label: string; items: { href: string; label: string; emoji:
 const MORE = MORE_GROUPS.flatMap((g) => g.items);
 
 /** The bottom tab bar of the client app: three tabs plus a ☰ menu that slides up. */
-export default function TabBar() {
+export default function TabBar({ resources = true }: { resources?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   // Hide the bar while typing so it doesn't float above the phone keyboard.
@@ -92,7 +92,7 @@ export default function TabBar() {
       )}
       <nav className={`tabbar${typing ? " tabbar-hidden" : ""}`} aria-label="Main">
         <ul>
-          {TABS.map((tab) => {
+          {TABS.filter((tab) => resources || tab.href !== "/resources").map((tab) => {
             const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
             return (
               <li key={tab.href}>

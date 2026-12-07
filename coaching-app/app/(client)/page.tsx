@@ -7,6 +7,7 @@ import { getSettings, videoEmbedUrl } from "@/lib/settings";
 import { stepIndex } from "@/lib/onboarding";
 import { checkinDay, cleanTicks, replyByDay, TICK_GROUPS, todayTasks } from "@/lib/start";
 import TickList from "./TickList";
+import { listResources } from "@/lib/resources";
 
 export const metadata = { title: "Start here · Vital Fusion" };
 
@@ -16,7 +17,7 @@ export const metadata = { title: "Start here · Vital Fusion" };
  */
 export default async function StartPage() {
   const { client } = await requireClient("/");
-  const [settings, response] = await Promise.all([getSettings(), getResponse(client.id).catch(() => null)]);
+  const [settings, response, resources] = await Promise.all([getSettings(), getResponse(client.id).catch(() => null), listResources(true).catch(() => [])]);
   const name = firstName(client.full_name);
   const tasks = todayTasks(client.onboarding_step);
   const done = tasks.every((t) => t.state === "done");
@@ -36,7 +37,7 @@ export default async function StartPage() {
       <h1 className="h1">Welcome, {name} 👋</h1>
       <p className="lead">
         {done
-          ? "You're set up. This page is your home base: how your coaching works, your guides and your documents."
+          ? "You're set up. This page is your home base: how your coaching works and your documents."
           : "I'm excited to work with you. Do the 3 things below today. It takes about 15 minutes."}
       </p>
 
@@ -173,14 +174,16 @@ export default async function StartPage() {
         </span>
         <span className="chev" aria-hidden="true">›</span>
       </Link>
-      <Link href="/resources" className="task-link">
-        <span className="task-icon">📚</span>
-        <span className="task-text">
-          <b>Resources</b>
-          <span className="small">Guides and videos from me</span>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </Link>
+      {resources.length > 0 && (
+        <Link href="/resources" className="task-link">
+          <span className="task-icon">📚</span>
+          <span className="task-text">
+            <b>Resources</b>
+            <span className="small">Guides and videos from me</span>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </Link>
+      )}
       {signed && (
         <a href="/agreement" target="_blank" rel="noopener noreferrer" className="task-link">
           <span className="task-icon">📄</span>
