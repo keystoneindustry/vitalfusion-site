@@ -6,10 +6,7 @@ import { coachFlags } from "@/lib/coach-flags";
 import { loadPeople } from "@/lib/crm";
 import { followUps } from "@/lib/crm-logic";
 import { addDays, daysBetween, formatDate, todayIn } from "@/lib/dates";
-import { awaitingReply } from "@/lib/forms";
 import { listLegalRequests } from "@/lib/legal";
-import { planSummaries } from "@/lib/plans";
-import { loadAtRisk } from "@/lib/at-risk";
 import { followerHistory, latestSnapshot } from "@/lib/social";
 import { loadRevenue, money } from "@/lib/stripe";
 import { loadUpcomingCalls } from "@/lib/cal";
@@ -34,24 +31,20 @@ export default async function HomeBase() {
       return fallback;
     });
 
-  const [{ people, funnel }, legal, clients, plans, unreplied, snap, history, revenue, schedule] = await Promise.all([
+  const [{ people, funnel }, legal, clients, snap, history, revenue, schedule] = await Promise.all([
     safe(loadPeople(), { people: [], funnel: [] }, "leads"),
     safe(listLegalRequests(), [], "legal"),
     safe(listClients(), [] as ClientRow[], "clients"),
-    safe(planSummaries(), [] as Awaited<ReturnType<typeof planSummaries>>, "plans"),
-    safe(awaitingReply(), [] as Awaited<ReturnType<typeof awaitingReply>>, "check-ins"),
     safe(latestSnapshot(), null, "social"),
     safe(followerHistory(8), [], "followers"),
     safe(loadRevenue(), null, "revenue"),
     loadUpcomingCalls(),
   ]);
   const current = clients.filter((c) => c.stage !== "finished");
-  const flags = coachFlags(current, plans, unreplied, today);
-  const risks = await safe(loadAtRisk(current), [], "at-risk");
+  const flags = coachFlags(current, today);
   const due = followUps(people, today);
   const waiting = legal.filter((l) => l.status === "sent");
   const stale = waiting.filter((l) => daysBetween(l.last_sent_at.slice(0, 10), today) >= 2);
-  const name = new Map(clients.map((c) => [c.id, c.full_name]));
 
   const calls: { who: string; at: string; kind: string; id: string }[] = [];
   for (const c of current) {
@@ -67,11 +60,9 @@ export default async function HomeBase() {
     todos.push({ icon: d.priority === 0 ? "🔥" : "💬", title: `Follow up with ${d.person.name}`, note: d.reason, href: `/coach/crm?show=followup#lead-${d.person.key.replace(/[^a-z0-9]/gi, "-")}` });
   }
   if (due.length > 6) todos.push({ icon: "💬", title: `${due.length - 6} more to follow up with`, note: "See the full list in your CRM", href: "/coach/crm?show=followup" });
-  for (const s of unreplied.slice(0, 4)) todos.push({ icon: "📝", title: `Reply to ${name.get(s.client_id) ?? "a client"}'s check-in`, note: `Sent ${formatDate(s.due_date, false)}`, href: "/coach/check-ins" });
   for (const l of stale) todos.push({ icon: "✍️", title: `${l.full_name} hasn't signed their agreement`, note: `${l.opened_at ? "Opened it" : "Hasn't opened it"} · sent ${daysBetween(l.last_sent_at.slice(0, 10), today)} days ago. Resend or text them the link.`, href: "/coach/legal" });
-  for (const r of risks.slice(0, 3)) todos.push({ icon: "🚨", title: `Check in with ${r.name}`, note: r.reasons.join(" · "), href: `/coach/clients/${r.clientId}` });
-  const otherFlags = Math.max(0, flags.length - new Set(unreplied.map((u) => u.client_id)).size);
-  if (otherFlags > 0) todos.push({ icon: "⚑", title: `${otherFlags} thing${otherFlags === 1 ? "" : "s"} to look at in the coaching app`, note: "Plans to review, onboarding, renewals", href: "/coach/app" });
+  for (const f of flags.slice(0, 4)) todos.push({ icon: "🏋️", title: f.text.replace(/^\S+\s(?=[A-Z])/u, ""), note: "Coaching app", href: f.href ?? `/coach/clients/${f.id}` });
+  if (flags.length > 4) todos.push({ icon: "⚑", title: `${flags.length - 4} more to look at in the coaching app`, note: "Client setup and renewals", href: "/coach/app" });
 
   // How the business is running.
   const weekAgo = addDays(today, -7);
@@ -167,7 +158,7 @@ export default async function HomeBase() {
         </Link>
         <Link href="/coach/app">
           <b>Coaching app</b>
-          <span>{current.length} client{current.length === 1 ? "" : "s"} · {unreplied.length} check-in{unreplied.length === 1 ? "" : "s"} to reply</span>
+          <span>{current.length} client{current.length === 1 ? "" : "s"} · {current.filter((c) => c.onboarding_step !== "done").length} setting up</span>
         </Link>
       </div>
     </>

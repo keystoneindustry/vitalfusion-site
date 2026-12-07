@@ -1021,3 +1021,19 @@ section[id] { scroll-margin-top: 76px; }
   .shop { grid-template-columns: 1fr 1fr; }
   .jump { flex-wrap: wrap; overflow: visible; margin: 0 0 16px; padding: 0; }
 }
+
+/* ── Coach: client setup dashboard (Dec 7, 2026) ── */
+.setup-list { list-style: none; margin: 0; padding: 0; }
+.setup-list > li { padding: 14px 0; border-bottom: 1px solid var(--card-border); }
+.setup-list > li:first-child { padding-top: 0; }
+.setup-list > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.setup-name { color: var(--text); font-weight: 750; font-size: 17px; text-decoration: none; }
+.setup-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.setup-meta { margin: 0 0 10px; color: var(--text-3); font-size: 14.5px; line-height: 1.5; }
+.tz-tick { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px 6px 8px; border-radius: 12px; background: #211b0e; border: 1px solid #5a4a26; color: #ffe2a8; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.tz-tick .tick-box { width: 26px; height: 26px; border-color: #8a7440; }
+.tz-tick.on { background: #0f1f17; border-color: #23503a; color: #bfe9cf; }
+.tz-tick.on .tick-box { background: var(--good); border-color: var(--good); color: #0b0d12; }
+.tz-tick:disabled { opacity: 0.7; }
+.client-tabs.client-tabs-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 360px; }
+.client-tabs.client-tabs-2 a { font-size: 14px; }

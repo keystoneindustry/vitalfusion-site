@@ -1,5 +1,5 @@
 /** The coach portal's sections (top tabs) and the pages inside the Coaching app section. Shared by the top menu and the phone tab bar. */
-export const COACHING_PATHS = ["/coach/app", "/coach/clients", "/coach/check-ins", "/coach/habits", "/coach/exercises", "/coach/forms", "/coach/resources", "/coach/settings"];
+export const COACHING_PATHS = ["/coach/app", "/coach/clients", "/coach/resources", "/coach/settings"];
 
 export const SECTIONS = [
   { id: "home", href: "/coach", label: "Home" },
@@ -15,10 +15,6 @@ export const SECTIONS = [
 export const COACHING_PAGES = [
   { href: "/coach/app", label: "Overview" },
   { href: "/coach/clients", label: "Clients" },
-  { href: "/coach/check-ins", label: "Check-ins" },
-  { href: "/coach/habits", label: "Habits" },
-  { href: "/coach/exercises", label: "Exercises" },
-  { href: "/coach/forms", label: "Forms" },
   { href: "/coach/resources", label: "Resources" },
   { href: "/coach/settings", label: "Settings" },
 ];

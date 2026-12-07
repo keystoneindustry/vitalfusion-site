@@ -336,3 +336,14 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   `setTickAction` in `start-actions.ts`). Tests `tests/start.test.ts`. Trainerize emails its own download invite when Tyler
   adds the client there, so add them in Trainerize BEFORE inviting them here. No FAQ yet (Tyler will send the questions).
   Copy says "in Trainerize" without tab names, because the exact Trainerize screens weren't confirmed.
+- Coach side trimmed (Dec 7, 2026, same day): Coaching app section = Overview, Clients, Resources, Settings. Check-ins, Habits,
+  Exercises, Forms and each client's Food log / Meals / Training / Calendar / Habits / Progress / Check-ins / Share tabs are out
+  of the menus and redirect (`next.config.mjs`: `RETIRED_COACH`, `RETIRED_CLIENT_TABS`); their code is still in the repo, unused.
+  A client now has two tabs: Overview (onboarding steps + answers, a Trainerize card with their check-in day, kickoff and what
+  they've ticked off, timeline) and Details. `/coach/app` is the client-setup dashboard: stats, "Needs you" (`coachFlags(current,
+  today)` in lib/coach-flags.ts, now pure and tested in `tests/coach-flags.test.ts`: add to Trainerize, health YES, invite
+  unopened 3+ days, stopped partway 2+ days, no kickoff time, build the plan before the kickoff, renewals), one row per client
+  (Agreement / Form / Kickoff chips, kickoff time, check-in day, their Trainerize checklist count, last opened) with the coach
+  tick `clients.in_trainerize` (`TrainerizeTick.tsx` → `setInTrainerizeAction`, timeline event `trainerize`), upcoming
+  kickoffs, recent activity and the new-client steps. Home's "Do today" lists the first 4 coaching flags. Coach Settings only
+  saves the welcome video, kickoff link and 1-on-1 call link.

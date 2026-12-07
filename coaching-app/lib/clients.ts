@@ -41,6 +41,8 @@ export type ClientRow = {
   training_tour_seen_at?: string | null;
   /** Start-page checklist ticks set by hand: { key: true } (keys in lib/start.ts). */
   start_ticks?: Record<string, boolean> | null;
+  /** Coach tick: added in Trainerize (which emails them its own download invite). */
+  in_trainerize?: boolean;
 };
 
 export type ClientEvent = {
@@ -129,6 +131,8 @@ export function describeEvent(e: ClientEvent): string {
         : `Package changed to ${String(d.weeks ?? "?")} weeks, ${String(d.start ?? "?")} to ${String(d.end ?? "?")}`;
     case "details_updated":
       return "Details updated";
+    case "trainerize":
+      return d.added ? "You added them to Trainerize" : "Unticked “In Trainerize”";
     case "onboarding_step":
       return `Onboarding: finished “${String(d.label ?? d.step ?? "a step")}”`;
     case "agreement_signed":

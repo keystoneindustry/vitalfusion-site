@@ -1,119 +1,75 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
 import { describeEvent, listClients, type ClientEvent, type ClientRow } from "@/lib/clients";
-import { firstName } from "@/lib/client-input";
+import { firstName, stageLabel } from "@/lib/client-input";
 import { formatDate, timeAgo, todayIn } from "@/lib/dates";
 import { formatCallTime } from "@/lib/booking";
-import { planSummaries } from "@/lib/plans";
-import { awaitingReply } from "@/lib/forms";
-import { loadDays, type DayTasks } from "@/lib/client-days";
-import { loadAtRisk } from "@/lib/at-risk";
 import { coachFlags } from "@/lib/coach-flags";
+import { checklist } from "@/lib/onboarding";
+import { checkinDay, cleanTicks, groupDone, TICK_GROUPS } from "@/lib/start";
 import { db } from "@/lib/supabase";
+import TrainerizeTick from "./TrainerizeTick";
 
 export const metadata = { title: "Coaching app · Vital Fusion Coach" };
 
-type Chip = { text: string; state: "done" | "due" | "plain" };
+const STEP_SHORT: Record<string, string> = { agreement: "Agreement", questions: "Form", kickoff: "Kickoff" };
 
-function chipsFor(d: DayTasks): Chip[] {
-  const out: Chip[] = [];
-  for (const w of d.workouts) out.push({ text: `🏋️ ${w.name}${w.done ? " ✓" : ""}`, state: w.done ? "done" : "plain" });
-  for (const f of d.forms) out.push({ text: `📝 ${f.title}${f.submitted ? " ✓" : ""}`, state: f.submitted ? "done" : "due" });
-  if (d.weighIn.due) out.push({ text: d.weighIn.weight !== null ? `⚖️ ${d.weighIn.weight} lb ✓` : "⚖️ Weigh-in", state: d.weighIn.weight !== null ? "done" : "due" });
-  if (d.photos.due) out.push({ text: `📸 Photos${d.photos.count >= 3 ? " ✓" : d.photos.count ? ` ${d.photos.count}/3` : ""}`, state: d.photos.count >= 3 ? "done" : "due" });
-  if (d.habits.length) {
-    const done = d.habits.filter((h) => h.done).length;
-    out.push({ text: `✅ Habits ${done}/${d.habits.length}`, state: done === d.habits.length ? "done" : "due" });
-  }
-  return out;
-}
-
-/** Coaching app overview: what needs Tyler today for the clients who use this app, and what each has on today. */
+/** Coaching app dashboard: every client's way through setup (agreement → form → kickoff → Trainerize) and what needs Tyler. */
 export default async function CoachingOverview() {
   await requireCoach("/coach/app");
   const today = todayIn();
-  const [clients, plans, unreplied, events] = await Promise.all([
+  const [clients, events, responses] = await Promise.all([
     listClients(),
-    planSummaries(),
-    awaitingReply(),
     db<ClientEvent[]>(`client_events?select=*&order=created_at.desc&limit=12`),
+    db<{ client_id: string; answers: unknown; submitted_at: string | null }[]>(`onboarding_responses?select=client_id,answers,submitted_at`).catch(() => []),
   ]);
   const current = clients.filter((c) => c.stage !== "finished");
-  const flags = coachFlags(current, plans, unreplied, today);
+  const flags = coachFlags(current, today);
   const name = new Map(clients.map((c) => [c.id, c.full_name]));
+  const answers = new Map(responses.map((r) => [r.client_id, r.answers]));
 
-  // Calls today (in Tyler's time zone).
-  const calls: { client: ClientRow; at: string; kind: string }[] = [];
-  for (const c of current) {
-    if (c.kickoff_at && todayIn("America/New_York", new Date(c.kickoff_at)) === today) calls.push({ client: c, at: c.kickoff_at, kind: "Kickoff call" });
-    if (c.next_call_at && todayIn("America/New_York", new Date(c.next_call_at)) === today) calls.push({ client: c, at: c.next_call_at, kind: "1-on-1 call" });
-  }
-  calls.sort((a, b) => a.at.localeCompare(b.at));
-
-  // What each coached client has on today (their own time zone).
-  const coached = current.filter((c) => c.onboarding_step === "done" && c.stage !== "paused");
-  const todays = await Promise.all(
-    coached.map(async (c) => {
-      const date = todayIn(c.timezone);
-      const { days } = await loadDays(c.id, [date]).catch(() => ({ days: [] as DayTasks[] }));
-      return { client: c, chips: days[0] ? chipsFor(days[0]) : [] };
-    }),
-  );
-  const risks = await loadAtRisk(current).catch((err) => {
-    console.error("At-risk check failed", err);
-    return [];
-  });
-  const recent = events.filter((e) => Date.now() - Date.parse(e.created_at) < 3 * 24 * 3600 * 1000).slice(0, 8);
+  const settingUp = current.filter((c) => c.onboarding_step !== "done");
+  const upcoming = current
+    .filter((c): c is ClientRow & { kickoff_at: string } => !!c.kickoff_at && Date.parse(c.kickoff_at) > Date.now())
+    .sort((a, b) => a.kickoff_at.localeCompare(b.kickoff_at));
+  // Newest first, people still setting up on top.
+  const rows = [...current].sort((a, b) => Number(a.onboarding_step === "done") - Number(b.onboarding_step === "done") || b.created_at.localeCompare(a.created_at));
+  const recent = events.filter((e) => Date.now() - Date.parse(e.created_at) < 7 * 24 * 3600 * 1000).slice(0, 8);
+  const setup = TICK_GROUPS[0];
 
   return (
     <>
       <p className="eyebrow">{formatDate(today)}</p>
-      <h1 className="h1">Coaching app</h1>
+      <div className="row-between" style={{ marginBottom: 14 }}>
+        <h1 className="h1" style={{ margin: 0 }}>Coaching app</h1>
+        <Link className="btn btn-sm" href="/coach/clients/new">
+          + Add client
+        </Link>
+      </div>
 
       <div className="stat-row stat-row-4">
         <Link href="/coach/clients" className="stat stat-link">
           <b>{current.length}</b>
-          <span>clients</span>
+          <span>client{current.length === 1 ? "" : "s"}</span>
         </Link>
-        <Link href="/coach/check-ins" className={`stat stat-link${unreplied.length ? " stat-warn" : ""}`}>
-          <b>{unreplied.length}</b>
-          <span>to reply</span>
-        </Link>
-        <a href="#at-risk" className={`stat stat-link${risks.length ? " stat-warn" : ""}`}>
-          <b>{risks.length}</b>
-          <span>at risk</span>
-        </a>
         <div className="stat">
-          <b>{calls.length}</b>
-          <span>call{calls.length === 1 ? "" : "s"} today</span>
+          <b>{settingUp.length}</b>
+          <span>setting up</span>
         </div>
+        <div className="stat">
+          <b>{upcoming.length}</b>
+          <span>kickoff{upcoming.length === 1 ? "" : "s"} ahead</span>
+        </div>
+        <a href="#todo" className={`stat stat-link${flags.length ? " stat-warn" : ""}`}>
+          <b>{flags.length}</b>
+          <span>to do</span>
+        </a>
       </div>
 
       <div className="detail-grid">
         <div>
-          {risks.length > 0 && (
-            <section className="card risk-card" id="at-risk">
-              <h2 className="h2">🚨 At risk</h2>
-              <p className="muted small" style={{ marginTop: -6 }}>Clients who've gone quiet. A quick text or voice note today goes a long way.</p>
-              <ul className="risk-list">
-                {risks.map((r) => (
-                  <li key={r.clientId}>
-                    <Link href={`/coach/clients/${r.clientId}`}>
-                      <span className={`risk-dot ${r.level}`} aria-hidden="true" />
-                      <span className="risk-text">
-                        <b>{r.name}</b>
-                        <span className="small">{r.reasons.join(" · ")}</span>
-                        <span className="muted small">{r.lastSeen ? `Last opened the app ${timeAgo(r.lastSeen)}` : "Never opened the app"}</span>
-                      </span>
-                      <span className={`pill ${r.level === "high" ? "pill-risk" : "pill-watch"}`}>{r.level === "high" ? "Reach out" : "Watch"}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <section className="card card-accent">
-            <h2 className="h2">Needs your attention</h2>
+          <section className="card card-accent" id="todo">
+            <h2 className="h2">Needs you</h2>
             {flags.length === 0 ? (
               <p className="muted" style={{ margin: 0 }}>Nothing right now ✓</p>
             ) : (
@@ -127,14 +83,66 @@ export default async function CoachingOverview() {
             )}
           </section>
 
-          {calls.length > 0 && (
+          <section className="card">
+            <h2 className="h2">Client setup</h2>
+            {rows.length === 0 ? (
+              <>
+                <p className="muted" style={{ marginTop: 0 }}>
+                  No clients yet. When someone signs up: add them in Trainerize first, then add them here. They get one link to
+                  sign their agreement, fill in the onboarding form and book their kickoff call.
+                </p>
+                <Link className="btn btn-wide" href="/coach/clients/new">
+                  + Add your first client
+                </Link>
+              </>
+            ) : (
+              <ul className="setup-list">
+                {rows.map((c) => {
+                  const steps = checklist(c.onboarding_step);
+                  const day = checkinDay(answers.get(c.id));
+                  const ticked = groupDone(setup, cleanTicks(c.start_ticks));
+                  const opened = c.last_seen_at ? `Opened ${timeAgo(c.last_seen_at)}` : c.invited_at ? "Hasn't opened the invite" : "Not invited yet";
+                  return (
+                    <li key={c.id}>
+                      <div className="row-between">
+                        <Link href={`/coach/clients/${c.id}`} className="setup-name">
+                          {c.full_name}
+                        </Link>
+                        <span className={`pill pill-${c.stage}`}>{stageLabel(c.stage)}</span>
+                      </div>
+                      <div className="setup-steps">
+                        {steps.map((s) => (
+                          <span key={s.id} className={`today-chip ${s.state === "done" ? "done" : s.state === "current" ? "due" : ""}`}>
+                            {s.state === "done" ? "✓ " : ""}
+                            {STEP_SHORT[s.id] ?? s.label}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="setup-meta">
+                        {c.kickoff_at ? `Kickoff ${formatCallTime(c.kickoff_at)}` : "No kickoff booked"}
+                        {" · "}
+                        {day ? `Check-ins on ${day}s` : "No check-in day yet"}
+                        <br />
+                        Their Trainerize checklist: {ticked} of {setup.items.length} · {opened}
+                      </p>
+                      <TrainerizeTick id={c.id} on={!!c.in_trainerize} />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <div>
+          {upcoming.length > 0 && (
             <section className="card">
-              <h2 className="h2">📞 Calls today</h2>
+              <h2 className="h2">📞 Kickoff calls coming up</h2>
               <ul className="flags">
-                {calls.map((x) => (
-                  <li key={`${x.client.id}-${x.at}`}>
-                    <Link href={`/coach/clients/${x.client.id}`}>
-                      <b>{formatCallTime(x.at).split(" at ")[1]}</b> · {x.kind} with {x.client.full_name}
+                {upcoming.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/coach/clients/${c.id}`}>
+                      <b>{formatCallTime(c.kickoff_at)}</b> · {c.full_name}
                     </Link>
                   </li>
                 ))}
@@ -143,39 +151,9 @@ export default async function CoachingOverview() {
           )}
 
           <section className="card">
-            <h2 className="h2">Clients today</h2>
-            {todays.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>No clients past onboarding yet.</p>
-            ) : (
-              <ul className="today-clients">
-                {todays.map(({ client, chips }) => (
-                  <li key={client.id}>
-                    <Link href={`/coach/clients/${client.id}/calendar`}>
-                      <b>{client.full_name}</b>
-                      <span className="today-chips">
-                        {chips.length === 0 ? (
-                          <span className="muted small">Nothing scheduled</span>
-                        ) : (
-                          chips.map((ch) => (
-                            <span key={ch.text} className={`today-chip ${ch.state}`}>
-                              {ch.text}
-                            </span>
-                          ))
-                        )}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-
-        <div>
-          <section className="card">
             <h2 className="h2">Recent activity</h2>
             {recent.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>Nothing in the last few days.</p>
+              <p className="muted" style={{ margin: 0 }}>Nothing in the last week.</p>
             ) : (
               <ul className="timeline">
                 {recent.map((e) => (
@@ -188,6 +166,24 @@ export default async function CoachingOverview() {
                 ))}
               </ul>
             )}
+          </section>
+
+          <section className="card">
+            <h2 className="h2">New client, step by step</h2>
+            <ol className="steps">
+              <li>Add them in Trainerize. It emails them the download link.</li>
+              <li>Add them here. They get their start page link by email.</li>
+              <li>They sign, fill in the form and book their kickoff call. You get an email at each step.</li>
+              <li>Build their plan in Trainerize before the call.</li>
+            </ol>
+            <div className="grid-2">
+              <Link className="btn btn-ghost" href="/coach/resources">
+                Resources
+              </Link>
+              <Link className="btn btn-ghost" href="/coach/settings">
+                Settings
+              </Link>
+            </div>
           </section>
         </div>
       </div>

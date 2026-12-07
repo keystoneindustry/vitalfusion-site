@@ -2,12 +2,9 @@ import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
 import { listClients } from "@/lib/clients";
 import { STAGES, isStage, stageLabel, coachingSummary } from "@/lib/client-input";
-import { daysBetween, formatDate, packageLabel, renewalDue, timeAgo, todayIn } from "@/lib/dates";
+import { packageLabel, timeAgo, todayIn } from "@/lib/dates";
 import { ONBOARDING_STEPS, stepIndex } from "@/lib/onboarding";
 import { formatCallTime } from "@/lib/booking";
-import { planSummaries } from "@/lib/plans";
-import { awaitingReply } from "@/lib/forms";
-import { loadAtRisk } from "@/lib/at-risk";
 
 function onboardingLine(step: string, kickoffAt: string | null, tz: string): string | null {
   if (step === "done") return kickoffAt ? `Kickoff: ${formatCallTime(kickoffAt, tz)}` : "Onboarding done";
@@ -22,8 +19,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   const { stage, deleted } = await searchParams;
   const filter = stage && isStage(stage) ? stage : null;
 
-  const [clients, plans, unreplied] = await Promise.all([listClients(), planSummaries(), awaitingReply()]);
-  const risks = await loadAtRisk(clients).catch(() => []);
+  const clients = await listClients();
   const today = todayIn();
   const counts = Object.fromEntries(STAGES.map((s) => [s.value, clients.filter((c) => c.stage === s.value).length]));
   const current = clients.filter((c) => c.stage !== "finished");
@@ -58,7 +54,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
         <div className="card empty">
           {clients.length === 0 ? (
             <>
-              <p style={{ marginTop: 0 }}>No clients yet. Add your first one and they'll get their invite email right away.</p>
+              <p style={{ marginTop: 0 }}>No clients yet. Add them in Trainerize first, then add them here and they'll get their start page link right away.</p>
               <Link className="btn" href="/coach/clients/new">
                 + Add your first client
               </Link>
@@ -82,21 +78,16 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
                   {coachingSummary(c)}
                   {" · "}
                   {c.last_seen_at ? `Last opened the app ${timeAgo(c.last_seen_at)}` : c.invited_at ? "Not signed in yet" : "Not invited yet"}
-                  {(() => {
-                    const r = risks.find((x) => x.clientId === c.id);
-                    return r ? (
-                      <>
-                        <br />
-                        <span style={{ color: r.level === "high" ? "#ff8a8a" : "var(--warn)" }}>
-                          {r.level === "high" ? "🔴" : "🟡"} At risk: {r.reasons.join(" · ")}
-                        </span>
-                      </>
-                    ) : null;
-                  })()}
                   {c.first_signed_in_at && (c.stage === "onboarding" || c.onboarding_step !== "done") && (
                     <>
                       <br />
                       {onboardingLine(c.onboarding_step, c.kickoff_at, c.timezone)}
+                    </>
+                  )}
+                  {!c.in_trainerize && c.stage !== "finished" && (
+                    <>
+                      <br />
+                      <span style={{ color: "var(--warn)" }}>📲 Not in Trainerize yet</span>
                     </>
                   )}
                   {c.health_flag && (

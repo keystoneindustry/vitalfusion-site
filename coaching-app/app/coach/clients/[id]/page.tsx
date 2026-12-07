@@ -2,16 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/auth";
 import { describeEvent, getClient, listEvents } from "@/lib/clients";
-import { formatDate, timeAgo, todayIn } from "@/lib/dates";
+import { formatDate, timeAgo } from "@/lib/dates";
 import { checklist } from "@/lib/onboarding";
 import { getResponse, latestAgreement } from "@/lib/onboarding-data";
 import { summarize } from "@/lib/onboarding-questions";
 import { formatCallTime } from "@/lib/booking";
 import { PARQ_QUESTIONS } from "@/lib/agreement";
-import { listMeals, logStats } from "@/lib/meals";
-import { getOpenPlan, getPublishedPlan, hasContent, isDrafting } from "@/lib/plans";
-import { macroLine, partState, partStateLabel, perfectDayMacros } from "@/lib/plan";
-import { targetLine } from "@/lib/targets";
+import { checkinDay, cleanTicks, TICK_GROUPS } from "@/lib/start";
+import TrainerizeTick from "../../app/TrainerizeTick";
 
 export const metadata = { title: "Client · Vital Fusion Coach" };
 
@@ -38,22 +36,11 @@ export default async function ClientOverview({
   const client = await getClient(id);
   if (!client) notFound();
 
-  const [events, agreement, response, meals, open, pub] = await Promise.all([
-    listEvents(client.id, 30),
-    latestAgreement(client.id),
-    getResponse(client.id),
-    listMeals(client.id),
-    getOpenPlan(client.id),
-    getPublishedPlan(client.id),
-  ]);
-  const food = logStats(meals, client.timezone, todayIn(client.timezone));
-  const work = hasContent(open) ? open : null;
-  const live = hasContent(pub) ? pub : null;
-  const shown = work ?? live;
+  const [events, agreement, response] = await Promise.all([listEvents(client.id, 30), latestAgreement(client.id), getResponse(client.id)]);
   const answerGroups = response && Object.keys(response.answers || {}).length ? summarize(response.answers) : [];
   const base = `/coach/clients/${client.id}`;
-  const mealsState = partState(work, live, "nutrition");
-  const trainingState = partState(work, live, "training");
+  const day = checkinDay(response?.answers);
+  const ticks = cleanTicks(client.start_ticks);
 
   return (
     <>
@@ -66,7 +53,7 @@ export default async function ClientOverview({
 
       {client.health_flag && (
         <div className="notice notice-warn">
-          <b>⚠️ Answered YES on the health questions.</b> Review before building their plan, and decide whether you need a
+          <b>⚠️ Answered YES on the health questions.</b> Review before building their plan in Trainerize, and decide whether you need a
           doctor's clearance.
           {agreement && agreement.parq_any_yes && (
             <ul style={{ margin: "8px 0 4px 18px", padding: 0 }}>
@@ -88,37 +75,6 @@ export default async function ClientOverview({
           <span className="why-label">💭 Their why</span>
           <span className="why-text">“{client.why}”</span>
         </div>
-      )}
-
-      <div className="overview-grid">
-        <Link href={`${base}/food`} className="overview-card">
-          <span className="ov-icon">📷</span>
-          <b>Food log</b>
-          <span className="muted small">
-            {food.total} entr{food.total === 1 ? "y" : "ies"} · {food.days} day{food.days === 1 ? "" : "s"}
-          </span>
-        </Link>
-        <Link href={`${base}/meals`} className={`overview-card state-${mealsState}`}>
-          <span className="ov-icon">🍽️</span>
-          <b>Meals</b>
-          <span className="small">{isDrafting(open, "nutrition") ? "AI drafting…" : partStateLabel(mealsState)}</span>
-          {shown && shown.content.meals.length > 0 && (
-            <span className="muted small">
-              {shown.content.meals.length} meals · {targetLine(shown.targets)}
-            </span>
-          )}
-        </Link>
-        <Link href={`${base}/training`} className={`overview-card state-${trainingState}`}>
-          <span className="ov-icon">🏋️</span>
-          <b>Training</b>
-          <span className="small">{isDrafting(open, "training") ? "AI drafting…" : partStateLabel(trainingState)}</span>
-          {shown && shown.content.training.days.length > 0 && (
-            <span className="muted small">{shown.content.training.days.length} days a week</span>
-          )}
-        </Link>
-      </div>
-      {open?.error && open.status !== "drafting" && (
-        <div className="notice notice-error">The last AI run didn't finish: {open.error}</div>
       )}
 
       <div className="detail-grid">
@@ -177,19 +133,29 @@ export default async function ClientOverview({
             )}
           </section>
 
-          {live && live.content.meals.length > 0 && (
-            <section className="card">
-              <h2 className="h2">What {client.full_name.split(" ")[0]} sees</h2>
-              <dl className="kv">
-                <dt>Targets</dt>
-                <dd>{targetLine(live.targets)}</dd>
-                <dt>Perfect day</dt>
-                <dd>{macroLine(perfectDayMacros(live.content))}</dd>
-                <dt>Published</dt>
-                <dd>{live.published_at ? timeAgo(live.published_at) : "—"}</dd>
-              </dl>
-            </section>
-          )}
+          <section className="card">
+            <h2 className="h2">Trainerize</h2>
+            <TrainerizeTick id={client.id} on={!!client.in_trainerize} />
+            <dl className="kv kv-wide" style={{ marginTop: 14 }}>
+              <dt>Check-in day</dt>
+              <dd>{day ? <b>{day}</b> : "Not picked yet (it's in the onboarding form)"}</dd>
+              <dt>Kickoff</dt>
+              <dd>{client.kickoff_at ? formatCallTime(client.kickoff_at, client.timezone) : "Not booked"}</dd>
+            </dl>
+            <h3 className="h3">What they've ticked off</h3>
+            {TICK_GROUPS.map((g) => (
+              <p key={g.id} className="small" style={{ margin: "0 0 8px", lineHeight: 1.5 }}>
+                <b>{g.title}:</b>{" "}
+                {g.items.map((i, n) => (
+                  <span key={i.key} style={{ color: ticks[i.key] ? "var(--good)" : "var(--muted)" }}>
+                    {ticks[i.key] ? "✓ " : "○ "}
+                    {i.label}
+                    {n < g.items.length - 1 ? " · " : ""}
+                  </span>
+                ))}
+              </p>
+            ))}
+          </section>
         </div>
 
         <div>

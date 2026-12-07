@@ -171,3 +171,19 @@ export async function setKickoffAction(id: string, form: FormData): Promise<void
   revalidatePath(`/coach/clients/${id}`, "layout");
   redirect(`/coach/clients/${id}/details?kickoff=saved`);
 }
+
+/** Coach tick on the dashboard: this client has been added in Trainerize. */
+export async function setInTrainerizeAction(id: string, on: boolean): Promise<{ ok: boolean }> {
+  await requireCoach("/coach/app");
+  const client = await getClient(id);
+  if (!client) return { ok: false };
+  const value = on === true;
+  if (!!client.in_trainerize !== value) {
+    await updateClient(client.id, { in_trainerize: value });
+    await addEvent(client.id, "trainerize", { added: value });
+  }
+  revalidatePath("/coach/app");
+  revalidatePath("/coach");
+  revalidatePath(`/coach/clients/${client.id}`);
+  return { ok: true };
+}
