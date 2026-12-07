@@ -11,9 +11,8 @@ export function SiteHeader() {
           <span className="logo-text">{site.brand}</span>
         </Link>
         <nav className="nav-links">
-          <Link href="/#results" className="hide-sm">Results</Link>
-          <Link href="/#how" className="hide-sm">How it works</Link>
           <Link href="/#about" className="hide-sm">About</Link>
+          <Link href="/#apply" className="hide-sm">Apply</Link>
         </nav>
       </div>
     </header>
