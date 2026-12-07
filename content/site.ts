@@ -98,9 +98,8 @@ export const site = {
       { icon: "dumbbell", title: "Workouts that fit your schedule", text: "Short sessions at home, the gym or on the road." },
       { icon: "plate", title: "No extreme dieting", text: "Foods you already like, plus a plan for eating out and weekends." },
       { icon: "chat", title: "Weekly 1:1 check-ins", text: "Plus messaging access whenever you have a question." },
-      { icon: "phone", title: "The Vital Fusion app", text: "Your plan, grocery list, meals and progress in one place." },
     ],
-    // Swipe-through app screens (images in public/images).
+    // Swipe-through app screens (images in public/images). Not shown since Dec 7, 2026 (Tyler no longer uses that app).
     appScreens: [
       { image: "/images/app-home.webp", title: "Your daily dashboard", text: "Today's to-dos, your why and your latest wins, all on one screen." },
       { image: "/images/app-grocery.webp", title: "Built-in grocery list", text: "Planned around your meal plan, so shopping is easier than ever." },

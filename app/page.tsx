@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
 import { site } from "@/content/site";
-import AppTour from "./components/AppTour";
 import ApplyForm from "./apply/ApplyForm";
 import { sourceLabel } from "@/lib/application";
 import Reveal from "./components/Reveal";
@@ -159,7 +158,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
             <Eyebrow>{whatYouGet.eyebrow}</Eyebrow>
             <h2 className="sec-title"><Rich text={whatYouGet.headline} /></h2>
           </div>
-          <div className="get">
+          <div className="get get-solo">
             <ul className="get-list">
               {whatYouGet.items.map((g) => (
                 <li key={g.title} className="card-lp reveal">
@@ -171,9 +170,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
                 </li>
               ))}
             </ul>
-            <div className="reveal">
-              <AppTour screens={whatYouGet.appScreens} />
-            </div>
           </div>
         </div>
       </section>
