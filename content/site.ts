@@ -223,21 +223,11 @@ export const site = {
   // It isn't in the menu and search engines are told not to list it.
   // Hidden page at /welcome: where the checkout sends a new client right after they pay.
   // Paste https://vitalfusioncoaching.com/welcome into the checkout's "after payment" / redirect setting.
+  // Kept to just this on purpose: Tyler is on the call with them when they pay, so he says the rest himself.
   welcome: {
     eyebrow: "Payment confirmed",
     headline: "You're in. *Welcome* to the team.",
     intro: "This is the part most people never get to. You stopped thinking about it and committed. I'm excited to work with you.",
-    // The big line in the middle of the page. Swap in any quote you like.
-    quote: "You don't have to be perfect. You just have to keep showing up.",
-    quoteBy: "Coach Tyler",
-    stepsTitle: "What happens next",
-    steps: [
-      { title: "Check your email", text: "Your coaching agreement and your Trainerize invite are on the way. Look in spam if you don't see them." },
-      { title: "Sign and set up", text: "Sign the agreement, download Trainerize and fill in your onboarding form. It takes about 15 minutes." },
-      { title: "I'll reach out", text: "I'll text you personally to say hi and get your kickoff call on the calendar." },
-    ],
-    closing: "Whatever happened with past diets or programs doesn't decide what happens next. Today does. Let's get to work.",
-    signOff: "Talk soon,",
   },
 
   nextSteps: {

@@ -228,14 +228,10 @@ input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
 .sign strong { color: var(--gold); }
 
 /* ───────── Hidden /welcome page (after checkout) ───────── */
-.welcome-page { max-width: 680px; padding-top: 28px; padding-bottom: 56px; }
+.welcome-page { max-width: 680px; min-height: calc(100svh - 220px); display: flex; flex-direction: column; justify-content: center; padding-top: 28px; padding-bottom: 56px; }
 .welcome-top { text-align: center; }
 .welcome-top .check { margin: 8px auto 18px; width: 84px; height: 84px; font-size: 42px; }
 .welcome-top .display em { font-family: var(--font-serif), serif; font-style: italic; font-weight: 400; color: #8fbddf; font-size: 1.08em; letter-spacing: -0.01em; }
-.welcome-quote { margin: 30px 0 6px; padding: 28px 22px; text-align: center; border-radius: 20px; border: 1px solid #3a3320; background: radial-gradient(120% 140% at 50% 0%, #241f10 0%, #15171d 70%); }
-.welcome-quote blockquote { margin: 0; font-family: var(--font-serif), serif; font-style: italic; font-size: clamp(27px, 7.4vw, 40px); line-height: 1.2; color: var(--gold); }
-.welcome-quote figcaption { margin-top: 14px; color: var(--text-3); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
-.welcome-page .mission-card { margin-top: 22px; }
 
 /* ───────── Hidden /macros quiz ───────── */
 .macros-intro { min-height: calc(100svh - 56px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-top: 24px; }

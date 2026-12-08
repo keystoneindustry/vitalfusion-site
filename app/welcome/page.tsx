@@ -26,35 +26,6 @@ export default function WelcomePage() {
         <p className="body lead-body">{w.intro}</p>
       </div>
 
-      <figure className="welcome-quote">
-        <blockquote>“{w.quote}”</blockquote>
-        <figcaption>{w.quoteBy}</figcaption>
-      </figure>
-
-      <h2 className="h2 steps-title">{w.stepsTitle}</h2>
-      <ol className="vital">
-        {w.steps.map((s, i) => (
-          <li key={s.title}>
-            <span className="vital-letter">{i + 1}</span>
-            <div>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <div className="mission-card">
-        <p>{w.closing}</p>
-      </div>
-
-      <p className="sign">
-        {w.signOff}
-        <br />
-        <strong>{site.coachName}</strong>
-        <br />
-        <span className="muted">{site.brand}</span>
-      </p>
     </main>
   );
 }

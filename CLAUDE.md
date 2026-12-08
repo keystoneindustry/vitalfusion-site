@@ -19,8 +19,8 @@ is not a developer; explain changes plainly and keep the site simple.
 - CSS is phone-first: base rules are for phones, `@media (min-width: 860px)` for desktop.
   Keep the page lean (short copy, proof early, one repeated CTA).
 - `/welcome` is a hidden (noindex, not in nav) page a new client lands on right after paying: Tyler pastes
-  `https://vitalfusioncoaching.com/welcome` into the checkout's after-payment redirect. Tick, "You're in", one big quote,
-  3 next steps (email → sign + Trainerize → Tyler texts). Copy in `content/site.ts` → `welcome`; page `app/welcome/page.tsx`.
+  `https://vitalfusioncoaching.com/welcome` into the checkout's after-payment redirect. Only a tick, "Payment confirmed",
+  "You're in. Welcome to the team." and one short paragraph, nothing else (Tyler is on the call with them when they pay). Copy in `content/site.ts` → `welcome`; page `app/welcome/page.tsx`.
 - `/next-steps` is a hidden (noindex, not in nav) page linked only from the applicant
   confirmation email (`applicantEmail` in `lib/email.ts`). Copy in `content/site.ts` → `nextSteps`.
 - `/macros` is a hidden (noindex) lead magnet called the **Nutrition Plan Calculator** (never "macro calculator" in anything people see; the URL stays /macros, event name stays macro_quiz.completed) for Instagram ("comment MACROS"
