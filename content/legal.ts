@@ -3,7 +3,7 @@
 // (coaching-app/lib/agreement.ts): no refunds once paid, monthly cancellation by email, Maryland law.
 // Text format: a line starting with "- " is a bullet; **bold** works inside lines.
 
-export const LEGAL_UPDATED = "November 23, 2026";
+export const LEGAL_UPDATED = "December 8, 2026";
 export const LEGAL_CONTACT = "Vital Fusion Coaching LLC, 1802 Charolais Court, Bel Air, MD 21015 · tyler@vitalfusioncoaching.com";
 
 export type LegalSection = { title: string; body: string[] };
