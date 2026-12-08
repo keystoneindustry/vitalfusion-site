@@ -1,5 +1,5 @@
-// Terms of Service and Privacy Policy for vitalfusioncoaching.com and the coaching app.
-// Approved by Tyler Nov 23, 2026. Keep in sync with the coaching agreement in the app
+// Terms of Service and Privacy Policy for vitalfusioncoaching.com and coaching (Trainerize app + Commas hub).
+// Approved by Tyler Nov 23, 2026; updated Dec 8, 2026 for Trainerize (coaching app) and Commas (education hub, community, payments). Keep in sync with the coaching agreement in the app
 // (coaching-app/lib/agreement.ts): no refunds once paid, monthly cancellation by email, Maryland law.
 // Text format: a line starting with "- " is a bullet; **bold** works inside lines.
 
@@ -9,7 +9,7 @@ export const LEGAL_CONTACT = "Vital Fusion Coaching LLC, 1802 Charolais Court, B
 export type LegalSection = { title: string; body: string[] };
 
 export const TERMS_INTRO = [
-  "These Terms of Service (“Terms”) are an agreement between you and Vital Fusion Coaching LLC (“Vital Fusion Coaching,” “we,” “us”), a Maryland limited liability company, 1802 Charolais Court, Bel Air, MD 21015. They apply to our website vitalfusioncoaching.com, our coaching app at app.vitalfusioncoaching.com, our free tools and guides, our emails and messages, and all coaching services we sell (together, the “Services”). By using the Services, submitting an application or form, or making a purchase, you agree to these Terms and to our Privacy Policy. If you don’t agree, don’t use the Services.",
+  "These Terms of Service (“Terms”) are an agreement between you and Vital Fusion Coaching LLC (“Vital Fusion Coaching,” “we,” “us”), a Maryland limited liability company, 1802 Charolais Court, Bel Air, MD 21015. They apply to our website vitalfusioncoaching.com, our coaching delivered through the Trainerize app, our education hub and community on Commas, our free tools and guides, our emails and messages, and all coaching services we sell (together, the “Services”). By using the Services, submitting an application or form, or making a purchase, you agree to these Terms and to our Privacy Policy. If you don’t agree, don’t use the Services.",
   "If you become a coaching client, you will also sign our Client Onboarding, Informed Consent & Personal Training Agreement (the “Coaching Agreement”). If anything in these Terms conflicts with your signed Coaching Agreement, the Coaching Agreement controls for your coaching.",
 ];
 
@@ -17,13 +17,13 @@ export const TERMS: LegalSection[] = [
   {
     title: "1. Who can use the Services",
     body: [
-      "You must be at least 18 years old to buy coaching or use the coaching app. By using the Services you confirm that you are 18 or older and that the information you give us is true and complete.",
+      "You must be at least 18 years old to buy coaching or use our coaching platforms. By using the Services you confirm that you are 18 or older and that the information you give us is true and complete.",
     ],
   },
   {
     title: "2. What we provide",
     body: [
-      "We provide online fitness programming, coaching guidance, accountability support and general nutrition education, delivered remotely through our app, email and video calls. We also offer free tools and guides, such as our Nutrition Plan Calculator and meal plan downloads. Coaching is personal to you; you may not share your account, plans or materials with anyone else.",
+      "We provide online fitness programming, coaching guidance, accountability support and general nutrition education, delivered remotely through the Trainerize app, our education hub and community on Commas, email and video calls. We also offer free tools and guides, such as our Nutrition Plan Calculator and meal plan downloads. Coaching is personal to you; you may not share your account, plans or materials with anyone else.",
     ],
   },
   {
@@ -49,7 +49,7 @@ export const TERMS: LegalSection[] = [
   {
     title: "6. Payments",
     body: [
-      "Prices are shown before you pay. Payments are processed securely by Stripe or another payment method we agree to in writing. Payment is due in advance. You authorize us to charge your payment method for the coaching you choose, including recurring monthly charges if you choose monthly coaching. If a payment fails, we may pause or end your coaching until it is paid.",
+      "Prices are shown before you pay. Payments are processed securely through Commas and its payment processor, or another payment method we agree to in writing. Payment is due in advance. You authorize us to charge your payment method for the coaching you choose, including recurring monthly charges if you choose monthly coaching. If a payment fails, we may pause or end your coaching until it is paid.",
     ],
   },
   {
@@ -88,15 +88,15 @@ export const TERMS: LegalSection[] = [
     ],
   },
   {
-    title: "12. Your account and the app",
+    title: "12. Your accounts on our coaching platforms",
     body: [
-      "You sign in to the app with a code sent to your email. Keep your email account secure and don’t share sign-in codes. You are responsible for activity on your account. The app may change, be updated, or be unavailable at times. We are not responsible for problems caused by your device, internet connection or third-party apps.",
+      "Coaching is delivered through Trainerize (your training, nutrition, check-ins and messages) and Commas (our education hub and community). You will create accounts on these platforms. Keep your logins secure and don’t share them. You are responsible for activity on your accounts. These platforms are run by other companies and may change, be updated, or be unavailable at times. We are not responsible for problems caused by these platforms, your device or your internet connection. In our community, be respectful and don’t share other members’ information, photos or posts outside the community.",
     ],
   },
   {
     title: "13. AI features",
     body: [
-      "Some features use artificial intelligence, including help drafting your plans and check-in feedback (which your coach reviews before you see it) and the AI Nutrition Assistant (which answers you directly). AI answers can be wrong or incomplete. Use them as general information, double-check anything important, and don’t rely on them for allergies or medical questions.",
+      "Some features use artificial intelligence, such as the sample meal day in our Nutrition Plan Calculator. AI answers can be wrong or incomplete. Use them as general information, double-check anything important, and don’t rely on them for allergies or medical questions.",
     ],
   },
   {
@@ -108,19 +108,19 @@ export const TERMS: LegalSection[] = [
   {
     title: "15. Our content",
     body: [
-      "Our programs, meal plans, guides, videos, app, website and branding belong to Vital Fusion Coaching LLC and are protected by copyright and other laws. You may use them for your own personal, non-commercial use only. You may not copy, share, resell, publish or create products from them.",
+      "Our programs, meal plans, guides, videos, courses, website and branding belong to Vital Fusion Coaching LLC and are protected by copyright and other laws. You may use them for your own personal, non-commercial use only. You may not copy, share, resell, publish or create products from them.",
     ],
   },
   {
     title: "16. Emails, texts and notifications",
     body: [
-      "By giving us your email you agree to receive emails about your request, your coaching and our services. You can unsubscribe from marketing emails at any time using the link in the email. Clients will still receive emails needed for their coaching (such as sign-in codes and check-in replies). Push notifications can be turned off in the app or on your phone.",
+      "By giving us your email you agree to receive emails about your request, your coaching and our services. You can unsubscribe from marketing emails at any time using the link in the email. Clients will still receive messages needed for their coaching. Push notifications from Trainerize or Commas can be turned off in those apps or on your phone.",
     ],
   },
   {
     title: "17. Third-party services",
     body: [
-      "The Services link to or work with third-party services such as Stripe, Cal.com, Google Meet, Cronometer and MyFitnessPal. Their own terms and privacy policies apply, and we are not responsible for them.",
+      "The Services link to or work with third-party services such as Trainerize, Commas, Cal.com, Google Meet, Cronometer and MyFitnessPal. Their own terms and privacy policies apply, and we are not responsible for them.",
     ],
   },
   {
@@ -150,7 +150,7 @@ export const TERMS: LegalSection[] = [
   {
     title: "22. Changes to these Terms",
     body: [
-      "We may update these Terms. We will post the new version here and tell clients about important changes by email or in the app. Changes apply from the date they’re posted and don’t change a Coaching Agreement you already signed.",
+      "We may update these Terms. We will post the new version here and tell clients about important changes by email or on our coaching platforms. Changes apply from the date they’re posted and don’t change a Coaching Agreement you already signed.",
     ],
   },
   {
@@ -163,7 +163,7 @@ export const TERMS: LegalSection[] = [
 ];
 
 export const PRIVACY_INTRO = [
-  "This Privacy Policy explains how Vital Fusion Coaching LLC (“we,” “us”), 1802 Charolais Court, Bel Air, MD 21015, collects, uses and protects your information when you use vitalfusioncoaching.com, our coaching app at app.vitalfusioncoaching.com, our free tools and guides, our emails, and our Instagram messages (the “Services”). **We do not sell your personal information, and we do not use it for targeted advertising.**",
+  "This Privacy Policy explains how Vital Fusion Coaching LLC (“we,” “us”), 1802 Charolais Court, Bel Air, MD 21015, collects, uses and protects your information when you use vitalfusioncoaching.com, our coaching (delivered through the Trainerize app), our education hub and community on Commas, our free tools and guides, our emails, and our Instagram messages (the “Services”). **We do not sell your personal information, and we do not use it for targeted advertising.**",
 ];
 
 export const PRIVACY: LegalSection[] = [
@@ -172,23 +172,22 @@ export const PRIVACY: LegalSection[] = [
     body: [
       "- **Free tools and guides:** your name, email, and answers to the Nutrition Plan Calculator (such as goal, age, sex, height, weight and activity level).",
       "- **Coaching applications:** your contact details and answers about your goals, history and schedule.",
-      "- **Coaching clients:** your full name, address, email, phone, date of birth and emergency contact; your answers to the health questionnaire (PAR-Q) and onboarding questions (including health, injuries, food preferences, allergies and lifestyle); your signed Coaching Agreement; and what you log in the app, such as weigh-ins, progress photos, meal photos and notes, habits and check-in answers.",
-      "- **Messages:** what you send us by email, in forms, or in Instagram messages.",
+      "- **Coaching clients:** your full name, address, email, phone, date of birth and emergency contact; your answers to the health questionnaire (PAR-Q) and onboarding questions (including health, injuries, food preferences, allergies and lifestyle); your signed Coaching Agreement; and what you log or send in Trainerize, such as weigh-ins, progress photos, workouts, meals, habits, check-in answers and messages.",
+      "- **Messages and posts:** what you send us by email, in forms, in Instagram messages, or post in our Commas community.",
       "Some of this is health information. We treat it as sensitive: we collect it only to coach you safely and well, and we use it only for that.",
     ],
   },
   {
     title: "2. Information we collect automatically",
     body: [
-      "- **Sign-in cookies** that keep you signed in to the app. We don’t use advertising or tracking cookies.",
-      "- **Basic usage information,** such as pages visited, device and browser type, and when you last opened the app, collected through privacy-friendly analytics that don’t track you across other websites.",
-      "- **Notification settings:** if you turn on push notifications, your device’s notification address.",
+      "- **Cookies on our website** only where needed for it to work. We don’t use advertising or tracking cookies. Trainerize and Commas use their own cookies under their own policies.",
+      "- **Basic usage information,** such as pages visited, device and browser type, and your activity in Trainerize and Commas (such as when you last logged in or completed a lesson), collected through privacy-friendly analytics and those platforms’ own reports that don’t track you across other websites.",
     ],
   },
   {
     title: "3. Information from other sources",
     body: [
-      "- **Payments:** Stripe tells us whether a payment went through and the amount. We never see or store your full card number.",
+      "- **Payments:** Commas tells us whether a payment went through and the amount. We never see or store your full card number.",
       "- **Bookings:** Cal.com tells us when you book, move or cancel a call.",
       "- **Instagram:** if you comment on or message our account, we receive your username and messages through Instagram and our messaging tool (ManyChat).",
     ],
@@ -208,11 +207,12 @@ export const PRIVACY: LegalSection[] = [
     title: "5. Who we share it with",
     body: [
       "We share information only with service providers who help us run the Services, and only what they need. They may use it only to provide their services to us:",
-      "- **Supabase** (app database and private file storage)",
-      "- **Vercel** (website and app hosting, analytics)",
+      "- **Trainerize** (coaching app: training, nutrition, check-ins, progress photos and messages)",
+      "- **Commas** (education hub, community and payments)",
+      "- **Supabase** (database for website forms and applications)",
+      "- **Vercel** (website hosting and analytics)",
       "- **Resend** (email delivery)",
-      "- **Anthropic** (AI features)",
-      "- **Stripe** (payments)",
+      "- **Anthropic** (AI features in our free tools)",
       "- **Cal.com, Google Calendar and Google Meet** (call scheduling and video calls)",
       "- **Google Workspace** (business email and lead spreadsheets)",
       "- **ManyChat and Instagram** (Instagram messages)",
@@ -222,7 +222,7 @@ export const PRIVACY: LegalSection[] = [
   {
     title: "6. Photos",
     body: [
-      "Progress photos and meal photos are stored in private storage and shown only through temporary secure links. Only you and your coach can see them. We will never post your photos, name or results publicly without your separate written permission.",
+      "Progress photos and meal photos you upload to Trainerize are stored privately by Trainerize. Only you and your coach can see them. We will never post your photos, name or results publicly without your separate written permission.",
     ],
   },
   {
@@ -237,7 +237,7 @@ export const PRIVACY: LegalSection[] = [
   {
     title: "8. How we protect it",
     body: [
-      "Information is encrypted in transit, stored with access controls, and photos and documents are kept in private storage. No system is perfectly secure, but we work to protect your information and will tell you if a breach affects you as the law requires.",
+      "Information is encrypted in transit and stored with access controls by us and our service providers, including Trainerize and Commas. No system is perfectly secure, but we work to protect your information and will tell you if a breach affects you as the law requires.",
     ],
   },
   {
@@ -247,20 +247,20 @@ export const PRIVACY: LegalSection[] = [
       "- **See, correct or download** the information we have about you.",
       "- **Delete** your information (except records we must keep, such as your signed agreement).",
       "- **Unsubscribe** from marketing emails with the link in any email.",
-      "- **Turn off** push notifications in the app or on your phone.",
+      "- **Turn off** push notifications in Trainerize, Commas or on your phone.",
       "To make a request, email tyler@vitalfusioncoaching.com. We’ll confirm it’s you and respond within 45 days. Depending on where you live, you may have additional privacy rights under your state’s law; we will honor them, and you can appeal a decision by replying to our response.",
     ],
   },
   {
     title: "10. Children",
     body: [
-      "Coaching and the app are for adults 18 and over. We don’t knowingly collect information from children under 13. If you believe a child has given us information, contact us and we’ll delete it.",
+      "Coaching, Trainerize and our Commas hub are for adults 18 and over. We don’t knowingly collect information from children under 13. If you believe a child has given us information, contact us and we’ll delete it.",
     ],
   },
   {
     title: "11. Changes",
     body: [
-      "We may update this policy. We’ll post the new version here and tell clients about important changes by email or in the app.",
+      "We may update this policy. We’ll post the new version here and tell clients about important changes by email or on our coaching platforms.",
     ],
   },
   { title: "12. Contact", body: [LEGAL_CONTACT] },
