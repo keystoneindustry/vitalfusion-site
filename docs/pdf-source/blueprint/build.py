@@ -1,4 +1,4 @@
-"""Build The Busy Professional Blueprint PDF (Letter) from HTML with headless Chrome. Plain, readable layout: no cards or tiles."""
+"""Build The Shredded in 90 Blueprint PDF (Letter) from HTML with headless Chrome. Plain, readable layout: no cards or tiles."""
 import base64, os, sys
 from playwright.sync_api import sync_playwright
 
@@ -96,7 +96,7 @@ td.s span { display: block; font-weight: 500; font-size: 12px; color: #5b6370 }
 
 
 def page(n, section, body):
-    return (f'<section class="page"><div class="hdr"><img src="{LOGO}"><span>The Busy Professional Blueprint</span><span>{section}</span></div>'
+    return (f'<section class="page"><div class="hdr"><img src="{LOGO}"><span>The Shredded in 90 Blueprint</span><span>{section}</span></div>'
             f'{body}<div class="ftr"><span>{DISCLAIMER}</span><span>{n}</span></div></section>')
 
 
@@ -109,14 +109,14 @@ def ex(rows):
 
 
 cover = f'''<section class="page cover"><img src="{LOGO}">
-<div class="mid"><h1>The Busy<br>Professional<br>Blueprint</h1>
-<p class="sub">Training, nutrition, cardio and recovery for men working a full-time job.</p>
-<p class="desc">The best way to get shredded in 90 days.</p></div>
+<div class="mid"><h1>The Shredded<br>in 90<br>Blueprint</h1>
+<p class="sub">Training, nutrition, cardio and recovery to get shredded in 90 days.</p>
+<p class="desc">The exact plan I used to go from 215 to 190.</p></div>
 <div class="foot">Tyler · Vital Fusion Coaching · vitalfusioncoaching.com</div></section>'''
 
 overview = page(2, "Start here", '''
 <p class="eyebrow">Start here</p><h2>The whole plan<br>on one page</h2>
-<p class="lead">You have a full-time job, so this is built to fit around one. Four things, done every week:</p>
+<p class="lead">No hours in the gym and no crazy diets. Four things, done every week:</p>
 <ol>
 <li><b>Lift 3 days a week.</b> Day 1 is chest, shoulders and triceps. Day 2 is back and biceps. Day 3 is legs and abs.</li>
 <li><b>Do cardio 3 to 4 times a week.</b> 20 minutes on the StairMaster or incline treadmill, plus a 10-minute walk after meals.</li>
@@ -133,15 +133,15 @@ overview = page(2, "Start here", '''
 <li>Before any exercise marked <b>go heavy</b>, do 1 or 2 lighter sets first. They don't count toward your sets.</li>
 <li>Each workout page has warm-up tips for that day.</li>
 </ul>
-<p>Each workout shouldn't take longer than 45 minutes. Page 8 shows two ways to fit the week around your job.</p>''')
+<p>Each workout shouldn't take longer than 45 minutes. Page 8 shows two ways to fit the week in.</p>''')
 
 story = page(3, "Who made this", f'''
-<p class="eyebrow">Who made this</p><h2>I work a full-time<br>job too</h2>
-<div class="side"><img src="{IMG('tyler-sales.jpg')}"><p>Me in my work clothes. Same desk job, same long days.</p></div>
+<p class="eyebrow">Who made this</p><h2>How I got shredded<br>working full-time</h2>
+<div class="side"><img src="{IMG('tyler-sales.jpg')}"><p>Me in my work clothes. Full-time sales job, long days.</p></div>
 <p class="lead">I'm Tyler, the founder of Vital Fusion Coaching.</p>
 <p>I'm not a trainer who lives in the gym. I work a full-time job in sales, 40-plus hours a week. Long days, work lunches, happy hours.</p>
 <p>On that schedule, I went from <b>215 pounds down to 190</b>. More importantly, I've kept it off.</p>
-<p>Everything in this Blueprint is built for a schedule like ours: short workouts, simple meals you can pack, and no hours in the gym.</p>
+<p>Everything in this Blueprint is what I did to get there: short workouts, simple meals you can pack, and no hours in the gym.</p>
 <div style="clear:both"></div>
 <div class="ba">
 <figure><img src="{IMG('tyler-215.jpg')}"><figcaption><b>215 lbs</b>Before</figcaption></figure>
@@ -221,7 +221,7 @@ cardio = page(7, "Cardio", '''
 <p>Right after you lift, or on a day you don't lift. Either works, so do whichever fits your schedule. The next page has two sample weeks.</p>
 <h3>Walk for 10 minutes after meals</h3>
 <p>Take a 10-minute walk after you eat. This is on top of your cardio sessions, not instead of them.</p>
-<p>It gets you out of your chair and adds extra steps to every day. A lap around the office or the block counts.</p>''')
+<p>It gets you out of your chair and adds extra steps to every day. A lap around the block counts.</p>''')
 
 
 def wk(days):
@@ -234,7 +234,7 @@ def wk(days):
 L1, L2, L3 = "Chest, shoulders, triceps", "Back and biceps", "Legs and abs"
 week = page(8, "Sample week", f'''
 <p class="eyebrow">Sample week</p><h2>Two ways to fit it in</h2>
-<p class="lead">Each workout shouldn't take longer than 45 minutes. Cardio is 20 minutes. Pick the week that fits your job.</p>
+<p class="lead">Each workout shouldn't take longer than 45 minutes. Cardio is 20 minutes. Pick the week that fits your schedule.</p>
 <h3 style="margin-top:30px">Option 1: Monday, Wednesday, Friday</h3>
 <p>Lift three days, and do your cardio right after each workout.</p>
 {wk([
@@ -246,7 +246,7 @@ week = page(8, "Sample week", f'''
     ("Sat", "rest", "Rest", "Or a 4th cardio session"),
     ("Sun", "rest", "Rest", ""),
 ])}
-<h3 style="margin-top:38px">Option 2: Weekends, if your work week is busy</h3>
+<h3 style="margin-top:38px">Option 2: Weekends, if your weekdays are packed</h3>
 <p>Lift Saturday and Sunday, then pick one weekday for Day 3. Do your cardio right after each workout.</p>
 {wk([
     ("Mon", "rest", "Rest", ""),
@@ -257,7 +257,7 @@ week = page(8, "Sample week", f'''
     ("Sat", "lift", "Day 1", L1 + "<i>+ 20 min cardio</i>"),
     ("Sun", "lift", "Day 2", L2 + "<i>+ 20 min cardio</i>"),
 ])}
-<p class="small" style="margin-top:12px">Wednesday is an example. Use whichever weekday is lightest at work.</p>
+<p class="small" style="margin-top:12px">Wednesday is an example. Use whichever weekday is easiest for you.</p>
 <p style="margin-top:30px">These are examples. Any 3 days work, as long as you get all 3 workouts and 3 to 4 cardio sessions in every week.</p>''')
 
 # Tyler's new plan (Nov 28, 2026). Day totals are from his Cronometer log: 1,926 calories, 175 g protein,
@@ -333,7 +333,7 @@ recovery = page(12, "Recovery", '''
 <h3>Recovery</h3>
 <ul>
 <li><b>Sleep at least 7 hours.</b> It's when your muscles repair, and being short on sleep makes you hungrier the next day.</li>
-<li><b>Drink water all day.</b> Keep a bottle at your desk.</li>
+<li><b>Drink water all day.</b> Keep a bottle with you.</li>
 <li><b>Walk on the days you don't lift.</b> It helps with soreness and burns a few more calories.</li>
 </ul>
 <h3>Daily supplements</h3>
@@ -351,11 +351,11 @@ recovery = page(12, "Recovery", '''
 cta = page(13, "What's next", f'''
 <p class="eyebrow">What's next</p><h2>Want this built<br>around you?</h2>
 <div class="side" style="width:2.4in"><img src="{IMG('tyler-gym.jpg')}"></div>
-<p class="lead">The Busy Professional Blueprint works if you follow it. Following it by yourself, with a full-time job, is the hard part.</p>
+<p class="lead">The Shredded in 90 Blueprint works if you follow it. Following it by yourself is the hard part.</p>
 <p>With 1:1 coaching, I build the plan around your schedule and check in with you every week:</p>
 <ul>
 <li>Training that fits the days and time you actually have</li>
-<li>Meals built around the foods you like and your workday</li>
+<li>Meals built around the foods you like and your day</li>
 <li>Weekly check-ins, so someone notices before you fall off</li>
 <li>Changes when you plateau, travel or have a rough week</li>
 </ul>
@@ -363,7 +363,7 @@ cta = page(13, "What's next", f'''
 <p class="small">Takes about 60 seconds. I review every application myself.</p>
 <p style="margin-top:40px">Tyler<br><span class="small">Vital Fusion Coaching</span></p>''')
 
-html = (f'<!doctype html><html><head><meta charset="utf-8"><title>The Busy Professional Blueprint · Vital Fusion Coaching</title>'
+html = (f'<!doctype html><html><head><meta charset="utf-8"><title>The Shredded in 90 Blueprint · Vital Fusion Coaching</title>'
         f'<style>{CSS}</style></head><body>{cover}{overview}{story}{day1}{day2}{day3}{cardio}{week}{nutrition}{micros}{grocery}{recovery}{cta}</body></html>')
 open(os.path.join(HERE, "blueprint.html"), "w").write(html)
 

@@ -1,4 +1,4 @@
-"""Builds the 5 follow-up emails for the free Blueprint guide (day 2, 4, 7, 10, 14).
+"""Builds the 5 follow-up emails for the free Shredded in 90 Blueprint guide (day 2, 4, 7, 10, 14).
 Run: python3 docs/email-templates/blueprint/build.py  → writes blueprint-<n>.html + subjects.json next to this file.
 The live copies are Resend templates "Blueprint <n> – ..." used by the automation on `blueprint.signed_up`."""
 import json, os
@@ -55,7 +55,7 @@ def wrap(body):
 {p("Tyler", 0)}
 </td></tr>
 <tr><td align="center" style="padding-top:16px;padding-bottom:0;padding-left:12px;padding-right:12px;">
-<p style="margin-top:0;margin-bottom:0;font-family:Arial, Helvetica, sans-serif;font-size:12px;line-height:18px;color:#8d939e;">Vital Fusion Coaching &middot; 1802 Charolais Court, Bel Air, MD 21015<br>You're getting this because you asked for The Busy Professional Blueprint at vitalfusioncoaching.com.<br><a href="{{{{{{RESEND_UNSUBSCRIBE_URL}}}}}}" style="color:#8d939e;text-decoration:underline;">Unsubscribe</a></p>
+<p style="margin-top:0;margin-bottom:0;font-family:Arial, Helvetica, sans-serif;font-size:12px;line-height:18px;color:#8d939e;">Vital Fusion Coaching &middot; 1802 Charolais Court, Bel Air, MD 21015<br>You're getting this because you asked for The Shredded in 90 Blueprint at vitalfusioncoaching.com.<br><a href="{{{{{{RESEND_UNSUBSCRIBE_URL}}}}}}" style="color:#8d939e;text-decoration:underline;">Unsubscribe</a></p>
 </td></tr>
 </table>
 </td></tr>
@@ -81,7 +81,7 @@ def me():
 EMAILS = [
     ("💪 Did you do Day 1 yet?", "".join([
         HI,
-        p("You've had The Busy Professional Blueprint for two days.", 6),
+        p("You've had The Shredded in 90 Blueprint for two days.", 6),
         p(B("So, did you do Day 1 yet?")),
         p("If you did, good. Keep going."),
         p("If you didn't, let me guess why.", 6),
@@ -93,7 +93,7 @@ EMAILS = [
         p(f"{B('Day 1 is 5 exercises.')} It shouldn't take you longer than 45 minutes."),
         p("You don't need a perfect week to start.", 6),
         p(f"You need {U(B('one workout.'))}"),
-        p("So pick a day in the next 48 hours and put it on your calendar like a meeting."),
+        p("So pick a day in the next 48 hours and put it on your calendar like an appointment you can't miss."),
         p(f"Then hit reply and tell me: {I('what day are you doing Day 1?')} I read every reply."),
         button("See how 1:1 coaching works"),
     ])),
@@ -101,21 +101,21 @@ EMAILS = [
         HI,
         p("Most guys I talk to tell me the same thing:", 6),
         p(I("“I just don’t have time.”")),
-        p("I get it. Full-time job, a commute, maybe kids."),
-        p("But look at what The Busy Professional Blueprint actually asks for:", 8),
+        p("I get it. Work, a commute, maybe kids."),
+        p("But look at what The Shredded in 90 Blueprint actually asks for:", 8),
         bullets([
             "3 workouts, 45 minutes or less",
             "3 to 4 cardio sessions, 20 minutes each",
         ]),
         p(B("That's a few hours out of a 168-hour week.")),
         p("So it's not really about time.", 6),
-        p(f"It's that you sit at a desk all day, and by 6 p.m. {B('you have nothing left.')}"),
-        p("A meeting runs over. A client dinner pops up.", 6),
+        p(f"It's that by the end of the day, {B('you have nothing left.')}"),
+        p("Something comes up. Plans change.", 6),
         p(f"You skip once, then twice, and {U('the week is gone.')}"),
         p("Meanwhile your shirts fit a little tighter every year.", 6),
         p(I("And you remember when staying in shape was easy.")),
-        p("I work a desk job in sales. Long days, work lunches, happy hours.", 6),
-        p(f"I still stay in shape, because my training is {B('built around my work week')} instead of fighting it."),
+        p("I got shredded while working a full-time job in sales. Long days, work lunches, happy hours.", 6),
+        p(f"I made it work because my training was {B('built around my schedule')} instead of fighting it."),
         me(),
         p(f"{B('That’s what I do for my clients.')} I build the plan around the life you actually have."),
         button("See how 1:1 coaching works"),
@@ -125,15 +125,15 @@ EMAILS = [
         p("You're one week in.", 6),
         p(f"My guess: {B('the workouts are going better than the meal plan.')}"),
         p("Lifting is the fun part.", 6),
-        p("Eating the same four meals when the office orders pizza is the hard part."),
+        p("Eating the same four meals when everyone around you orders pizza is the hard part."),
         p("But here's the truth:", 6),
         p(I("You can't out-train your diet.")),
         p("The training builds the muscle.", 6),
         p(B("The meal plan is what makes you lean.")),
         p("Here's where it usually falls apart:", 8),
         bullets([
-            "The work lunch you didn't plan for",
-            "Snacks at your desk at 3 p.m., when your energy crashes",
+            "The lunch you didn't plan for",
+            "Snacks at 3 p.m., when your energy crashes",
             "Takeout at 8 p.m., because you're too tired to cook",
             "Drinks on Friday",
             f"The weekend, when there's {U('no routine')}",
@@ -142,7 +142,7 @@ EMAILS = [
         p(I("And you wonder why you look the same.")),
         p("None of that makes you weak.", 6),
         p(f"It means you need {B('a plan for those moments')}, not just a plan for the perfect day."),
-        p("The Busy Professional Blueprint is the fast version. Coaching is the version built around your life.", 6),
+        p("The Shredded in 90 Blueprint is the fast version. Coaching is the version built around your life.", 6),
         p(f"Charlie lost {B('16 lbs in 8 weeks')} without extreme dieting, still eating the foods he loves. {I('He had a plan for the messy days too.')}"),
         graph(),
         button("Apply for 1:1 coaching"),
@@ -156,7 +156,7 @@ EMAILS = [
         p("Then real life shows up:", 8),
         bullets([
             "The scale doesn't move for a few days",
-            "You're sore and work gets busy",
+            "You're sore and life gets busy",
             "You miss one workout, and it feels like you blew the whole thing",
             f"And {B('nobody notices if you skip')}",
         ]),
@@ -174,16 +174,16 @@ EMAILS = [
     ])),
     ("📅 Two weeks in. Where are you at?", "".join([
         HI,
-        p("It's been two weeks since you got The Busy Professional Blueprint.", 6),
+        p("It's been two weeks since you got The Shredded in 90 Blueprint.", 6),
         p(B("Be straight with yourself: where are you at?")),
         p("If you've followed it, keep going. You're on the right track."),
         p("If you started strong and fell off, or never started, you're not the only one.", 6),
         p(I("And it's not because the plan is bad.")),
         p(B("You already have the plan. What's missing is:"), 8),
         bullets([
-            f"{B('A plan built around your schedule:')} your work week, your gym and the foods you like",
+            f"{B('A plan built around your schedule:')} your week, your gym and the foods you like",
             f"{B('Someone checking in every week,')} so a missed day doesn't turn into a missed month",
-            f"{B('Changes when work gets crazy,')} instead of starting over",
+            f"{B('Changes when life gets crazy,')} instead of starting over",
         ]),
         p("Think about what staying the same costs you:", 8),
         bullets([

@@ -657,7 +657,7 @@ body:has(.apply-lp):not(:has(.home)) {
   .mp-meals { grid-template-columns: 1fr 1fr; }
 }
 
-/* The Busy Professional Blueprint sign-up page (/blueprint) */
+/* The Shredded in 90 Blueprint sign-up page (/blueprint) */
 .bp { position: relative; padding-top: 26px; overflow-x: clip; }
 .bp-grid { position: absolute; inset: 0 0 auto; height: 620px; z-index: 0; pointer-events: none;
   background-image: linear-gradient(rgba(143, 189, 223, 0.13) 1px, transparent 1px), linear-gradient(90deg, rgba(143, 189, 223, 0.13) 1px, transparent 1px);

@@ -5,8 +5,8 @@ import BlueprintForm from "./BlueprintForm";
 // Hidden page: only reachable by link (for example /blueprint?source=instagram).
 // Not in the menu, and search engines are told not to list it.
 export const metadata: Metadata = {
-  title: "The Busy Professional Blueprint | Vital Fusion Coaching",
-  description: "Training, nutrition, cardio and recovery for men working a full-time job.",
+  title: "The Shredded in 90 Blueprint | Vital Fusion Coaching",
+  description: "The full training, nutrition, cardio and recovery plan to get shredded in 90 days.",
   robots: { index: false, follow: false },
 };
 

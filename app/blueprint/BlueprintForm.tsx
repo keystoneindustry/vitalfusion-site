@@ -51,7 +51,7 @@ export default function BlueprintForm({ source }: { source: string }) {
       <main className="wrap lp apply-lp mp mp-done">
         <p className="mp-check" aria-hidden>✓</p>
         <h1 className="title">You&apos;re in{first ? `, ${first}` : ""}! 🎉</h1>
-        <p className="lead">Your copy of The Busy Professional Blueprint is ready. Download it below, and we&apos;ve also sent a copy to your inbox.</p>
+        <p className="lead">Your copy of The Shredded in 90 Blueprint is ready. Download it below, and we&apos;ve also sent a copy to your inbox.</p>
         <a className="btn-cta" href={G.pdf} target="_blank" rel="noopener">Download the Blueprint (PDF)</a>
         <p className="hero-note">Can&apos;t find the email? Check your spam or promotions folder for an email from Vital Fusion Coaching.</p>
         <div className="card-lp mp-next">
@@ -70,9 +70,9 @@ export default function BlueprintForm({ source }: { source: string }) {
     <main className="wrap lp apply-lp mp bp">
       <div className="bp-grid" aria-hidden />
       <header className="bp-hero">
-        <p className="bp-pill"><span aria-hidden />Free guide · For men with full-time jobs</p>
-        <h1 className="bp-title">The Busy Professional <em>Blueprint</em></h1>
-        <p className="lead">Training, nutrition, cardio and recovery in one plan. <b>The best way to get shredded in 90 days.</b></p>
+        <p className="bp-pill"><span aria-hidden />Free guide · Get shredded in 90 days</p>
+        <h1 className="bp-title">The Shredded in 90 <em>Blueprint</em></h1>
+        <p className="lead">Training, nutrition, cardio and recovery in one plan. <b>The exact plan I used to go from 215 to 190.</b></p>
         <a className="btn-cta bp-top-cta" href="#get">Get it free</a>
       </header>
 
@@ -130,7 +130,7 @@ export default function BlueprintForm({ source }: { source: string }) {
       <div className="bp-coach">
         <img src="/images/email/tyler-work.jpg" alt="Tyler" width={520} height={682} loading="lazy" />
         <div>
-          <p className="bp-coach-quote">I work a desk job in sales. Long days, work lunches, happy hours. This is the plan I&apos;d give a guy in the same spot.</p>
+          <p className="bp-coach-quote">I got shredded while working a full-time job in sales. This is the exact plan I used.</p>
           <p className="bp-coach-name">Tyler · Vital Fusion Coaching</p>
         </div>
       </div>
