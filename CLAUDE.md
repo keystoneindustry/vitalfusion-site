@@ -77,11 +77,11 @@ is not a developer; explain changes plainly and keep the site simple.
   `docs/email-templates/grocery-list/`, buttons go to `/?source=grocery-list-email`), saves a `grocery_list` funnel lead
   and emails the coach. No Resend segment (all 3 used). Subjects are set on each automation step (they override the
   template's subject), so change both.
-- The Busy Professional Blueprint (free guide, published Nov 26, 2026 as "The Blueprint"; renamed the same day, URL and file names unchanged; buttons say "the Blueprint"): hidden page `/blueprint`
+- The Shredded in 90 Blueprint (free guide; was "The Busy Professional Blueprint" until Dec 11, 2026, when all busy-professional wording was removed from the PDF, page and emails, keeping Tyler's full-time-job story on page 3 "How I got shredded working full-time"; URL /blueprint and file names unchanged; buttons say "the Blueprint"): hidden page `/blueprint`
   (`/blueprint?source=instagram`), form `app/blueprint/BlueprintForm.tsx`, config, validation and emails in
   `lib/blueprint.ts`, PDF `public/plans/the-blueprint.pdf` (source `docs/pdf-source/blueprint/build.py`, run with Python +
   Playwright; the pulldown picture is `straight-arm-pulldown.jpg` next to it; 13 pages: page 3 "Who made this" with Tyler's work-clothes photo and 215 → 190 lbs before/after, page 8 is a sample week, page 10 is micronutrients from his Cronometer log, the last page has his gym photo; photos are tyler-*.jpg next to build.py; its coaching button goes to
-  `/apply?source=blueprint` (straight to the application)). For men with full-time jobs: 3-day split, cardio, its own 1,900-calorie meal plan + grocery list (Nov 28, 2026, Tyler's
+  `/apply?source=blueprint` (straight to the application)). 3-day split, cardio, its own 1,900-calorie meal plan + grocery list (Nov 28, 2026, Tyler's
   Cronometer day: 1,926 cal, 175 g protein, 187 g carbs, 41 g fat, 35 g fiber; breakfast Greek yogurt bowl, salmon lunch,
   pre-workout shake + 6 rice cakes, post-workout chicken + potatoes; only the day total is shown, not per-meal macros; rest days (Dec 1): swap the pre-workout meal for 3½ oz chicken + 50 g avocado + salsa, or a protein bar + fruit, about 250 cal),
   recovery, supplements (fish oil 2 g). Tyler wants this PDF plain (no cards, tiles or pills) and no "results vary" line next to the
