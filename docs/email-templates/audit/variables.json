@@ -1,0 +1,33 @@
+{
+  "audit-1": {
+    "NAME": "there",
+    "SCORE": "your score",
+    "BOTTLENECK": "The one thing holding your physique back",
+    "WHY": "It's the one area costing you the most progress right now.",
+    "FIX_1": "Lift 3 days this week and write down every weight and rep.",
+    "FIRST_STEP": "Pick the first fix from your results and do only that for the next 7 days."
+  },
+  "audit-2": {
+    "NAME": "there",
+    "BOTTLENECK": "The one thing holding your physique back",
+    "FIX_2": "Hit your protein target every day.",
+    "FIX_3": "Keep your weekends close to your weekdays.",
+    "MISTAKE_1": "The mistake: trying to fix everything at once.",
+    "MISTAKE_2": "New diet, new program, more cardio, all on the same Monday. It lasts about two weeks.",
+    "MISTAKE_3": "The guys who change how they look fix one thing, make it automatic, then move to the next."
+  },
+  "audit-3": {
+    "NAME": "there",
+    "BOTTLENECK": "The one thing holding your physique back"
+  },
+  "audit-4": {
+    "NAME": "there",
+    "BOTTLENECK": "The one thing holding your physique back",
+    "COACHING": "I'd build your training and nutrition around your results and adjust it every week."
+  },
+  "audit-5": {
+    "NAME": "there",
+    "SCORE": "your score",
+    "BOTTLENECK": "The one thing holding your physique back"
+  }
+}

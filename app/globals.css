@@ -808,3 +808,83 @@ body:has(.apply-lp):not(:has(.home)) {
   .swipe-hint { display: none; }
   .story-text p { font-size: 18px; }
 }
+
+/* ───────── The Physique Audit (/audit): intro preview, scoring screen and results ───────── */
+.pa-preview { max-width: 340px; margin: 30px auto 26px; padding: 20px 20px 16px; border-radius: 20px; text-align: center; border: 1px solid rgba(143, 189, 223, 0.35);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(106, 159, 198, 0.2), transparent 70%), #12161e; box-shadow: 0 0 70px -28px rgba(106, 159, 198, 0.7); }
+.pa-preview-ring { position: relative; width: 132px; height: 132px; margin: 6px auto 14px; }
+.pa-preview-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; letter-spacing: -0.03em; }
+.pa-preview .mp-blur { filter: blur(8px); user-select: none; }
+.pa-preview-bars { display: grid; gap: 9px; padding-top: 14px; border-top: 1px solid var(--lp-line, #242a35); }
+.pa-preview-row { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 10px; }
+.pa-preview-row span { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.pa-preview-row i { display: block; height: 7px; border-radius: 99px; background: #1f2530; overflow: hidden; }
+.pa-preview-row b { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5a8bb3, #8fbddf); filter: blur(2.5px); }
+.pa-preview .bp-preview-note { margin: 14px 0 0; font-size: 12.5px; color: var(--text-3); }
+.pa-ring { display: block; filter: drop-shadow(0 0 14px rgba(106, 159, 198, 0.55)); }
+.pa-ring-arc { transition: stroke-dashoffset 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.pa-story { margin: 30px 0 24px; padding: 16px; border-radius: 18px; background: var(--lp-alt, #10131a); border: 1px solid var(--lp-line, #242a35); text-align: center; }
+.pa-story-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.pa-story-photos figure { margin: 0; }
+.pa-story-photos img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; border: 1px solid rgba(143, 189, 223, 0.3); }
+.pa-story-photos figcaption { margin-top: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
+.pa-story-photos figure:last-child figcaption { color: var(--accent-hi, #8fbddf); }
+.pa-story .bp-coach-quote { font-size: 16.5px; }
+
+.pa-quiz .choice-title { font-size: 17px; }
+
+.pa-scoring { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.pa-spinner { width: 74px; height: 74px; border-radius: 50%; border: 6px solid #1f2530; border-top-color: #8fbddf; animation: paSpin 0.9s linear infinite; box-shadow: 0 0 40px -6px rgba(106, 159, 198, 0.7); }
+.pa-scoring-title { margin: 26px 0 18px; font-size: clamp(26px, 7vw, 34px); font-weight: 800; letter-spacing: -0.02em; }
+.pa-scoring-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+.pa-scoring-list li { display: flex; align-items: center; gap: 10px; color: var(--text-2); font-size: 16px; opacity: 0; animation: paIn 0.4s ease forwards; }
+.pa-scoring-list span { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(106, 159, 198, 0.18); color: #8fbddf; font-size: 13px; font-weight: 900; }
+@keyframes paSpin { to { transform: rotate(360deg); } }
+@keyframes paIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.pa-results { text-align: left; }
+.pa-results > .kicker, .pa-results > .title { display: flex; justify-content: center; text-align: center; }
+.pa-results > .title { display: block; }
+.pa-score { margin: 20px 0 14px; padding: 26px 18px 22px; text-align: center; border-radius: 24px; border: 1px solid #2c3a52;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(106, 159, 198, 0.22), transparent 70%), #12161e; box-shadow: 0 0 80px -30px rgba(106, 159, 198, 0.75); }
+.pa-score-ring { position: relative; width: 200px; height: 200px; margin: 0 auto; }
+.pa-score-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pa-score-num b { font-size: 68px; line-height: 1; font-weight: 900; letter-spacing: -0.04em; text-shadow: 0 0 30px rgba(106, 159, 198, 0.45); }
+.pa-score-num span { margin-top: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); }
+.pa-verdict { display: inline-block; margin: 16px 0 0; padding: 7px 16px; border-radius: 999px; background: rgba(106, 159, 198, 0.12); border: 1px solid #2c3a52; color: #a9c6e4; font-size: 14.5px; font-weight: 700; }
+
+.pa-bottleneck { padding: 20px 20px 18px; border-radius: 20px; border: 1px solid rgba(255, 231, 171, 0.45); border-left: 4px solid var(--gold, #ffe7ab);
+  background: linear-gradient(180deg, rgba(255, 231, 171, 0.1), rgba(255, 231, 171, 0.02)), #14161b; box-shadow: 0 14px 44px -26px rgba(255, 231, 171, 0.6); }
+.pa-label { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold, #ffe7ab); }
+.pa-bottleneck h2 { margin: 0 0 10px; font-size: clamp(24px, 6.6vw, 30px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
+.pa-bottleneck p:last-child { margin: 0; color: var(--text-2); font-size: 16.5px; line-height: 1.6; }
+
+.pa-areas { display: grid; gap: 10px; }
+.pa-area { padding: 14px 16px; border-radius: 16px; background: #151922; border: 1px solid #242a35; }
+.pa-area.leak { border-color: rgba(255, 231, 171, 0.5); }
+.pa-area-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 9px; }
+.pa-area-name { font-weight: 700; font-size: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pa-area-name em { font-family: inherit; font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--gold, #ffe7ab); color: #1a1405; }
+.pa-area-score { color: var(--text-3); font-size: 14px; white-space: nowrap; }
+.pa-area-score b { color: var(--text); font-size: 20px; font-weight: 800; }
+.pa-bar { height: 9px; border-radius: 99px; background: #1f2530; overflow: hidden; }
+.pa-bar span { display: block; height: 100%; border-radius: 99px; transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); background: linear-gradient(90deg, #5a8bb3, #8fbddf); box-shadow: 0 0 12px rgba(106, 159, 198, 0.7); }
+.pa-area.mid .pa-bar span { background: linear-gradient(90deg, #c79a3c, #ffe7ab); box-shadow: 0 0 12px rgba(255, 231, 171, 0.5); }
+.pa-area.low .pa-bar span { background: linear-gradient(90deg, #b5473f, #f08a7c); box-shadow: 0 0 12px rgba(240, 138, 124, 0.5); }
+
+.pa-fixes { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.pa-fixes li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: #151922; border: 1px solid #242a35; }
+.pa-fixes li span { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(106, 159, 198, 0.16); border: 1px solid rgba(143, 189, 223, 0.5); color: #8fbddf; font-weight: 800; font-size: 15px; }
+.pa-fixes li p { margin: 2px 0 0; color: var(--text); font-size: 16px; line-height: 1.5; }
+.pa-protein { display: flex; align-items: center; gap: 16px; margin: 0 0 12px; padding: 16px 18px; border-radius: 16px; background: #151922; border: 1px solid #242a35; border-left: 3px solid #6a9fc6; }
+.pa-protein div { flex: none; text-align: center; }
+.pa-protein b { display: block; font-size: 30px; line-height: 1; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; }
+.pa-protein span { display: block; margin-top: 5px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #8fbddf; }
+.pa-protein p { margin: 0; color: var(--text-2); font-size: 14.5px; line-height: 1.5; }
+.pa-bridge > p { margin: 0 0 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .pa-ring-arc, .pa-bar span { transition: none; }
+  .pa-spinner { animation: none; }
+  .pa-scoring-list li { animation: none; opacity: 1; }
+}
