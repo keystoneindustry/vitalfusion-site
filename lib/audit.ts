@@ -1,4 +1,4 @@
-// The Physique Audit (/audit): a free 13-question quiz for guys who lift but still look skinny fat.
+// The Physique Audit (/audit): a free 22-question quiz for guys who lift but still look skinny fat.
 // It scores 5 areas out of 10, gives an overall score out of 100, names their #1 bottleneck and
 // 3 things to fix this week, plus a daily protein target. Everything people see (questions, scoring,
 // results wording, the results email and the personal pieces of the follow-up emails) lives in this file.
@@ -9,13 +9,13 @@ import { bodyComp, BODY_TYPES } from "./macros";
 
 export const AUDIT = {
   event: "physique_audit.completed",
-  pill: "Free · 2 minutes · For guys who lift",
-  intro: "Find the #1 thing holding your physique back. Answer 13 quick questions and get your score, your biggest bottleneck and exactly what to fix this week.",
+  pill: "Free · 3 minutes · For guys who lift",
+  intro: "Find the #1 thing holding your physique back. Answer 22 quick questions and get your score, your biggest bottleneck and your exact next steps.",
   startButton: "Start my audit",
   note: "Free. Your results show up right away, and a copy goes to your inbox.",
   stats: [
-    { value: "13", label: "Quick questions" },
-    { value: "2", label: "Minutes" },
+    { value: "22", label: "Quick questions" },
+    { value: "3", label: "Minutes" },
     { value: "5", label: "Areas scored" },
     { value: "1", label: "Bottleneck" },
   ],
@@ -23,7 +23,7 @@ export const AUDIT = {
     { name: "Your physique score", text: "One number out of 100, so you know where you stand today." },
     { name: "Your #1 bottleneck", text: "The one thing costing you the most progress. Not a list of 20." },
     { name: "5 areas scored", text: "Training, nutrition, daily movement, recovery and consistency, each out of 10." },
-    { name: "Your fix for this week", text: "3 simple steps, plus your daily protein target." },
+    { name: "Your exact next steps", text: "What to do this week, your daily protein target, and what to fix after that." },
   ],
   coachQuote: "I've been the skinny guy and I've been 205 and fluffy. These are the exact things I had to fix to get lean.",
   disclaimer: "This audit is general fitness education, not medical advice. Talk to your doctor before changing your diet or training.",
@@ -48,19 +48,38 @@ export const AUDIT_GOALS = [
   { value: "build_muscle", label: "Build muscle", detail: "Fill out my chest, shoulders and arms" },
 ] as const;
 
-type Option = { value: string; label: string; detail?: string; pts: number };
+/** `gap` is the one-line diagnosis shown under "Also holding you back" when they pick a weak answer. */
+type Option = { value: string; label: string; detail?: string; pts: number; gap?: string };
 export type ScoredQuestion = { id: ScoredId; area: AreaKey; q: string; hint?: string; options: Option[] };
-export type ScoredId = "liftDays" | "progress" | "protein" | "calories" | "weekends" | "steps" | "sleep" | "drinks" | "restarts" | "weeks";
+export type ScoredId = "liftDays" | "program" | "effort" | "progress" | "protein" | "calories" | "mealPlan" | "eatingOut" | "weekends" | "steps" | "cardio" | "sleep" | "energy" | "drinks" | "restarts" | "weeks";
 
 /** The scored questions, in the order they are asked. `pts` is out of 10. */
 export const QUESTIONS: ScoredQuestion[] = [
   {
     id: "liftDays", area: "training", q: "How many days a week do you lift weights?",
     options: [
-      { value: "0", label: "I don't lift right now", pts: 0 },
-      { value: "1-2", label: "1 to 2 days", pts: 4 },
+      { value: "0", label: "I don't lift right now", pts: 0, gap: "You're not lifting, so there's nothing telling your body to build muscle." },
+      { value: "1-2", label: "1 to 2 days", pts: 4, gap: "You lift 1 to 2 days a week, which isn't enough to build muscle." },
       { value: "3-4", label: "3 to 4 days", pts: 10 },
       { value: "5+", label: "5 or more days", pts: 9 },
+    ],
+  },
+  {
+    id: "program", area: "training", q: "How do you decide what to do in the gym?",
+    options: [
+      { value: "written", label: "I follow a written program", pts: 10 },
+      { value: "routine", label: "I do the same few workouts I know", pts: 6, gap: "You repeat the same workouts, without a program that builds week to week." },
+      { value: "wing", label: "I decide when I get there", pts: 1, gap: "You decide your workout when you walk in, so nothing builds on last week." },
+    ],
+  },
+  {
+    id: "effort", area: "training", q: "How hard are most of your sets?",
+    hint: "Think about the last few reps.",
+    options: [
+      { value: "close", label: "Hard. I stop 1 to 2 reps before I'd fail", pts: 10 },
+      { value: "medium", label: "Pretty hard, but I could do 3 or 4 more", pts: 5, gap: "You stop your sets with 3 or 4 reps left, which is too easy to force growth." },
+      { value: "easy", label: "I stop when it starts to burn", pts: 2, gap: "You stop your sets when they start to burn, long before they do anything." },
+      { value: "unsure", label: "Not sure", pts: 3, gap: "You're not sure how hard your sets are, so they're probably too easy." },
     ],
   },
   {
@@ -68,25 +87,41 @@ export const QUESTIONS: ScoredQuestion[] = [
     hint: "More weight or more reps on your main exercises.",
     options: [
       { value: "yes", label: "Yes, clearly", pts: 10 },
-      { value: "little", label: "A little", pts: 6 },
-      { value: "no", label: "Not really", pts: 2 },
-      { value: "untracked", label: "I don't track my lifts", pts: 0 },
+      { value: "little", label: "A little", pts: 6, gap: "Your lifts are only creeping up, so muscle is coming slower than it should." },
+      { value: "no", label: "Not really", pts: 2, gap: "Your lifts haven't moved in 3 months." },
+      { value: "untracked", label: "I don't track my lifts", pts: 0, gap: "You don't track your lifts, so you can't tell if you're progressing." },
     ],
   },
   {
     id: "protein", area: "nutrition", q: "How's your protein?",
     options: [
       { value: "track", label: "I track it and hit my number", pts: 10 },
-      { value: "try", label: "I try to eat a lot, but I don't track", pts: 5 },
-      { value: "no_idea", label: "No idea how much I eat", pts: 1 },
+      { value: "try", label: "I try to eat a lot, but I don't track", pts: 5, gap: "You're guessing on protein, and guesses usually come in low." },
+      { value: "no_idea", label: "No idea how much I eat", pts: 1, gap: "You don't know how much protein you eat." },
     ],
   },
   {
     id: "calories", area: "nutrition", q: "Do you know how many calories you eat?",
     options: [
       { value: "track", label: "Yes, I track most days", pts: 10 },
-      { value: "rough", label: "I have a rough idea", pts: 5 },
-      { value: "no_idea", label: "No idea", pts: 1 },
+      { value: "rough", label: "I have a rough idea", pts: 5, gap: "You only have a rough idea of your calories, so you can't tell if you're in a deficit." },
+      { value: "no_idea", label: "No idea", pts: 1, gap: "You don't know how many calories you eat, so fat loss is a coin flip." },
+    ],
+  },
+  {
+    id: "mealPlan", area: "nutrition", q: "Do you know what you're eating tomorrow?",
+    options: [
+      { value: "planned", label: "Yes, it's planned or prepped", pts: 10 },
+      { value: "rough", label: "Roughly. I eat about the same things", pts: 7 },
+      { value: "no", label: "No, I figure it out as I go", pts: 2, gap: "You figure out your meals as you go, and that's where most diets fall apart." },
+    ],
+  },
+  {
+    id: "eatingOut", area: "nutrition", q: "How many meals a week are takeout, fast food or a restaurant?",
+    options: [
+      { value: "0-2", label: "0 to 2", pts: 10 },
+      { value: "3-5", label: "3 to 5", pts: 6, gap: "3 to 5 meals a week are eaten out, and those calories are hard to count." },
+      { value: "6+", label: "6 or more", pts: 2, gap: "6 or more meals a week are eaten out, so your calories are mostly a guess." },
     ],
   },
   {
@@ -94,33 +129,50 @@ export const QUESTIONS: ScoredQuestion[] = [
     hint: "Food and drinks, Friday night to Sunday.",
     options: [
       { value: "same", label: "About the same", pts: 10 },
-      { value: "looser", label: "A bit looser", pts: 6 },
-      { value: "off", label: "Totally off the rails", pts: 1 },
+      { value: "looser", label: "A bit looser", pts: 6, gap: "Your weekends are looser than your weekdays, which slows down your fat loss." },
+      { value: "off", label: "Totally off the rails", pts: 1, gap: "Your weekends undo most of what you do during the week." },
     ],
   },
   {
     id: "steps", area: "movement", q: "About how many steps do you get a day?",
     options: [
       { value: "8k+", label: "8,000 or more", pts: 10 },
-      { value: "4-7k", label: "4,000 to 7,000", pts: 5 },
-      { value: "under4k", label: "Under 4,000", pts: 1 },
-      { value: "unsure", label: "Not sure", pts: 3 },
+      { value: "4-7k", label: "4,000 to 7,000", pts: 5, gap: "Your steps are on the low side, so you burn less than you think." },
+      { value: "under4k", label: "Under 4,000", pts: 1, gap: "You get under 4,000 steps a day." },
+      { value: "unsure", label: "Not sure", pts: 3, gap: "You don't know your daily steps, which usually means they're low." },
+    ],
+  },
+  {
+    id: "cardio", area: "movement", q: "How many cardio sessions do you do a week?",
+    hint: "20 minutes or more of walking on an incline, biking, running and so on.",
+    options: [
+      { value: "3+", label: "3 or more", pts: 10 },
+      { value: "1-2", label: "1 or 2", pts: 6, gap: "1 or 2 cardio sessions a week leaves fat loss on the table." },
+      { value: "0", label: "None", pts: 2, gap: "You don't do any cardio, so your diet has to do all the work." },
     ],
   },
   {
     id: "sleep", area: "recovery", q: "How much do you sleep on a normal night?",
     options: [
       { value: "7+", label: "7 hours or more", pts: 10 },
-      { value: "6-7", label: "6 to 7 hours", pts: 6 },
-      { value: "under6", label: "Under 6 hours", pts: 1 },
+      { value: "6-7", label: "6 to 7 hours", pts: 6, gap: "You're a little short on sleep, which costs you recovery." },
+      { value: "under6", label: "Under 6 hours", pts: 1, gap: "You sleep under 6 hours, so you're not recovering from your training." },
+    ],
+  },
+  {
+    id: "energy", area: "recovery", q: "How's your energy in most workouts?",
+    options: [
+      { value: "good", label: "Good. I feel strong", pts: 10 },
+      { value: "ok", label: "Up and down", pts: 6, gap: "Your energy in the gym is up and down, a sign your recovery or food is off." },
+      { value: "low", label: "Low. I drag through them", pts: 2, gap: "You drag through your workouts, so you can't train hard enough to grow." },
     ],
   },
   {
     id: "drinks", area: "recovery", q: "How many alcoholic drinks do you have in a normal week?",
     options: [
       { value: "0-2", label: "0 to 2", pts: 10 },
-      { value: "3-6", label: "3 to 6", pts: 6 },
-      { value: "7+", label: "7 or more", pts: 2 },
+      { value: "3-6", label: "3 to 6", pts: 6, gap: "3 to 6 drinks a week adds calories and takes the edge off your recovery." },
+      { value: "7+", label: "7 or more", pts: 2, gap: "7 or more drinks a week is holding back your fat loss and your sleep." },
     ],
   },
   {
@@ -128,22 +180,59 @@ export const QUESTIONS: ScoredQuestion[] = [
     hint: "New plan, new diet, fresh start on Monday.",
     options: [
       { value: "0", label: "None. I've stayed on it", pts: 10 },
-      { value: "1-2", label: "Once or twice", pts: 6 },
-      { value: "3+", label: "3 or more times", pts: 1 },
+      { value: "1-2", label: "Once or twice", pts: 6, gap: "You've restarted once or twice this year, and each restart costs you weeks." },
+      { value: "3+", label: "3 or more times", pts: 1, gap: "You've started over 3 or more times this year." },
     ],
   },
   {
     id: "weeks", area: "consistency", q: "In a normal month, how many weeks do you hit every planned workout?",
     options: [
       { value: "4", label: "All 4", pts: 10 },
-      { value: "2-3", label: "2 or 3", pts: 6 },
-      { value: "0-1", label: "1 or none", pts: 1 },
+      { value: "2-3", label: "2 or 3", pts: 6, gap: "You miss workouts 1 or 2 weeks out of every month." },
+      { value: "0-1", label: "1 or none", pts: 1, gap: "You rarely get through a full week of workouts." },
     ],
   },
 ];
 
-/** Screen order: goal, body type, weight, the scored questions, then name + email. */
-export const AUDIT_STEPS = ["goal", "bodyType", "weight", ...QUESTIONS.map((q) => q.id), "contact"] as const;
+/** Questions that aren't scored. They shape the wording of the results and tell the coach more about the lead. */
+export type ContextId = "tryingFor" | "experience" | "derail";
+export const CONTEXT: Record<ContextId, { q: string; hint?: string; options: { value: string; label: string }[] }> = {
+  tryingFor: {
+    q: "How long have you been trying to change how you look?",
+    options: [
+      { value: "lt6m", label: "Less than 6 months" },
+      { value: "6-12m", label: "6 to 12 months" },
+      { value: "1-2y", label: "1 to 2 years" },
+      { value: "2y+", label: "More than 2 years" },
+    ],
+  },
+  experience: {
+    q: "How long have you been lifting?",
+    options: [
+      { value: "new", label: "I'm just starting" },
+      { value: "lt1y", label: "Less than a year" },
+      { value: "1-3y", label: "1 to 3 years" },
+      { value: "3y+", label: "More than 3 years" },
+    ],
+  },
+  derail: {
+    q: "What usually knocks you off track?",
+    hint: "Pick the biggest one.",
+    options: [
+      { value: "work", label: "Work gets busy" },
+      { value: "social", label: "Weekends and going out" },
+      { value: "results", label: "I don't see results, so I lose motivation" },
+      { value: "bored", label: "I get bored of the plan" },
+      { value: "unsure", label: "I'm never sure I'm doing the right thing" },
+    ],
+  },
+};
+export const CONTEXT_IDS = Object.keys(CONTEXT) as ContextId[];
+
+/** Screen order: goal, how long they've been at it, body type, weight, lifting experience, the scored questions, what derails them, then name + email. */
+export const AUDIT_STEPS = ["goal", "tryingFor", "bodyType", "weight", "experience", ...QUESTIONS.map((q) => q.id), "derail", "contact"] as const;
+/** How many questions there are (every screen but the name + email one). */
+export const QUESTION_COUNT = AUDIT_STEPS.length - 1;
 export type AuditStep = (typeof AUDIT_STEPS)[number];
 
 /* ───────── Input + validation ───────── */
@@ -157,6 +246,7 @@ export type AuditInput = {
   bodyFatPct: number;
   weightLb: number;
   answers: Record<ScoredId, string>;
+  context: Record<ContextId, string>;
 };
 
 export type AuditErrors = Partial<Record<AuditStep | "name" | "email", string>>;
@@ -192,9 +282,17 @@ export function validateAudit(raw: unknown, only?: readonly string[]): { ok: tru
     else if (check(q.id)) errors[q.id] = "Please pick one.";
   }
 
+  const rawContext = (r.context && typeof r.context === "object" ? r.context : r) as Record<string, unknown>;
+  const context = {} as Record<ContextId, string>;
+  for (const id of CONTEXT_IDS) {
+    const v = str(rawContext[id]);
+    if (CONTEXT[id].options.some((o) => o.value === v)) context[id] = v;
+    else if (check(id)) errors[id] = "Please pick one.";
+  }
+
   if (Object.keys(errors).length) return { ok: false, errors };
   const source = str(r.source).slice(0, 60) || "Physique Audit";
-  return { ok: true, data: { name, firstName: name.split(" ")[0], email, source, goal: goal as AuditInput["goal"], bodyFatPct, weightLb, answers } };
+  return { ok: true, data: { name, firstName: name.split(" ")[0], email, source, goal: goal as AuditInput["goal"], bodyFatPct, weightLb, answers, context } };
 }
 
 /* ───────── Scoring ───────── */
@@ -209,6 +307,8 @@ export type AuditResult = {
   title: string; // "You're not pushing your lifts"
   why: string; // 1–2 sentences built from their answers
   fixes: string[]; // 3 steps for this week
+  gaps: string[]; // up to 4 other weak spots: what's wrong, not how to fix it
+  duration: string; // a line about how long they've been at it ("" when under 6 months)
   bottleneckArea: AreaKey | null;
   proteinG: number;
   bodyFatPct: number;
@@ -223,11 +323,11 @@ function severities(a: Record<ScoredId, string>): [BottleneckKey, number][] {
   return [
     ["lifting", pick(a.liftDays, { "0": 10, "1-2": 7.5 })],
     ["protein", pick(a.protein, { no_idea: 9, try: 5.5 }) + (a.calories === "no_idea" ? 0.5 : 0)],
-    ["overload", pick(a.progress, { untracked: 8.5, no: 8.5, little: 4 })],
+    ["overload", Math.max(pick(a.progress, { untracked: 8.5, no: 8.5, little: 4 }), pick(a.program, { wing: 6 }), pick(a.effort, { easy: 6 }))],
     ["weekends", pick(a.weekends, { off: 9, looser: 4 })],
     ["consistency", Math.max(pick(a.restarts, { "3+": 8.5, "1-2": 4 }), pick(a.weeks, { "0-1": 8.5, "2-3": 4 }))],
     ["recovery", Math.max(pick(a.sleep, { under6: 8, "6-7": 3.5 }), pick(a.drinks, { "7+": 8, "3-6": 3.5 }))],
-    ["movement", pick(a.steps, { under4k: 7, unsure: 4.5, "4-7k": 3.5 })],
+    ["movement", pick(a.steps, { under4k: 7, unsure: 4.5, "4-7k": 3.5 }) + (a.cardio === "0" && a.steps !== "8k+" ? 0.5 : 0)],
   ];
 }
 
@@ -326,6 +426,37 @@ const FIXES: Record<BottleneckKey, (proteinG: number) => string[]> = {
   ],
 };
 
+/** The questions each bottleneck is built from. Their weak answers are already covered by the bottleneck itself. */
+const BOTTLENECK_QS: Record<BottleneckKey, ScoredId[]> = {
+  lifting: ["liftDays"], overload: ["progress", "program", "effort"], protein: ["protein"], weekends: ["weekends"],
+  consistency: ["restarts", "weeks"], recovery: ["sleep", "drinks"], movement: ["steps", "cardio"], dialed: [],
+};
+
+/** "Also holding you back": their weakest answers outside the bottleneck, worst first. Says what's wrong, not how to fix it. */
+function gapsFor(a: Record<ScoredId, string>, bottleneck: BottleneckKey): string[] {
+  const skip = BOTTLENECK_QS[bottleneck];
+  return QUESTIONS.filter((q) => !skip.includes(q.id))
+    .map((q) => q.options.find((o) => o.value === a[q.id]))
+    .filter((o): o is Option => !!o?.gap)
+    .sort((x, y) => x.pts - y.pts)
+    .slice(0, 4)
+    .map((o) => o.gap as string);
+}
+
+const DURATION: Record<string, string> = {
+  "6-12m": "You've been at this for 6 to 12 months. If the plan was working, you'd see it by now.",
+  "1-2y": "You've been at this for 1 to 2 years. That's long enough to know effort isn't the problem. The plan is.",
+  "2y+": "You've been at this for more than 2 years. You don't need to try harder. You need to change what you're doing.",
+};
+
+/** What a quiz can't work out for them: shown on the results page and in the results email, above the coaching button. */
+export const BEYOND_AUDIT = [
+  "Your exact calories and macros for your body and your goal",
+  "A training program that builds week to week",
+  "Which of these to fix first, and what to leave alone for now",
+  "What to change when the scale stops moving",
+];
+
 function verdictFor(score: number): string {
   if (score >= 85) return "Dialed in";
   if (score >= 70) return "Solid base";
@@ -339,7 +470,7 @@ export function proteinTarget(weightLb: number, bodyFatPct: number): number {
   return Math.round(Math.min(200, Math.max(130, goal)) / 5) * 5;
 }
 
-export function scoreAudit(input: Pick<AuditInput, "answers" | "weightLb" | "bodyFatPct">): AuditResult {
+export function scoreAudit(input: Pick<AuditInput, "answers" | "weightLb" | "bodyFatPct"> & { context?: Partial<Record<ContextId, string>> }): AuditResult {
   const a = input.answers;
   const areas = AREAS.map(({ key, label }) => {
     const qs = QUESTIONS.filter((q) => q.area === key);
@@ -361,6 +492,8 @@ export function scoreAudit(input: Pick<AuditInput, "answers" | "weightLb" | "bod
     title: BOTTLENECK_TITLES[bottleneck],
     why: whyFor(bottleneck, a, proteinG),
     fixes: FIXES[bottleneck](proteinG),
+    gaps: gapsFor(a, bottleneck),
+    duration: DURATION[input.context?.tryingFor ?? ""] ?? "",
     bottleneckArea: BOTTLENECK_AREA[bottleneck],
     proteinG,
     bodyFatPct: input.bodyFatPct,
@@ -539,7 +672,12 @@ ${rows}
 ${r.fixes.map((f, i) => `<p style="margin-top:0;margin-bottom:8px;${FONT}font-size:16px;line-height:24px;color:#1f2328;">${i + 1}. ${esc(f)}</p>`).join("\n")}
 <p style="margin-top:16px;margin-bottom:16px;${FONT}font-size:16px;line-height:24px;color:#1f2328;"><strong>Your protein target:</strong> ${r.proteinG} g a day.</p>
 <p style="${P}">Don't try to fix everything at once. Fix this one thing first, and I'll check in with you in a couple of days.</p>
-<p style="${P}">Want me to build the full plan around your results?</p>
+${r.gaps.length ? `<p style="margin-top:0;margin-bottom:8px;${FONT}font-size:16px;line-height:24px;color:#1f2328;font-weight:bold;">Also holding you back</p>
+${r.gaps.map((g) => `<p style="margin-top:0;margin-bottom:8px;${FONT}font-size:16px;line-height:24px;color:#1f2328;">&bull; ${esc(g)}</p>`).join("\n")}
+<p style="margin-top:8px;margin-bottom:16px;${FONT}font-size:16px;line-height:24px;color:#1f2328;">These come after your bottleneck. Fixing them in the right order matters as much as fixing them.</p>` : ""}
+<p style="margin-top:0;margin-bottom:8px;${FONT}font-size:16px;line-height:24px;color:#1f2328;font-weight:bold;">What a quiz can't build for you</p>
+${BEYOND_AUDIT.map((g) => `<p style="margin-top:0;margin-bottom:8px;${FONT}font-size:16px;line-height:24px;color:#1f2328;">&bull; ${esc(g)}</p>`).join("\n")}
+<p style="margin-top:8px;margin-bottom:16px;${FONT}font-size:16px;line-height:24px;color:#1f2328;">That's what I do with my clients. Want me to build the full plan around your results?</p>
 <table cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;"><tr><td bgcolor="#5a8bb3" style="background-color:#5a8bb3;border-radius:10px;">
 <a href="${applyUrl}" style="display:inline-block;padding-top:14px;padding-bottom:14px;padding-left:24px;padding-right:24px;${FONT}font-size:16px;line-height:20px;font-weight:bold;color:#ffffff;text-decoration:none;">Apply for 1:1 coaching &rarr;</a>
 </td></tr></table>
@@ -573,7 +711,11 @@ ${r.fixes.map((f, i) => `<p style="margin-top:0;margin-bottom:8px;${FONT}font-si
     "",
     "Don't try to fix everything at once. Fix this one thing first, and I'll check in with you in a couple of days.",
     "",
-    `Want me to build the full plan around your results? Apply for 1:1 coaching: ${applyUrl}`,
+    ...(r.gaps.length ? ["Also holding you back:", ...r.gaps.map((g) => `- ${g}`), "These come after your bottleneck. Fixing them in the right order matters as much as fixing them.", ""] : []),
+    "What a quiz can't build for you:",
+    ...BEYOND_AUDIT.map((g) => `- ${g}`),
+    "",
+    `That's what I do with my clients. Want me to build the full plan around your results? Apply for 1:1 coaching: ${applyUrl}`,
     "",
     "Tyler",
     "",
@@ -600,6 +742,7 @@ export function coachAuditEmail(input: AuditInput, r: AuditResult): { subject: s
     "",
     ...r.areas.map((ar) => `${ar.label}: ${ar.score}/10`),
     "",
+    ...CONTEXT_IDS.map((id) => `${CONTEXT[id].q} ${CONTEXT[id].options.find((o) => o.value === input.context[id])?.label ?? ""}`),
     ...QUESTIONS.map((q) => `${q.q} ${answerLabel(q.id, input.answers[q.id])}`),
   ];
   const html = `<div style="font-family:Arial, Helvetica, sans-serif;font-size:15px;line-height:22px;color:#1f2328">${lines.map((l) => (l ? `<p style="margin:0 0 6px">${esc(l)}</p>` : `<p style="margin:0 0 6px">&nbsp;</p>`)).join("")}<p style="margin:12px 0 0;color:#8d939e">They saw their results and are in the Physique Audit follow-up emails.</p></div>`;

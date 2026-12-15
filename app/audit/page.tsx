@@ -6,7 +6,7 @@ import PhysiqueAudit from "./PhysiqueAudit";
 // Not in the menu, and search engines are told not to list it.
 export const metadata: Metadata = {
   title: "The Physique Audit | Vital Fusion Coaching",
-  description: "Find the #1 thing holding your physique back. 13 quick questions, your score out of 100 and what to fix this week.",
+  description: "Find the #1 thing holding your physique back. 22 quick questions, your score out of 100 and your exact next steps.",
   robots: { index: false, follow: false },
 };
 

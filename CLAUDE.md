@@ -90,10 +90,10 @@ is not a developer; explain changes plainly and keep the site simple.
   templates "Blueprint 1–5", copies + generator in `docs/email-templates/blueprint/`, buttons go to
   `/apply?source=blueprint-email` for "Apply" buttons (emails 3 to 5) and `/?source=blueprint-email` for "See how 1:1 coaching works" (emails 1 and 2)), saves a `blueprint` funnel lead (Supabase `record_funnel_lead` + `funnel_leads_kind_check`
   must allow 'blueprint') and emails the coach ("New blueprint lead: Name"). No Resend segment.
-- The Physique Audit (built Dec 15, 2026): hidden (noindex) page `/audit` (`/audit?source=instagram`), a 13-question quiz for guys who lift
-  but look skinny fat (men only). Goal → body-type photo → weight → 10 scored taps → first name + email → short "scoring" screen → results:
+- The Physique Audit (built Dec 15, 2026): hidden (noindex) page `/audit` (`/audit?source=instagram`), a 22-question quiz for guys who lift
+  but look skinny fat (men only). Goal → how long they've been trying → body-type photo → weight → lifting experience → 16 scored taps → what derails them (3 unscored `CONTEXT` questions) → first name + email → short "scoring" screen → results:
   score out of 100 (ring), #1 bottleneck (lifting / overload / protein / weekends / consistency / recovery / movement, or "dialed" when
-  nothing is weak), 5 areas out of 10 (training, nutrition, consistency, recovery, daily movement), 3 fixes for the week, protein target
+  nothing is weak), 5 areas out of 10 (training, nutrition, consistency, recovery, daily movement), 3 exact steps for the week, protein target, "Also holding you back" (up to 4 other weak answers: what's wrong, not how to fix it; `gap` text on the options), "what a quiz can't build for you" (`BEYOND_AUDIT`; Tyler wants clear next steps plus an honest view of what's left, so coaching is the obvious next move),
   (1 g per lb of their first target weight, 130–200 g), Charlie's graph and an Apply button (`/apply?source=physique-audit`, application
   pre-filled). Questions, scoring, all results wording, the results email, the coach email and the personal pieces of the follow-ups are
   in `lib/audit.ts`; UI in `app/audit/PhysiqueAudit.tsx` (`.pa-*` styles); `/api/audit` emails the results, sends

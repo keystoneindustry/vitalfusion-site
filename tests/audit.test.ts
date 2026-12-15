@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
-import { AUDIT, AUDIT_STEPS, QUESTIONS, auditEmail, coachAuditEmail, proteinTarget, scoreAudit, sequencePayload, validateAudit, applicationPrefill } from "../lib/audit";
+import { AUDIT, AUDIT_STEPS, QUESTION_COUNT, QUESTIONS, auditEmail, coachAuditEmail, proteinTarget, scoreAudit, sequencePayload, validateAudit, applicationPrefill } from "../lib/audit";
 
 const best = Object.fromEntries(QUESTIONS.map((q) => [q.id, [...q.options].sort((a, b) => b.pts - a.pts)[0].value]));
 const worst = Object.fromEntries(QUESTIONS.map((q) => [q.id, [...q.options].sort((a, b) => a.pts - b.pts)[0].value]));
-const base = { name: "  Mike   Jones ", email: "Mike@Example.com", goal: "skinny_fat", bodyFatPct: 22, weightLb: "180" };
+const base = { name: "  Mike   Jones ", email: "Mike@Example.com", goal: "skinny_fat", bodyFatPct: 22, weightLb: "180", context: { tryingFor: "1-2y", experience: "1-3y", derail: "work" } };
 
-// 13 questions, then the contact screen
-assert.equal(AUDIT_STEPS.length, 14);
+// 22 questions, then the contact screen
+assert.equal(AUDIT_STEPS.length, 23);
+assert.equal(QUESTION_COUNT, 22);
 assert.equal(AUDIT.event, "physique_audit.completed");
 
 // A perfect audit: 100, no bottleneck
@@ -16,6 +17,8 @@ if (top.ok) {
   const r = scoreAudit(top.data);
   assert.equal(r.score, 100);
   assert.equal(r.bottleneck, "dialed");
+  assert.equal(r.gaps.length, 0);
+  assert.ok(r.duration.includes("1 to 2 years"));
   assert.equal(top.data.firstName, "Mike");
   assert.equal(top.data.email, "mike@example.com");
   assert.equal(top.data.source, "Physique Audit");
@@ -29,6 +32,8 @@ if (low.ok) {
   assert.ok(r.score < 15, `score ${r.score}`);
   assert.equal(r.bottleneck, "lifting");
   assert.equal(r.fixes.length, 3);
+  assert.equal(r.gaps.length, 4);
+  assert.ok(auditEmail(low.data, r, "https://x.co").html.includes("Also holding you back"));
 }
 
 // One weak spot at a time picks that bottleneck
@@ -40,6 +45,8 @@ const cases: [string, Record<string, string>][] = [
   ["recovery", { sleep: "under6" }],
   ["movement", { steps: "under4k" }],
   ["lifting", { liftDays: "1-2" }],
+  ["overload", { program: "wing" }],
+  ["overload", { effort: "easy" }],
 ];
 for (const [want, change] of cases) {
   const v = validateAudit({ ...base, answers: { ...best, ...change } });
@@ -65,7 +72,7 @@ assert.equal(proteinTarget(180, 22) % 5, 0);
 
 // Validation
 const bad = validateAudit({ name: "", email: "nope", answers: {} });
-assert.ok(!bad.ok && bad.errors.name && bad.errors.email && bad.errors.goal && bad.errors.bodyType && bad.errors.weight && bad.errors.liftDays);
+assert.ok(!bad.ok && bad.errors.tryingFor && bad.errors.derail && bad.errors.name && bad.errors.email && bad.errors.goal && bad.errors.bodyType && bad.errors.weight && bad.errors.liftDays);
 const oneScreen = validateAudit({ goal: "lose_fat" }, ["goal"]);
 assert.ok(oneScreen.ok);
 const xss = validateAudit({ ...base, name: "<b>x</b>", answers: best });

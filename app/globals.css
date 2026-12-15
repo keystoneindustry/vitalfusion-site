@@ -888,3 +888,11 @@ body:has(.apply-lp):not(:has(.home)) {
   .pa-spinner { animation: none; }
   .pa-scoring-list li { animation: none; opacity: 1; }
 }
+.pa-bottleneck .pa-duration { margin: 12px 0 0 !important; padding-top: 12px; border-top: 1px solid rgba(255, 231, 171, 0.22); color: var(--text) !important; font-weight: 600; font-size: 15.5px !important; }
+.pa-gaps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.pa-gaps li { display: flex; gap: 14px; align-items: flex-start; padding: 13px 16px; border-radius: 16px; background: #151922; border: 1px solid #242a35; }
+.pa-gaps li span { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-top: 1px; border-radius: 50%; background: rgba(240, 138, 124, 0.14); border: 1px solid rgba(240, 138, 124, 0.55); color: #f08a7c; font-weight: 900; font-size: 14px; }
+.pa-gaps li p { margin: 0; color: var(--text-2); font-size: 15.5px; line-height: 1.5; }
+.pa-beyond { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.pa-beyond li { position: relative; padding-left: 26px; color: var(--text); font-size: 16px; line-height: 1.45; font-weight: 600; }
+.pa-beyond li::before { content: "→"; position: absolute; left: 0; color: #8fbddf; font-weight: 800; }

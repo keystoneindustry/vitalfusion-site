@@ -10,6 +10,10 @@ import {
   AUDIT,
   AUDIT_GOALS,
   AUDIT_STEPS,
+  BEYOND_AUDIT,
+  CONTEXT,
+  CONTEXT_IDS,
+  QUESTION_COUNT,
   QUESTIONS,
   applicationPrefill,
   band,
@@ -19,6 +23,7 @@ import {
   type AuditInput,
   type AuditResult,
   type AuditStep,
+  type ContextId,
   type ScoredId,
 } from "@/lib/audit";
 
@@ -27,11 +32,11 @@ import {
 // wording live in lib/audit.ts. The results are worked out here in the browser, so they always show;
 // /api/audit sends the email, starts the follow-ups and saves the lead in the background.
 
-type Answers = { goal: string; bodyFatPct: string; weightLb: string; name: string; email: string } & Record<ScoredId, string>;
+type Answers = { goal: string; bodyFatPct: string; weightLb: string; name: string; email: string } & Record<ScoredId | ContextId, string>;
 
 const EMPTY = {
   goal: "", bodyFatPct: "", weightLb: "", name: "", email: "",
-  ...Object.fromEntries(QUESTIONS.map((q) => [q.id, ""])),
+  ...Object.fromEntries([...QUESTIONS.map((q) => q.id), ...CONTEXT_IDS].map((id) => [id, ""])),
 } as Answers;
 
 const APPLY_SAVE_KEY = "vf-apply-progress"; // read by the application form
@@ -54,10 +59,11 @@ export default function PhysiqueAudit({ source }: { source: string }) {
   const stepId: AuditStep = AUDIT_STEPS[Math.min(idx, AUDIT_STEPS.length - 1)];
   const isLast = stepId === "contact";
   const question = QUESTIONS.find((q) => q.id === stepId);
+  const contextId = CONTEXT_IDS.find((id) => id === stepId);
 
   const payload = (ans: Answers = a) => {
-    const { goal, bodyFatPct, weightLb, name, email, ...answers } = ans;
-    return { goal, bodyFatPct, weightLb, name, email, answers, source };
+    const { goal, bodyFatPct, weightLb, name, email, tryingFor, experience, derail, ...answers } = ans;
+    return { goal, bodyFatPct, weightLb, name, email, answers, context: { tryingFor, experience, derail }, source };
   };
 
   function goTo(n: number) {
@@ -226,7 +232,7 @@ export default function PhysiqueAudit({ source }: { source: string }) {
         </div>
         <div className="progress-row">
           {idx > 0 ? <button type="button" className="back" onClick={() => goTo(idx - 1)}>← Back</button> : <span />}
-          <span className="progress-label">{isLast ? "Last step" : `Question ${idx + 1} of ${AUDIT_STEPS.length - 1}`}</span>
+          <span className="progress-label">{isLast ? "Last step" : `Question ${idx + 1} of ${QUESTION_COUNT}`}</span>
         </div>
 
         <form onSubmit={submit} noValidate className="step-form">
@@ -289,6 +295,21 @@ export default function PhysiqueAudit({ source }: { source: string }) {
                   ))}
                 </div>
                 {err(question.id)}
+              </fieldset>
+            )}
+
+            {contextId && (
+              <fieldset>
+                <legend className="q">{CONTEXT[contextId].q}</legend>
+                {CONTEXT[contextId].hint && <p className="hint">{CONTEXT[contextId].hint}</p>}
+                <div className="choices">
+                  {CONTEXT[contextId].options.map((o) => (
+                    <button type="button" key={o.value} className={`choice ${a[contextId] === o.value ? "on" : ""}`} aria-pressed={a[contextId] === o.value} onClick={() => pick(contextId, o.value)}>
+                      <span className="choice-text"><span className="choice-title">{o.label}</span></span>
+                    </button>
+                  ))}
+                </div>
+                {err(contextId)}
               </fieldset>
             )}
 
@@ -389,6 +410,7 @@ function Results({ input, r, emailFailed, onApply }: { input: AuditInput; r: Aud
         <p className="pa-label">Your #1 bottleneck</p>
         <h2>{r.title}</h2>
         <p>{r.why}</p>
+        {r.duration && <p className="pa-duration">{r.duration}</p>}
       </section>
 
       <section className="m-section">
@@ -407,7 +429,7 @@ function Results({ input, r, emailFailed, onApply }: { input: AuditInput; r: Aud
       </section>
 
       <section className="m-section">
-        <h2 className="m-h2">Fix it this week</h2>
+        <h2 className="m-h2">Your exact next steps this week</h2>
         <ol className="pa-fixes">
           {r.fixes.map((f, i) => (
             <li key={f}><span aria-hidden>{i + 1}</span><p>{f}</p></li>
@@ -417,12 +439,30 @@ function Results({ input, r, emailFailed, onApply }: { input: AuditInput; r: Aud
           <div><b>{r.proteinG} g</b><span>Protein a day</span></div>
           <p>Your daily protein target, based on your weight and about {r.bodyFatPct}% body fat. Hit it every day, whatever else happens.</p>
         </div>
-        <p className="m-fine">Don&apos;t try to fix everything at once. Fix the bottleneck first. The other areas get easier once it&apos;s handled.</p>
+        <p className="m-fine">Do these three things for the next 7 days. Nothing else yet.</p>
       </section>
+
+      {r.gaps.length > 0 && (
+        <section className="m-section">
+          <h2 className="m-h2">Also holding you back</h2>
+          <ul className="pa-gaps">
+            {r.gaps.map((g) => (
+              <li key={g}><span aria-hidden>!</span><p>{g}</p></li>
+            ))}
+          </ul>
+          <p className="m-fine">These come after your bottleneck. Fixing them in the right order matters as much as fixing them, and trying to fix them all at once is why most guys quit.</p>
+        </section>
+      )}
 
       <section className="m-bridge pa-bridge">
         <h2 className="m-h2">Want me to fix this with you?</h2>
-        <p>The audit tells you what&apos;s wrong. Coaching is where I build your training and nutrition around it, check in with you every week and adjust the plan as you go.</p>
+        <p>The audit tells you what&apos;s wrong and where to start. Here&apos;s what a quiz can&apos;t build for you:</p>
+        <ul className="pa-beyond">
+          {BEYOND_AUDIT.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+        <p>That&apos;s what coaching is. I build your training and nutrition around your results, check in with you every week and adjust the plan as you go.</p>
         <figure className="m-client">
           <p className="m-client-label">What a client did with a plan</p>
           <img src={charlie.image} alt={`Client weigh-in chart: ${charlie.headline}`} loading="lazy" />
