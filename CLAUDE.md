@@ -90,6 +90,18 @@ is not a developer; explain changes plainly and keep the site simple.
   templates "Blueprint 1–5", copies + generator in `docs/email-templates/blueprint/`, buttons go to
   `/apply?source=blueprint-email` for "Apply" buttons (emails 3 to 5) and `/?source=blueprint-email` for "See how 1:1 coaching works" (emails 1 and 2)), saves a `blueprint` funnel lead (Supabase `record_funnel_lead` + `funnel_leads_kind_check`
   must allow 'blueprint') and emails the coach ("New blueprint lead: Name"). No Resend segment.
+- The Physique Audit (built Dec 15, 2026): hidden (noindex) page `/audit` (`/audit?source=instagram`), a 13-question quiz for guys who lift
+  but look skinny fat (men only). Goal → body-type photo → weight → 10 scored taps → first name + email → short "scoring" screen → results:
+  score out of 100 (ring), #1 bottleneck (lifting / overload / protein / weekends / consistency / recovery / movement, or "dialed" when
+  nothing is weak), 5 areas out of 10 (training, nutrition, consistency, recovery, daily movement), 3 fixes for the week, protein target
+  (1 g per lb of their first target weight, 130–200 g), Charlie's graph and an Apply button (`/apply?source=physique-audit`, application
+  pre-filled). Questions, scoring, all results wording, the results email, the coach email and the personal pieces of the follow-ups are
+  in `lib/audit.ts`; UI in `app/audit/PhysiqueAudit.tsx` (`.pa-*` styles); `/api/audit` emails the results, sends
+  `physique_audit.completed` with `sequencePayload()` (bottleneck, why, fixes, first step, mistake, coaching line), saves a
+  `physique_audit` funnel lead (Supabase `record_funnel_lead` + `funnel_leads_kind_check` must allow it) and emails the coach.
+  Follow-ups (day 2, 4, 7, 10, 14): templates "Physique Audit 1–5", copies + generator in `docs/email-templates/audit/` (variables with
+  fallbacks in variables.json; buttons `/?source=physique-audit-email` for emails 1–3, `/apply?source=physique-audit-email` for 4–5).
+  Tyler's photos for email 3: `public/images/email/tyler-skinny.jpg`, `tyler-205.jpg`, `tyler-now.jpg`.
 - Conversion tracking: every live calculator signup, meal plan request, grocery list request and application is also saved to the coaching app's Supabase
   (project bcwytsuqudwghxctxoef) table `funnel_leads` via the insert-only RPC `record_funnel_lead` (`lib/funnel.ts`,
   publishable key + FUNNEL_TOKEN env, production only). The business dashboard joins it with `clients` by email. The coach portal's CRM tab (coaching app, `/coach/crm`) reads the same table; applications also send `details` {phone, instagram, goal} so the CRM can show them.
