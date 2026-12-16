@@ -131,3 +131,6 @@ is not a developer; explain changes plainly and keep the site simple.
   sends it as `attr`; the API routes save it with `withAttribution()` (lib/funnel.ts) into `funnel_leads.details`
   (campaign, adset, ad, ad_id, …) and file the lead under the ad link's source ("Facebook Ad"). The coach portal's Ads report reads it.
   No Meta Pixel yet.
+- AI cost log (Dec 16, 2026): every Claude call in `lib/ai.ts` (the calculator's sample day) is logged to the coaching app's
+  Supabase table `ai_usage` through the insert-only function `record_ai_usage` (FUNNEL_TOKEN, production only, never blocks),
+  so the coach portal's Business tab shows AI costs.

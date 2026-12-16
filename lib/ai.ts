@@ -6,6 +6,10 @@
 
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 
+// Same Supabase project and public key as lib/funnel.ts (the coaching app's database).
+const USAGE_URL = process.env.FUNNEL_SUPABASE_URL || "https://bcwytsuqudwghxctxoef.supabase.co";
+const USAGE_KEY = process.env.FUNNEL_SUPABASE_KEY || "sb_publishable_OS3v8A4s959sEhvBx-aHZw_soV8aCHN";
+
 export type JsonSpec = { name: string; schema: Record<string, unknown> };
 
 export class AiError extends Error {
@@ -56,6 +60,33 @@ async function call(body: Record<string, unknown>, key: string, timeoutMs: numbe
   }
 }
 
+/**
+ * Records what a call used in the coaching app's Supabase (table ai_usage, through the insert-only, token-checked
+ * record_ai_usage() function), so the coach portal's Business tab can show AI costs. Live site only. Never throws.
+ */
+async function logUsage(feature: string, model: string, usage?: { input_tokens?: number; output_tokens?: number }): Promise<void> {
+  const token = process.env.FUNNEL_TOKEN;
+  if (!token || !usage || process.env.VERCEL_ENV !== "production") return;
+  try {
+    const res = await fetch(`${USAGE_URL}/rest/v1/rpc/record_ai_usage`, {
+      method: "POST",
+      headers: { apikey: USAGE_KEY, Authorization: `Bearer ${USAGE_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        p_token: token,
+        p_feature: `calculator_${feature}`.toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 60),
+        p_model: model,
+        p_input_tokens: usage.input_tokens ?? 0,
+        p_output_tokens: usage.output_tokens ?? 0,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) console.error("AI usage log failed", res.status);
+  } catch (err) {
+    console.error("AI usage log failed", err);
+  }
+}
+
 export async function askForJson(opts: {
   system: string;
   text: string;
@@ -79,7 +110,9 @@ export async function askForJson(opts: {
   if (res.status === 400 && /effort/i.test(res.text)) res = await call({ ...body, output_config: { format } }, key, timeout);
   if (res.status < 200 || res.status >= 300) throw new AiError(`Claude API error ${res.status}: ${res.text.slice(0, 200)}`);
 
-  const data = JSON.parse(res.text) as { content?: { type: string; text?: string }[]; stop_reason?: string };
+  const data = JSON.parse(res.text) as { content?: { type: string; text?: string }[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number } };
+  // Billed even when the answer turns out unusable, so log before checking it. Awaited (serverless), but never throws.
+  await logUsage(opts.output.name, String(body.model), data.usage);
   if (data.stop_reason === "max_tokens") throw new AiError("AI answer was cut off");
   if (data.stop_reason === "refusal") throw new AiError("AI declined");
   const text = data.content?.find((c) => c.type === "text")?.text;
