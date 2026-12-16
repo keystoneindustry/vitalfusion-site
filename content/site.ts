@@ -21,7 +21,7 @@ export const site = {
     // One short line under the headline, and one proof line under the application (real results only).
     line: "1:1 physique coaching",
     // Three short chips under the application.
-    chips: ["Custom training plan", "Custom nutrition plan", "Weekly 1:1 check-ins"],
+    chips: ["Custom training", "Custom nutrition", "Weekly check-ins"],
     proofLine: "Charlie G. lost 16 lbs in 8 weeks · Coach Tyler went from 215 to 190",
     // Button lower on the page that scrolls back up to the application.
     button: "Start My Transformation",

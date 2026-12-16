@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Instrument_Serif } from "next/font/google";
+import { Inter, Instrument_Serif, Manrope } from "next/font/google";
 import { SiteFooter, SiteHeader } from "./components/SiteChrome";
 import AttributionCapture from "./components/Attribution";
 import "./globals.css";
@@ -20,13 +20,15 @@ export const metadata: Metadata = {
 
 // Fonts are downloaded at build time and served from this site (no Google requests from visitors).
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+// Headings on the homepage and the application (Dec 2026 refresh).
+const display = Manrope({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-display", display: "swap" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: "italic", variable: "--font-serif", display: "swap" });
 
 export const viewport: Viewport = { themeColor: "#0b0d12" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${display.variable}`}>
       <body>
         <AttributionCapture />
         <SiteHeader />

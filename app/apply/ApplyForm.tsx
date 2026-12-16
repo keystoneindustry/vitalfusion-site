@@ -221,7 +221,7 @@ export default function ApplyForm({
 
   if (status === "done") {
     return (
-      <Wrap className={embedded ? "apply-lp apply-embed apply-done center" : "wrap center lp apply-lp apply-done"}>
+      <Wrap className={embedded ? "apply-lp apply-embed apply-done center" : "wrap center lp apply-lp apply-solo apply-done"}>
         <div className="check" aria-hidden>✓</div>
         <p className="kicker">Thank you</p>
         <h1 className="title">Application <em>received.</em></h1>
@@ -248,7 +248,7 @@ export default function ApplyForm({
   );
 
   return (
-    <Wrap className={embedded ? "apply-lp apply-embed" : "wrap apply lp apply-lp"}>
+    <Wrap className={embedded ? "apply-lp apply-embed" : "wrap apply lp apply-lp apply-solo"}>
       <div ref={topRef} className="apply-top" />
       {!embedded && (
         <header className="apply-head">

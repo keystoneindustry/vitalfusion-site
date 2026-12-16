@@ -3,11 +3,13 @@ import { site } from "@/content/site";
 import ApplyForm from "./apply/ApplyForm";
 import { sourceLabel } from "@/lib/application";
 import Rich from "./components/Rich";
+import Reveal from "./components/Reveal";
 
-// Homepage: deliberately simple.
-// 1. Hero: headline + the application, with 3 chips under it.
-// 2. My story: 3 numbered photos (skinny → 205 → now) in a swipe carousel, then a few lines from Tyler in a card.
-// 3. Client results carousel, then a closing panel with the button back up to the application.
+// Homepage: deliberately simple, and built as one continuous page (no boxes or dividing lines between parts).
+// 1. Headline + the application, with one line of what's included under it.
+// 2. My story: 3 photos (skinny → 205 → now) in a swipe carousel, then a few lines from Tyler.
+// 3. Client results carousel, then the closing line with the button back up to the application.
+// Parts fade in as you scroll (Reveal).
 // All text comes from content/site.ts (hero + story).
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ source?: string | string[] }> }) {
@@ -22,6 +24,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
 
   return (
     <main className="home lp">
+      <Reveal />
       {/* HERO: headline and the application */}
       <section className="lp-hero hero-apply">
         <div className="lp-inner hero-simple">
@@ -33,24 +36,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           <div className="hero-form" id="apply">
             <ApplyForm source={sourceLabel(tag)} embedded />
           </div>
-          <ul className="hero-chips">
-            {hero.chips.map((c) => (
-              <li key={c}><span aria-hidden>✓</span>{c}</li>
-            ))}
-          </ul>
+          <p className="hero-chips">{hero.chips.join("  ·  ")}</p>
         </div>
       </section>
 
       {/* MY STORY: skinny → heavy → now (swipe on phones, 3 across on laptops) */}
-      <section className="lp-sec alt" id="about">
-        <div className="lp-inner story">
+      <section className="lp-sec" id="about">
+        <div className="lp-inner story reveal">
           <h2 className="sec-title"><Rich text={story.headline} /></h2>
 
           <div className="slider story-photos" aria-label="Coach Tyler's transformation">
             {story.photos.map((p, i) => (
               <figure key={p.label} className="slide story-photo">
                 <img src={p.src} alt={`Coach Tyler: ${p.label}`} loading={i ? "lazy" : undefined} />
-                <figcaption><span aria-hidden>{String(i + 1).padStart(2, "0")}</span>{p.label}</figcaption>
+                <figcaption>{p.label}</figcaption>
               </figure>
             ))}
           </div>
@@ -70,11 +69,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
 
       {/* CLIENT RESULTS + closing button */}
       <section className="lp-sec" id="results">
-        <div className="lp-inner story">
+        <div className="lp-inner story reveal">
           <h2 className="sec-title results-title"><Rich text={story.resultsTitle} /></h2>
           <div className="slider results-slider" aria-label="Client results">
             {clientResults.map((r) => (
-              <figure key={r.image} className="slide result-slide card-lp">
+              <figure key={r.image} className="slide result-slide">
                 <div className="result-graph"><img src={r.image} alt={`Client weigh-in chart: ${r.headline}`} loading="lazy" /></div>
                 <figcaption>
                   <strong>{r.headline}</strong>
@@ -86,7 +85,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           </div>
           <p className="swipe-hint">Swipe →</p>
 
-          <div className="closing-panel">
+          <div className="closing-panel reveal">
             <h2 className="sec-title"><Rich text={story.closing} /></h2>
             <p>{hero.headline[0]} {hero.headline[1]}</p>
             <a href="#apply" className="btn-cta">{story.button} <span aria-hidden>→</span></a>
