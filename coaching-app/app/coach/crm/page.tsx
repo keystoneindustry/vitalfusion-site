@@ -3,6 +3,7 @@ import { requireCoach } from "@/lib/auth";
 import { loadPeople } from "@/lib/crm";
 import { followUps, STATUSES, type Person } from "@/lib/crm-logic";
 import { addDays, todayIn } from "@/lib/dates";
+import { PageHead, Stat, Stats } from "../ui";
 import AddLead from "./AddLead";
 import LeadCard from "./LeadCard";
 
@@ -30,66 +31,59 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
 
   return (
     <>
-      <h1 className="h1">CRM</h1>
-      <p className="lead" style={{ marginTop: -4 }}>
-        Everyone who applied or grabbed a freebie on your website, plus anyone you add yourself.
-      </p>
+      <PageHead title="CRM" sub="Everyone who applied or grabbed a freebie on your website, plus anyone you add yourself." />
 
-      <div className="stat-row stat-row-4">
-        <div className={`stat${due.length ? " stat-warn" : ""}`}>
-          <b>{due.length}</b>
-          <span>to follow up</span>
-        </div>
-        <div className="stat">
-          <b>{people.filter((p) => p.firstSeen.slice(0, 10) >= weekAgo).length}</b>
-          <span>new this week</span>
-        </div>
-        <div className="stat">
-          <b>{leads.length}</b>
-          <span>open leads</span>
-        </div>
-        <div className="stat">
-          <b>{people.filter((p) => p.status === "client").length}</b>
-          <span>became clients</span>
-        </div>
+      <Stats>
+        <Stat label="To follow up today" value={due.length} warn={due.length > 0} href="/coach/crm?show=followup" />
+        <Stat label="New this week" value={people.filter((p) => p.firstSeen.slice(0, 10) >= weekAgo).length} />
+        <Stat label="Open leads" value={leads.length} note="Not a client, not ruled out" />
+        <Stat label="Became clients" value={people.filter((p) => p.status === "client").length} href="/coach/crm?show=client" />
+      </Stats>
+
+      <div className="c-toolbar">
+        <form className="c-search" action="/coach/crm">
+          <input name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Search by name, email or Instagram" aria-label="Search leads" />
+          <button className="btn btn-ghost btn-sm" type="submit">
+            Search
+          </button>
+        </form>
+        {query ? (
+          <span className="small muted">
+            {list.length} match{list.length === 1 ? "" : "es"} for “{sp.q}”. <Link href="/coach/crm">Clear search</Link>
+          </span>
+        ) : (
+          <nav className="c-chips" aria-label="Filter leads">
+            {FILTERS.map((f) => (
+              <Link key={f.value} href={`/coach/crm?show=${f.value}`} aria-current={show === f.value ? "true" : undefined} scroll={false}>
+                {f.label} <span>{count(f.value)}</span>
+              </Link>
+            ))}
+          </nav>
+        )}
       </div>
 
-      <form className="crm-search" action="/coach/crm">
-        <input name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Search by name, email or Instagram" aria-label="Search leads" />
-        <button className="btn btn-ghost btn-sm" type="submit">
-          Search
-        </button>
-      </form>
-
-      {!query && (
-        <nav className="lift-chips" aria-label="Filter leads">
-          {FILTERS.map((f) => (
-            <Link key={f.value} href={`/coach/crm?show=${f.value}`} aria-current={show === f.value ? "true" : undefined} scroll={false}>
-              {f.label} ({count(f.value)})
-            </Link>
-          ))}
-        </nav>
-      )}
-      {query && (
-        <p className="small muted">
-          {list.length} match{list.length === 1 ? "" : "es"} for “{sp.q}”. <Link href="/coach/crm">Clear search</Link>
-        </p>
-      )}
-
       {list.length === 0 ? (
-        <section className="card">
-          <p style={{ margin: 0 }}>{show === "followup" ? "Nobody to follow up with today ✓" : "Nobody here yet."}</p>
-        </section>
+        <div className="c-leads">
+          <p className="c-empty" style={{ padding: "16px 18px" }}>{show === "followup" && !query ? "Nobody to follow up with today." : "Nobody here yet."}</p>
+        </div>
       ) : (
-        <div className="lead-list">
+        <div className="c-leads">
+          <div className="c-leads-head" aria-hidden="true">
+            <span>Name</span>
+            <span>{show === "followup" && !query ? "Why now" : "Latest"}</span>
+            <span>Source</span>
+            <span>Follow up</span>
+            <span>Reached out</span>
+            <span>Status</span>
+          </div>
           {list.slice(0, 150).map((p) => (
-            <LeadCard key={`${p.key}-${p.status}-${p.followUpOn ?? ""}-${p.lastContactedAt ?? ""}`} p={p} reason={show === "followup" && !query ? reasons.get(p.key) : undefined} />
+            <LeadCard key={`${p.key}-${p.status}-${p.followUpOn ?? ""}-${p.lastContactedAt ?? ""}`} p={p} today={today} reason={show === "followup" && !query ? reasons.get(p.key) : undefined} />
           ))}
         </div>
       )}
-      {list.length > 150 && <p className="small muted">Showing the newest 150. Search to find someone older.</p>}
+      {list.length > 150 && <p className="c-foot">Showing the newest 150. Search to find someone older.</p>}
 
-      <div style={{ marginTop: 16 }}>
+      <div style={{ marginTop: 16, maxWidth: 560 }}>
         <AddLead />
       </div>
     </>

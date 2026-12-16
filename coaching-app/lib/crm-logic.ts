@@ -41,7 +41,7 @@ export function statusLabel(v: string): string {
 
 const KIND_LABEL: Record<string, string> = {
   application: "Applied for coaching",
-  calculator: "Macro calculator",
+  calculator: "Nutrition Plan Calculator",
   meal_plan: "Free meal plan",
   grocery_list: "Grocery list",
   blueprint: "Blueprint",

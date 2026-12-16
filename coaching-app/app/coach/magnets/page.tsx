@@ -4,52 +4,63 @@ import { loadFunnel } from "@/lib/crm";
 import { addDays, timeAgo, todayIn } from "@/lib/dates";
 import { buildMagnets, countBySubject, type EmailCount, type MagnetView } from "@/lib/lead-magnets";
 import { isStale, lastSync, loadAutomations, loadEmailRows, resendReadConfigured, syncResend } from "@/lib/resend-read";
+import { Meter, PageHead, Panel, pct, Stat, Stats } from "../ui";
 
 export const metadata = { title: "Lead magnets · Vital Fusion" };
 export const maxDuration = 60;
 
-const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "–");
+type Auto = MagnetView["automations"][number];
 
-function Delivered({ c }: { c: EmailCount }) {
-  if (c.sent === 0) return <span className="muted">none sent yet</span>;
-  return (
-    <span>
-      <b>{c.delivered}</b> delivered of {c.sent} sent ({pct(c.delivered, c.sent)})
-      {c.bounced > 0 && <span className="mag-bounce"> · {c.bounced} bounced</span>}
-      {c.opened > 0 && <span className="muted"> · {c.opened} opened</span>}
-    </span>
-  );
+function Rate({ c }: { c: EmailCount }) {
+  if (c.sent === 0) return <span className="c-dim">–</span>;
+  const low = c.delivered / c.sent < 0.9;
+  return <span className={`c-pct${low ? " is-low" : ""}`}>{pct(c.delivered, c.sent)}</span>;
 }
 
-function AutomationCard({ a }: { a: MagnetView["automations"][number] }) {
+/** One Resend automation: who's in it, and a row per email. */
+function Automation({ a }: { a: Auto }) {
   const r = a.runs;
   return (
-    <div className="mag-auto">
-      <div className="legal-head">
-        <b>{a.name}</b>
-        <span className={`pill ${a.status === "enabled" ? "pill-active" : "pill-finished"}`}>{a.status === "enabled" ? "On" : "Off"}</span>
+    <div className="c-auto">
+      <div className="c-auto-head">
+        <b>
+          {a.name} <span className={`c-tag ${a.status === "enabled" ? "is-on" : "is-off"}`} style={{ marginLeft: 6 }}>{a.status === "enabled" ? "On" : "Off"}</span>
+        </b>
+        <span>
+          {(r.total ?? 0) === 0
+            ? "Nobody has entered it yet"
+            : `${r.total} entered · ${r.running ?? 0} getting emails now · ${r.completed ?? 0} finished${r.stopped ? ` · ${r.stopped} stopped early` : ""}`}
+        </span>
       </div>
-      <p className="small muted" style={{ margin: "4px 0 8px" }}>
-        {(r.total ?? 0) === 0
-          ? "Nobody has entered it yet."
-          : `${r.total} entered · ${r.running ?? 0} still getting emails · ${r.completed ?? 0} finished${r.stopped ? ` · ${r.stopped} stopped early` : ""}`}
-      </p>
-      {a.emails.length === 0 ? (
-        <p className="small muted" style={{ margin: 0 }}>No emails in this automation.</p>
-      ) : (
-        <ol className="mag-steps">
-          {a.emails.map((e, i) => (
-            <li key={i}>
-              <span className="mag-day">{e.day === null ? `Email ${i + 1}` : e.day === 0 ? "Right away" : `Day ${e.day}`}</span>
-              <span className="mag-step-text">
-                <b>{e.subject || "(no subject)"}</b>
-                <span className="small">
-                  <Delivered c={e} />
-                </span>
-              </span>
-            </li>
-          ))}
-        </ol>
+      {a.emails.length > 0 && (
+        <div className="c-table-wrap">
+          <table className="c-table">
+            <thead>
+              <tr>
+                <th style={{ width: 96 }}>When</th>
+                <th>Subject</th>
+                <th className="num">Sent</th>
+                <th className="num">Delivered</th>
+                <th className="num">Rate</th>
+                <th className="num">Bounced</th>
+              </tr>
+            </thead>
+            <tbody>
+              {a.emails.map((e, i) => (
+                <tr key={i}>
+                  <td className="c-dim">{e.day === null ? `Email ${i + 1}` : e.day === 0 ? "Right away" : `Day ${e.day}`}</td>
+                  <td className="is-strong">{e.subject || "(no subject)"}</td>
+                  <td className="num">{e.sent}</td>
+                  <td className="num">{e.delivered}</td>
+                  <td className="num">
+                    <Rate c={e} />
+                  </td>
+                  <td className="num">{e.bounced || <span className="c-dim">0</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
@@ -66,97 +77,100 @@ export default async function LeadMagnetsPage() {
 
   const [funnel, automations, emails] = await Promise.all([loadFunnel(), loadAutomations().catch(() => []), loadEmailRows().catch(() => [])]);
   const { magnets, other } = buildMagnets(funnel, automations, countBySubject(emails), `${addDays(today, -7)}T00:00:00Z`);
+  const top = Math.max(1, ...magnets.map((m) => m.signups));
+  const total = magnets.reduce((n, m) => n + m.signups, 0);
+  const total7 = magnets.reduce((n, m) => n + m.signups7, 0);
+  const inFlow = (m: MagnetView) => m.automations.reduce((n, a) => n + (a.runs.running ?? 0), 0);
+  const sent = magnets.reduce((n, m) => n + m.delivery.sent, 0);
+  const delivered = magnets.reduce((n, m) => n + m.delivery.delivered, 0);
 
   return (
     <>
-      <h1 className="h1">Lead magnets</h1>
-      <p className="lead" style={{ marginTop: -4 }}>
-        Every freebie on your website, how many people signed up, and the follow-up emails each one sends.
-        {connected && state.at ? ` Email numbers updated ${timeAgo(state.at)}.` : ""}
-      </p>
+      <PageHead
+        title="Lead magnets"
+        sub={`Every freebie on your website, how many people signed up, and the follow-up emails each one sends.${connected && state.at ? ` Email numbers updated ${timeAgo(state.at)}.` : ""}`}
+      />
 
-      {!connected && (
-        <section className="card card-accent">
-          <h2 className="h2" style={{ marginTop: 0 }}>Connect Resend to see the emails</h2>
-          <p style={{ marginTop: 0 }}>Signups below are live. To add the automations and delivery numbers, one-time setup (about 3 minutes):</p>
-          <ol className="setup-steps">
-            <li>In Resend, open <b>API Keys → Create API key</b>.</li>
-            <li>Name it “Coach portal (read)”. Set Permission to <b>Full access</b> (Resend only lets full-access keys read emails). Create it and copy the key.</li>
-            <li>In Vercel, open the <b>vitalfusion-app</b> project → <b>Settings → Environment Variables</b>. Add <code>RESEND_READ_KEY</code> with the key as its value, for Production.</li>
-            <li>Tell Claude “Resend key added” and it will redeploy so the numbers show up here.</li>
-          </ol>
-        </section>
-      )}
-      {connected && state.note && (
-        <p className="notice notice-warn">Couldn't read from Resend just now ({state.note}). Showing the last numbers saved.</p>
-      )}
+      {!connected && <p className="notice notice-warn">Resend isn't connected, so only signups are shown.</p>}
+      {connected && state.note && <p className="notice notice-warn">Couldn't read from Resend just now ({state.note}). Showing the last numbers saved.</p>}
+
+      <Stats>
+        <Stat label="Signups, all time" value={total.toLocaleString("en-US")} />
+        <Stat label="Signups, last 7 days" value={total7} />
+        <Stat label="Freebie emails delivered" value={connected ? pct(delivered, sent) : "–"} note={connected ? `${delivered.toLocaleString("en-US")} of ${sent.toLocaleString("en-US")} sent` : undefined} />
+        <Stat label="Getting follow-ups now" value={connected ? magnets.reduce((n, m) => n + inFlow(m), 0) : "–"} />
+      </Stats>
+
+      <Panel title="Side by side" flush>
+        <div className="c-table-wrap">
+          <table className="c-table">
+            <thead>
+              <tr>
+                <th>Lead magnet</th>
+                <th>Signups</th>
+                <th className="num">Last 7 days</th>
+                <th className="num">People</th>
+                <th className="num">Freebie delivered</th>
+                <th className="num">In follow-ups now</th>
+              </tr>
+            </thead>
+            <tbody>
+              {magnets.map((m) => (
+                <tr key={m.magnet.id}>
+                  <td className="is-strong">
+                    <a href={`#m-${m.magnet.id}`}>{m.magnet.name}</a>
+                  </td>
+                  <td>
+                    <Meter value={m.signups} max={top} />
+                  </td>
+                  <td className="num">{m.signups7}</td>
+                  <td className="num">{m.people}</td>
+                  <td className="num">{connected ? <Rate c={m.delivery} /> : "–"}</td>
+                  <td className="num">{connected ? inFlow(m) : "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
 
       {magnets.map((m) => (
-        <section className="card" key={m.magnet.id}>
-          <div className="legal-head">
-            <h2 className="h2" style={{ margin: 0 }}>{m.magnet.name}</h2>
-            <a className="small" href={m.magnet.url} target="_blank" rel="noopener noreferrer">
-              Open page ↗
-            </a>
-          </div>
-          <div className="kpi-grid" style={{ marginTop: 12 }}>
-            <div className="kpi">
-              <b>{m.signups}</b>
-              <span>signups</span>
-              <em>{m.people === 1 ? "1 person" : `${m.people} different people`}</em>
-            </div>
-            <div className="kpi">
-              <b>{m.signups7}</b>
-              <span>in the last 7 days</span>
-            </div>
+        <Panel
+          key={m.magnet.id}
+          id={`m-${m.magnet.id}`}
+          title={m.magnet.name}
+          action={{ href: m.magnet.url, label: "Open page", external: true }}
+          flush
+        >
+          <p className="c-foot" style={{ margin: 0, padding: "0 18px 12px" }}>
+            {m.signups} signups from {m.people === 1 ? "1 person" : `${m.people} people`}
+            {m.versions.length > 0 ? ` (${m.versions.map((v) => `${v.label}: ${v.signups}`).join(" · ")})` : ""}
             {connected && (
-              <div className="kpi">
-                <b>{m.delivery.delivered}</b>
-                <span>freebie emails delivered</span>
-                <em>
-                  {m.delivery.sent} sent{m.delivery.bounced ? ` · ${m.delivery.bounced} bounced` : ""}
-                </em>
-              </div>
+              <>
+                {" "}
+                · Delivery email “{m.magnet.deliverySubject}”: {m.delivery.sent === 0 ? "none sent yet" : `${m.delivery.delivered} delivered of ${m.delivery.sent} sent`}
+                {m.delivery.bounced > 0 ? `, ${m.delivery.bounced} bounced` : ""}
+              </>
             )}
-            {connected && (
-              <div className="kpi">
-                <b>{m.automations.reduce((n, a) => n + (a.runs.running ?? 0), 0)}</b>
-                <span>getting follow-ups now</span>
-                <em>{m.automations.reduce((n, a) => n + (a.runs.total ?? 0), 0)} entered in total</em>
-              </div>
-            )}
-          </div>
-          {m.versions.length > 0 && (
-            <p className="small muted" style={{ margin: "10px 0 0" }}>
-              {m.versions.map((v) => `${v.label}: ${v.signups}`).join(" · ")}
-            </p>
-          )}
-          {connected && (
-            <>
-              <p className="small" style={{ margin: "12px 0 4px" }}>
-                <b>Delivery email</b> “{m.magnet.deliverySubject}”: <Delivered c={m.delivery} />
-              </p>
-              {m.automations.length === 0 ? (
-                <p className="small muted" style={{ margin: "8px 0 0" }}>No follow-up automation found in Resend for this one.</p>
-              ) : (
-                m.automations.map((a) => <AutomationCard key={a.id} a={a} />)
-              )}
-            </>
-          )}
-        </section>
+          </p>
+          {connected &&
+            (m.automations.length === 0 ? (
+              <p className="c-foot" style={{ margin: 0, padding: "0 18px 12px" }}>No follow-up automation found in Resend for this one.</p>
+            ) : (
+              m.automations.map((a) => <Automation key={a.id} a={a} />)
+            ))}
+        </Panel>
       ))}
 
       {connected && other.length > 0 && (
-        <section className="card">
-          <h2 className="h2" style={{ marginTop: 0 }}>Other automations</h2>
-          <p className="small muted" style={{ marginTop: -4 }}>In Resend but not tied to a lead magnet.</p>
+        <Panel title="Other automations" meta="In Resend, not tied to a lead magnet" flush>
           {other.map((a) => (
-            <AutomationCard key={a.id} a={a} />
+            <Automation key={a.id} a={a} />
           ))}
-        </section>
+        </Panel>
       )}
 
-      {connected && <p className="small muted">Opens and clicks aren't tracked on your Resend domain, so only sent, delivered and bounced are shown.</p>}
+      {connected && <p className="c-foot">Opens and clicks aren't tracked on your Resend domain, so only sent, delivered and bounced are shown.</p>}
     </>
   );
 }

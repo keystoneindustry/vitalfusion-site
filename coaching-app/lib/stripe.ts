@@ -16,7 +16,7 @@ export function stripeConfigured(): boolean {
   return Boolean(process.env.STRIPE_READ_KEY);
 }
 
-type Charge = {
+export type Charge = {
   id: string;
   amount: number;
   amount_refunded: number;
@@ -85,8 +85,22 @@ export function summarize(charges: Charge[], now: Date, monthsBack = 6): Revenue
   };
 }
 
-/** Last 6 months of revenue, or null when Stripe isn't connected. Throws if Stripe rejects the key. */
-export async function loadRevenue(now: Date = new Date()): Promise<Revenue | null> {
+/** Successful USD charges as plain payments (net of refunds), for lib/revenue.ts. */
+export function toPayments(charges: Charge[]): import("./revenue").Pay[] {
+  return charges
+    .filter((c) => c.paid && c.status === "succeeded" && c.currency === "usd")
+    .map((c) => ({
+      id: c.id,
+      source: "stripe" as const,
+      amount: Math.round(c.amount - (c.amount_refunded || 0)) / 100,
+      created: c.created,
+      who: c.billing_details?.name || c.billing_details?.email || "Customer",
+      what: c.description || c.calculated_statement_descriptor || "Payment",
+    }));
+}
+
+/** The last ~6 months of Stripe charges, or null when Stripe isn't connected. Throws if Stripe rejects the key. */
+export async function loadStripeCharges(now: Date = new Date()): Promise<Charge[] | null> {
   const key = process.env.STRIPE_READ_KEY;
   if (!key) return null;
   const since = Math.floor(now.getTime() / 1000) - 190 * 86400;
@@ -101,7 +115,13 @@ export async function loadRevenue(now: Date = new Date()): Promise<Revenue | nul
     if (!data.has_more || data.data.length === 0) break;
     after = data.data[data.data.length - 1].id;
   }
-  return summarize(charges, now);
+  return charges;
+}
+
+/** Last 6 months of Stripe revenue on its own (kept for tests and older callers). */
+export async function loadRevenue(now: Date = new Date()): Promise<Revenue | null> {
+  const charges = await loadStripeCharges(now);
+  return charges ? summarize(charges, now) : null;
 }
 
 export function money(n: number): string {

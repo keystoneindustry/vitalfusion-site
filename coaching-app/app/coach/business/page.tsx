@@ -1,225 +1,259 @@
 import { requireCoach } from "@/lib/auth";
 import { loadPeople } from "@/lib/crm";
 import { bySource, kindLabel, leadsByWeek } from "@/lib/crm-logic";
-import { formatDate, todayIn } from "@/lib/dates";
-import { loadRevenue, money, stripeConfigured, type Revenue } from "@/lib/stripe";
+import { addDays, formatDate, todayIn } from "@/lib/dates";
+import { loadAllRevenue, money } from "@/lib/revenue";
 import { db } from "@/lib/supabase";
 import { loadUpcomingCalls } from "@/lib/cal";
-import CallSchedule from "../CallSchedule";
 import { getSettings } from "@/lib/settings";
+import { AI_FEATURES } from "@/lib/ai-features";
+import CallSchedule from "../CallSchedule";
+import { Bars, Funnel, Meter, PageHead, Panel, pct, Stat, Stats } from "../ui";
 import PrecallForm from "./PrecallForm";
 
 export const metadata = { title: "Business · Vital Fusion" };
 
-function Bars({ data }: { data: { label: string; value: number; show: string }[] }) {
-  const max = Math.max(1, ...data.map((d) => d.value));
-  return (
-    <div className="bars" role="img" aria-label={data.map((d) => `${d.label}: ${d.show}`).join(", ")}>
-      {data.map((d) => (
-        <div key={d.label}>
-          <b>{d.show}</b>
-          <i style={{ height: `${Math.round((d.value / max) * 78)}%` }} />
-          <span>{d.label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
+type AiRow = { feature: string; cost_usd: number | null; created_at: string };
 
-/** How the business is running: money in (Stripe), leads and where they come from, conversion, costs. */
+/** How the business is running: money in (Stripe + Commas), leads and where they come from, conversion, costs. */
 export default async function BusinessPage() {
   await requireCoach("/coach/business");
   const today = todayIn();
   const monthStart = `${today.slice(0, 8)}01`;
-  const [{ people, funnel }, ai, clients, signed] = await Promise.all([
+  const lastMonthStart = `${addDays(monthStart, -1).slice(0, 8)}01`;
+  const [{ people, funnel }, ai, clients, signed, money_, schedule, settings] = await Promise.all([
     loadPeople(),
-    db<{ cost_usd: number | null }[]>(`ai_usage?select=cost_usd&created_at=gte.${monthStart}T00:00:00Z`).catch(() => []),
+    db<AiRow[]>(`ai_usage?select=feature,cost_usd,created_at&created_at=gte.${lastMonthStart}T00:00:00Z&limit=20000`).catch(() => [] as AiRow[]),
     db<{ stage: string }[]>("clients?select=stage").catch(() => []),
     db<{ id: string }[]>("legal_requests?select=id&status=eq.signed").catch(() => []),
+    loadAllRevenue(),
+    loadUpcomingCalls(),
+    getSettings(),
   ]);
-  let revenue: Revenue | null = null;
-  let revenueError = false;
-  try {
-    revenue = await loadRevenue();
-  } catch (err) {
-    console.error("Stripe revenue failed", err);
-    revenueError = true;
-  }
+  const { revenue, stripe, commas } = money_;
+  const connected = stripe === "ok" || commas === "ok";
+  const now = revenue.months[revenue.months.length - 1];
+  const showSplit = commas === "ok" && stripe === "ok";
 
-  const [schedule, settings] = await Promise.all([loadUpcomingCalls(), getSettings()]);
   const weeks = leadsByWeek(funnel, today, 8);
   const kinds = new Map<string, number>();
   for (const f of funnel) kinds.set(f.kind, (kinds.get(f.kind) ?? 0) + 1);
+  const kindRows = [...kinds.entries()].sort((a, b) => b[1] - a[1]);
   const sources = bySource(people);
+  const topSource = Math.max(1, ...sources.map((s) => s.people));
   const applied = people.filter((p) => p.applied).length;
   const becameClients = people.filter((p) => p.status === "client").length;
-  const aiCost = ai.reduce((n, r) => n + (Number(r.cost_usd) || 0), 0);
-  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "–");
+  const currentClients = clients.filter((c) => c.stage !== "lead" && c.stage !== "finished").length + signed.length;
+
+  // AI spend: this month by feature, and last month's total to compare against.
+  const aiThis = ai.filter((r) => r.created_at.slice(0, 10) >= monthStart);
+  const aiLast = ai.filter((r) => r.created_at.slice(0, 10) < monthStart);
+  const sum = (rows: AiRow[]) => rows.reduce((n, r) => n + (Number(r.cost_usd) || 0), 0);
+  const byFeature = new Map<string, { n: number; cost: number }>();
+  for (const r of aiThis) {
+    const row = byFeature.get(r.feature) ?? { n: 0, cost: 0 };
+    row.n++;
+    row.cost += Number(r.cost_usd) || 0;
+    byFeature.set(r.feature, row);
+  }
+  const usd = (n: number) => `$${n.toFixed(2)}`;
+
+  const sourceNote =
+    stripe === "error" && commas === "error"
+      ? "Stripe and Commas both refused their keys, so nothing can be shown. Check STRIPE_READ_KEY and COMMAS_API_KEY in Vercel."
+      : stripe === "error"
+        ? "Stripe refused its key (STRIPE_READ_KEY in Vercel), so this is Commas only."
+        : commas === "error"
+          ? "Commas refused its key (COMMAS_API_KEY in Vercel), so this is Stripe only."
+          : commas === "off" && stripe === "ok"
+            ? "Stripe only for now. Commas payments are added once its key is in Vercel."
+            : stripe === "off" && commas === "ok"
+              ? "Commas only. Stripe isn't connected."
+              : !connected
+                ? "Neither Stripe nor Commas is connected."
+                : "Stripe and Commas added together, after refunds, before processing fees.";
 
   return (
     <>
-      <h1 className="h1">Business</h1>
-      <p className="lead" style={{ marginTop: -4 }}>Money in, leads, and how well they turn into clients.</p>
+      <PageHead title="Business" sub="Money in, leads, and how well they turn into clients." />
 
-      <section className="card">
-        <h2 className="h2" style={{ marginTop: 0 }}>💵 Revenue</h2>
-        {revenue ? (
-          <>
-            <div className="kpi-grid">
-              <div className="kpi">
-                <b>{money(revenue.thisMonth)}</b>
-                <span>this month</span>
-              </div>
-              <div className="kpi">
-                <b>{money(revenue.lastMonth)}</b>
-                <span>last month</span>
-              </div>
-              <div className="kpi">
-                <b>{money(revenue.last30)}</b>
-                <span>last 30 days</span>
-              </div>
-              <div className="kpi">
-                <b>{revenue.months[revenue.months.length - 1]?.count ?? 0}</b>
-                <span>payments this month</span>
-              </div>
-            </div>
-            <Bars data={revenue.months.map((m) => ({ label: m.label, value: m.total, show: money(Math.round(m.total)) }))} />
-            <p className="small muted" style={{ marginTop: 8 }}>From Stripe, after refunds, before Stripe's fees.</p>
-            {revenue.recent.length > 0 && (
-              <div className="table-scroll">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Recent payments</th>
-                      <th className="num">Amount</th>
+      <Stats>
+        <Stat
+          label="Revenue this month"
+          value={connected ? money(revenue.thisMonth) : "–"}
+          note={showSplit ? `Stripe ${money(now.stripe)} · Commas ${money(now.commas)}` : connected ? `${revenue.count} payment${revenue.count === 1 ? "" : "s"}` : "Not connected"}
+        />
+        <Stat
+          label="Last month"
+          value={connected ? money(revenue.lastMonth) : "–"}
+          note={connected && revenue.lastMonth > 0 ? `${revenue.thisMonth >= revenue.lastMonth ? "+" : "−"}${money(Math.abs(revenue.thisMonth - revenue.lastMonth))} so far this month` : undefined}
+          tone={connected && revenue.lastMonth > 0 ? (revenue.thisMonth >= revenue.lastMonth ? "up" : "down") : undefined}
+        />
+        <Stat label="Last 30 days" value={connected ? money(revenue.last30) : "–"} note="Rolling, not by calendar month" />
+        <Stat label="Current clients" value={currentClients} note="Signed agreements" />
+      </Stats>
+
+      <div className="c-grid c-grid-32">
+        <Panel title="Revenue by month" foot={sourceNote}>
+          <Bars data={revenue.months.map((m) => ({ label: m.label, value: m.stripe, b: m.commas, show: money(Math.round(m.total)) }))} height={210} />
+          {commas === "ok" && (
+            <p className="c-legend">
+              <span>
+                <i /> Stripe
+              </span>
+              <span>
+                <i className="is-b" /> Commas
+              </span>
+            </p>
+          )}
+        </Panel>
+        <Panel title="Recent payments" flush>
+          {revenue.recent.length === 0 ? (
+            <p className="c-empty" style={{ padding: "4px 18px 12px" }}>No payments yet.</p>
+          ) : (
+            <div className="c-table-wrap">
+              <table className="c-table">
+                <tbody>
+                  {revenue.recent.slice(0, 8).map((p) => (
+                    <tr key={p.id}>
+                      <td>
+                        <b>{p.who}</b>
+                        <small>
+                          {formatDate(new Date(p.created * 1000).toISOString().slice(0, 10), false)} · {p.what}
+                        </small>
+                      </td>
+                      <td>
+                        <span className="c-tag is-plain">{p.source === "commas" ? "Commas" : "Stripe"}</span>
+                      </td>
+                      <td className="num is-strong">{money(p.amount)}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {revenue.recent.map((p) => (
-                      <tr key={p.id}>
-                        <td>
-                          {p.who}
-                          <br />
-                          <span className="small muted">
-                            {formatDate(new Date(p.created * 1000).toISOString().slice(0, 10), false)} · {p.what}
-                          </span>
-                        </td>
-                        <td className="num">{money(p.amount)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </>
-        ) : revenueError ? (
-          <p className="notice notice-warn" style={{ margin: 0 }}>Stripe didn't accept the key in Vercel (STRIPE_READ_KEY). Check that it's a restricted key with Charges set to Read.</p>
-        ) : (
-          <>
-            <p style={{ marginTop: 0 }}>Stripe isn't connected yet. One-time setup, about 3 minutes:</p>
-            <ol className="setup-steps">
-              <li>In Stripe, open <b>Developers → API keys → Create restricted key</b>.</li>
-              <li>Name it “Coach portal”. Set <b>Charges</b> to <b>Read</b> and leave everything else on None. Create it and copy the key (starts with <code>rk_live_</code>).</li>
-              <li>In Vercel, open the <b>vitalfusion-app</b> project → <b>Settings → Environment Variables</b>. Add <code>STRIPE_READ_KEY</code> with the key as its value, for Production.</li>
-              <li>Tell Claude “Stripe key added” and it will redeploy so the numbers show up here.</li>
-            </ol>
-          </>
-        )}
-      </section>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Panel>
+      </div>
 
-      <CallSchedule result={schedule} limit={20} setup />
+      <div className="c-grid c-grid-2">
+        <Panel title="Leads per week" foot="Every signup on the website. The last bar is this week so far.">
+          <Bars data={weeks.map((w) => ({ label: formatDate(w.week, false), value: w.count, show: String(w.count) }))} height={180} />
+        </Panel>
+        <Panel title="Lead to client" foot="Everyone who has ever signed up for anything, counted once.">
+          <Funnel
+            steps={[
+              { label: "People", value: people.length, note: "all leads" },
+              { label: "Applied", value: applied, note: `${pct(applied, people.length)} of people` },
+              { label: "Became clients", value: becameClients, note: `${pct(becameClients, people.length)} of people` },
+            ]}
+          />
+        </Panel>
+      </div>
 
-      <section className="card">
-        <h2 className="h2" style={{ marginTop: 0 }}>🧲 Leads per week</h2>
-        <Bars data={weeks.map((w) => ({ label: formatDate(w.week, false), value: w.count, show: String(w.count) }))} />
-        <p className="small muted" style={{ marginTop: 8 }}>Every signup on the website. The last bar is this week so far.</p>
-      </section>
-
-      <section className="card">
-        <h2 className="h2" style={{ marginTop: 0 }}>🔻 Lead to client</h2>
-        <div className="kpi-grid">
-          <div className="kpi">
-            <b>{people.length}</b>
-            <span>people</span>
-          </div>
-          <div className="kpi">
-            <b>{applied}</b>
-            <span>applied</span>
-            <em>{pct(applied, people.length)} of people</em>
-          </div>
-          <div className="kpi">
-            <b>{becameClients}</b>
-            <span>became clients</span>
-            <em>{pct(becameClients, people.length)} of people</em>
-          </div>
-          <div className="kpi">
-            <b>{clients.filter((c) => c.stage !== "lead" && c.stage !== "finished").length + signed.length}</b>
-            <span>current clients</span>
-            <em>app clients + signed agreements</em>
-          </div>
-        </div>
-      </section>
-
-      <section className="card">
-        <h2 className="h2" style={{ marginTop: 0 }}>📍 Where leads come from</h2>
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Source</th>
-                <th className="num">People</th>
-                <th className="num">Applied</th>
-                <th className="num">Clients</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sources.map((s) => (
-                <tr key={s.source}>
-                  <td>{s.source}</td>
-                  <td className="num">{s.people}</td>
-                  <td className="num">{s.applied}</td>
-                  <td className="num">{s.clients}</td>
+      <div className="c-grid c-grid-32">
+        <Panel title="Where leads come from" flush foot="Each person is counted once, under the first place they signed up from.">
+          <div className="c-table-wrap">
+            <table className="c-table">
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th>People</th>
+                  <th className="num">Applied</th>
+                  <th className="num">Clients</th>
+                  <th className="num">Lead → client</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="small muted" style={{ marginTop: 8 }}>Each person is counted once, under the first place they signed up from.</p>
-      </section>
-
-      <section className="card">
-        <h2 className="h2" style={{ marginTop: 0 }}>🎁 What they signed up for</h2>
-        <div className="table-scroll">
-          <table className="data-table">
-            <tbody>
-              {[...kinds.entries()]
-                .sort((a, b) => b[1] - a[1])
-                .map(([k, n]) => (
-                  <tr key={k}>
-                    <td>{kindLabel(k)}</td>
-                    <td className="num">{n}</td>
+              </thead>
+              <tbody>
+                {sources.map((s) => (
+                  <tr key={s.source}>
+                    <td className="is-strong">
+                      <span className="c-cap">{s.source}</span>
+                    </td>
+                    <td>
+                      <Meter value={s.people} max={topSource} />
+                    </td>
+                    <td className="num">{s.applied}</td>
+                    <td className="num">{s.clients}</td>
+                    <td className="num c-dim">{pct(s.clients, s.people)}</td>
                   </tr>
                 ))}
-            </tbody>
-          </table>
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+        <Panel title="What they signed up for" flush foot="Signups, so one person can count more than once.">
+          <div className="c-table-wrap">
+            <table className="c-table">
+              <tbody>
+                {kindRows.map(([k, n]) => (
+                  <tr key={k}>
+                    <td className="is-strong">{kindLabel(k)}</td>
+                    <td>
+                      <Meter value={n} max={kindRows[0]?.[1] ?? 1} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      </div>
+
+      <div className="c-grid c-grid-2">
+        <CallSchedule result={schedule} limit={12} />
+        <Panel
+          title="AI costs"
+          meta={`${usd(sum(aiLast))} last month`}
+          flush
+          foot="Estimated from what each request used, at Anthropic's list prices. The exact bill is in your Anthropic console."
+        >
+          <div className="c-table-wrap">
+            <table className="c-table">
+              <thead>
+                <tr>
+                  <th>This month</th>
+                  <th className="num">Uses</th>
+                  <th className="num">Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                {byFeature.size === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="c-dim">Nothing used yet this month.</td>
+                  </tr>
+                ) : (
+                  [...byFeature.entries()]
+                    .sort((a, b) => b[1].cost - a[1].cost)
+                    .map(([f, r]) => (
+                      <tr key={f}>
+                        <td className="is-strong">{AI_FEATURES[f] ?? f.replace(/_/g, " ")}</td>
+                        <td className="num">{r.n}</td>
+                        <td className="num">{usd(r.cost)}</td>
+                      </tr>
+                    ))
+                )}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>Total</td>
+                  <td className="num">{aiThis.length}</td>
+                  <td className="num">{usd(sum(aiThis))}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </Panel>
+      </div>
+
+      <Panel title="Strategy session reminder" id="precall" meta={settings.precall_video_url ? "On" : "Off until you add a video"}>
+        <p className="c-foot" style={{ margin: "0 0 14px", maxWidth: "80ch" }}>
+          About 4 hours before every strategy session booked in Cal.com, the person who booked gets an email from you with the call time (in their time
+          zone), the join link and this video.
+        </p>
+        <div style={{ maxWidth: 560 }}>
+          <PrecallForm initial={settings.precall_video_url} />
         </div>
-      </section>
-
-      <section className="card">
-        <h2 className="h2" style={{ marginTop: 0 }}>🤖 AI costs this month</h2>
-        <p style={{ margin: 0 }}>
-          <b>{money(Math.round(aiCost * 100) / 100)}</b> <span className="muted">estimated, for plan drafts, check-in reviews and the nutrition assistant. The exact bill is in your Anthropic console.</span>
-        </p>
-      </section>
-
-      <section className="card" id="precall">
-        <h2 className="h2" style={{ marginTop: 0 }}>🎥 Strategy session reminder</h2>
-        <p className="small muted" style={{ marginTop: -4 }}>
-          About 4 hours before every strategy session booked in Cal.com, the person who booked gets an email from you with the call time (in
-          their time zone), the join link and this video. {settings.precall_video_url ? "It's on." : "It's off until you add a video."}
-        </p>
-        <PrecallForm initial={settings.precall_video_url} />
-      </section>
+      </Panel>
     </>
   );
 }

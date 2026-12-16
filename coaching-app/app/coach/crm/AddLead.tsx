@@ -12,9 +12,9 @@ export default function AddLead() {
   }, [state]);
   return (
     <details className="card lead-add">
-      <summary>➕ Add a lead by hand</summary>
+      <summary>+ Add a lead by hand</summary>
       <form action={action} ref={ref} style={{ marginTop: 12 }}>
-        {state.added && <div className="notice notice-good">Added {state.added} ✓</div>}
+        {state.added && <div className="notice notice-good">Added {state.added}</div>}
         {state.error && <div className="notice notice-error">{state.error}</div>}
         <div className="field">
           <label htmlFor="al-name">Name</label>

@@ -3,6 +3,7 @@
  * in another app). They sign on a public page keyed by an unguessable token; the signed PDF is stored and emailed to both.
  * Table `legal_requests`; PDFs in the private `agreements` bucket under `legal/`.
  */
+import { cache } from "react";
 import { randomBytes } from "node:crypto";
 import { db, q } from "./supabase";
 import { dollars, planSchedule, type Contact, type PackageTerms } from "./agreement";
@@ -57,9 +58,10 @@ export function planSummary(r: Pick<LegalRequest, "plan_total" | "plan_payments"
   return `Payment plan: ${dollars(Number(r.plan_total))} in ${r.plan_payments} payments of ${dollars(s[0].amount)}, first due ${formatDate(r.plan_first_due, false)}`;
 }
 
-export async function listLegalRequests(): Promise<LegalRequest[]> {
+/** Cached per page view: the sidebar count and the Legal / Home pages share one read. */
+export const listLegalRequests = cache(async (): Promise<LegalRequest[]> => {
   return db<LegalRequest[]>("legal_requests?select=*&order=created_at.desc&limit=200");
-}
+});
 
 export async function getLegalRequest(id: string): Promise<LegalRequest | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;

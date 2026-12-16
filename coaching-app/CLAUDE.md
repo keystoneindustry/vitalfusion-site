@@ -370,3 +370,22 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   (and the earlier retired pages) redirect to `/coach`; Home no longer loads clients or coach flags. The client app and all
   its code still exist but nobody is invited (0 clients). **Legal stays** and is independent of the client app: the Legal tab
   emails a signing link (`/sign/[token]`) and sends back the signed PDF.
+- **Coach portal redesign (Dec 16, 2026)**: Tyler mostly uses it on his computer. Shell = left sidebar on a computer
+  (`CoachNav.tsx`, icons from `sections.ts`, gold counts from `badges.ts`: leads to follow up, agreements waiting), slim top
+  strip + bottom bar on phones (`CoachTabBar.tsx`). All portal styling is in `app/coach/coach.css`, scoped under
+  `.coach-shell` (it also restyles the shared `.card / .btn / .field / .chip / .pill / .notice` there, so Legal's forms match
+  without code changes); breakpoint 900px. Shared pieces in `app/coach/ui.tsx`: `PageHead`, `Stats`/`Stat`, `Panel`, `Bars`
+  (stacked), `Meter`, `Funnel`, `LineChart`, `pct`. No emoji in headings; numbers use tabular figures. Setup-instruction
+  boxes (Stripe, Cal.com, Resend) and the Ads "Tracking a new ad" box were removed at Tyler's request (the URL-parameters
+  line is still `AD_URL_PARAMETERS` in lib/ads.ts). Legal works exactly as before (form left, lists right on wide screens).
+  `loadFunnel`, `loadCrmRows`, `clientEmails`, `listLegalRequests` are wrapped in React `cache()` so layout + page share reads.
+- **Revenue = Stripe + Commas (Dec 16, 2026)**: `lib/revenue.ts` (`loadAllRevenue` → months with a stripe/commas split,
+  `combine` is pure, tests `tests/revenue.test.ts`; `money`). `lib/commas.ts` reads Commas payments (the API is FanBasis:
+  `GET https://www.fanbasis.com/public-api/checkout-sessions/transactions`, header `x-api-key`, env `COMMAS_API_KEY`, amounts in
+  dollars, minus `refunds[].amount`). Without the key the pages show Stripe only and say so. `lib/stripe.ts` keeps
+  `loadStripeCharges` + `toPayments`.
+- **AI costs card (Dec 16, 2026)**: nothing in this app calls Claude any more, so the card now shows the website's
+  Nutrition Plan Calculator usage: the site's `lib/ai.ts` logs each call through the token-checked, insert-only Supabase
+  function `record_ai_usage(p_token, p_feature, p_model, p_input_tokens, p_output_tokens)` (same FUNNEL_TOKEN as
+  `record_funnel_lead`; cost worked out in SQL at list prices) as feature `calculator_sample_day`. Names for features:
+  `lib/ai-features.ts`.

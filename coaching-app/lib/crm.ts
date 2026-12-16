@@ -1,23 +1,26 @@
 /** CRM data access (server only). Logic lives in lib/crm-logic.ts. */
+import { cache } from "react";
 import { db, q } from "./supabase";
 import { buildPeople, type CrmRow, type FunnelLead, type Person, type Status } from "./crm-logic";
 
-export async function loadFunnel(): Promise<FunnelLead[]> {
+// These three are wrapped in React's cache(): the portal layout (sidebar counts) and the page both need them,
+// and this way one page view reads each table once.
+export const loadFunnel = cache(async (): Promise<FunnelLead[]> => {
   return db<FunnelLead[]>("funnel_leads?select=id,kind,email,name,source,created_at,details&order=created_at.desc&limit=5000");
-}
+});
 
-export async function loadCrmRows(): Promise<CrmRow[]> {
+export const loadCrmRows = cache(async (): Promise<CrmRow[]> => {
   return db<CrmRow[]>("crm_leads?select=*&order=created_at.desc&limit=5000");
-}
+});
 
 /** Emails that count as clients: people in the coaching app (not leads) and anyone who signed an agreement from the Legal tab. */
-export async function clientEmails(): Promise<string[]> {
+export const clientEmails = cache(async (): Promise<string[]> => {
   const [clients, signed] = await Promise.all([
     db<{ email: string }[]>("clients?select=email&stage=neq.lead"),
     db<{ email: string; contact: { email?: string } | null }[]>("legal_requests?select=email,contact&status=eq.signed").catch(() => []),
   ]);
   return [...clients.map((c) => c.email), ...signed.flatMap((s) => [s.email, s.contact?.email ?? ""])].filter(Boolean);
-}
+});
 
 export async function loadPeople(): Promise<{ people: Person[]; funnel: FunnelLead[] }> {
   const [funnel, crm, clients] = await Promise.all([loadFunnel(), loadCrmRows(), clientEmails()]);

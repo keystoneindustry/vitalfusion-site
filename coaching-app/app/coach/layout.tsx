@@ -1,23 +1,27 @@
 import Link from "next/link";
 import CoachTabBar from "./CoachTabBar";
-import { CoachingSubNav, SectionTabs } from "./CoachNav";
+import Sidebar from "./CoachNav";
+import { navBadges } from "./badges";
+import "./coach.css";
 
 /**
- * Shell for Tyler's home base. Sections: Home, Coaching app (clients who use this app), CRM, Legal, Business, Social media.
- * Top tabs on desktop, bottom tab bar on phones; the Coaching app section has its own row of pages.
+ * Shell for Tyler's home base: Home, Business, Ads, CRM, Social media, Legal, Lead magnets.
+ * A computer gets a sidebar; a phone gets a slim top strip and the bottom tab bar. Styles: coach.css.
  */
-export default function CoachLayout({ children }: { children: React.ReactNode }) {
+export default async function CoachLayout({ children }: { children: React.ReactNode }) {
+  const badges = await navBadges();
   return (
     <div className="coach-shell">
-      <header className="coach-nav">
-        <Link href="/coach" className="coach-brand">
-          <img src="/icons/logo.png" alt="" />
-          <span className="brand">Vital Fusion</span>
-        </Link>
-        <SectionTabs />
-      </header>
-      <CoachingSubNav />
-      <main className="page page-wide">{children}</main>
+      <Sidebar badges={badges} />
+      <div>
+        <header className="c-top">
+          <Link href="/coach">
+            <img src="/icons/logo.png" alt="" />
+            <span>Vital Fusion</span>
+          </Link>
+        </header>
+        <main className="c-page">{children}</main>
+      </div>
       <CoachTabBar />
     </div>
   );

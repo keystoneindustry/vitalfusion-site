@@ -6,6 +6,7 @@ import { appOrigin } from "@/lib/origin";
 import { sendLegalAction } from "./actions";
 import LegalForm from "./LegalForm";
 import LegalRowActions from "./LegalRow";
+import { PageHead } from "../ui";
 
 export const metadata = { title: "Legal · Vital Fusion" };
 
@@ -18,15 +19,16 @@ export default async function LegalPage() {
 
   return (
     <>
-      <h1 className="h1">Legal</h1>
-      <p className="lead" style={{ marginTop: -4 }}>
-        Send the coaching agreement to a new client who isn't using this app. They sign online and you both get the PDF.
-      </p>
+      <PageHead title="Legal" sub="Send the coaching agreement to a new client. They sign online and you both get the PDF." />
 
-      <section className="card">
-        <h2 className="h2" style={{ marginTop: 0 }}>Send an agreement</h2>
-        <LegalForm action={sendLegalAction} today={todayIn()} />
-      </section>
+      <div className="c-legal">
+        <div>
+          <section className="card">
+            <h2 className="h2" style={{ marginTop: 0 }}>Send an agreement</h2>
+            <LegalForm action={sendLegalAction} today={todayIn()} />
+          </section>
+        </div>
+        <div>
 
       <h2 className="h2">Waiting for a signature{waiting.length ? ` (${waiting.length})` : ""}</h2>
       {waiting.length === 0 ? (
@@ -73,6 +75,8 @@ export default async function LegalPage() {
           ))}
         </div>
       )}
+        </div>
+      </div>
     </>
   );
 }

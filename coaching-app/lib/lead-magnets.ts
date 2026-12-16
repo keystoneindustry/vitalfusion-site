@@ -15,6 +15,8 @@ export type Magnet = {
   events: string[];
   /** Subject of the email that delivers the freebie (sent by the website right away). */
   deliverySubject: string;
+  /** Earlier subjects of the same email (after a rename), so older sends still count. */
+  oldSubjects?: string[];
   /** For magnets with versions (the two meal plans): details.plan value → label, and which event each sends. */
   versions?: { plan: string; label: string; event: string; url: string }[];
 };
@@ -22,7 +24,7 @@ export type Magnet = {
 const SITE = "https://vitalfusioncoaching.com";
 
 export const MAGNETS: Magnet[] = [
-  { id: "calculator", name: "Nutrition plan calculator", url: `${SITE}/macros`, kind: "calculator", events: ["macro_quiz.completed"], deliverySubject: "Your nutrition plan 💪" },
+  { id: "calculator", name: "Nutrition Plan Calculator", url: `${SITE}/macros`, kind: "calculator", events: ["macro_quiz.completed"], deliverySubject: "Your nutrition plan 💪" },
   {
     id: "meal_plan",
     name: "Free 60-day meal plan",
@@ -36,7 +38,7 @@ export const MAGNETS: Magnet[] = [
     ],
   },
   { id: "grocery_list", name: "Fat loss grocery list", url: `${SITE}/grocery-list`, kind: "grocery_list", events: ["grocery_list.signed_up"], deliverySubject: "Your Fat Loss Grocery List is here 🛒" },
-  { id: "blueprint", name: "Busy Professional Blueprint", url: `${SITE}/blueprint`, kind: "blueprint", events: ["blueprint.signed_up"], deliverySubject: "The Busy Professional Blueprint is here 💪" },
+  { id: "blueprint", name: "Shredded in 90 Blueprint", url: `${SITE}/blueprint`, kind: "blueprint", events: ["blueprint.signed_up"], deliverySubject: "The Shredded in 90 Blueprint is here 💪", oldSubjects: ["The Busy Professional Blueprint is here 💪"] },
 ];
 
 export type EmailStep = { day: number | null; subject: string };
@@ -160,7 +162,10 @@ export function buildMagnets(
       signups: rows.length,
       signups7: rows.filter((r) => r.created_at >= weekAgoIso).length,
       people: new Set(rows.map((r) => r.email.toLowerCase())).size,
-      delivery: counts.get(m.deliverySubject) ?? ZERO,
+      delivery: [m.deliverySubject, ...(m.oldSubjects ?? [])].reduce<EmailCount>((sum, subject) => {
+        const c = counts.get(subject) ?? ZERO;
+        return { sent: sum.sent + c.sent, delivered: sum.delivered + c.delivered, bounced: sum.bounced + c.bounced, opened: sum.opened + c.opened, clicked: sum.clicked + c.clicked };
+      }, ZERO),
       versions: (m.versions ?? []).map((v) => ({ label: v.label, url: v.url, signups: rows.filter((r) => r.details?.plan === v.plan).length })),
       automations: mine.map(withEmails),
     };

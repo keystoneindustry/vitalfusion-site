@@ -1,47 +1,74 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
-import { AD_RANGES, AD_URL_PARAMETERS, adsReport, byCampaign, costPer, UNTRACKED_KEY, type AdRow, type SpendRow } from "@/lib/ads";
+import { AD_RANGES, adsReport, byCampaign, costPer, UNTRACKED_KEY, type AdRow, type SpendRow } from "@/lib/ads";
 import { loadBookedEmails } from "@/lib/cal";
 import { clientEmails, loadCrmRows, loadFunnel } from "@/lib/crm";
 import { buildPeople } from "@/lib/crm-logic";
 import { addDays, formatDate, todayIn } from "@/lib/dates";
-import { money } from "@/lib/stripe";
+import { money } from "@/lib/revenue";
 import { db } from "@/lib/supabase";
+import { Funnel, PageHead, Panel, pct, Stat, Stats } from "../ui";
 
 export const metadata = { title: "Ads · Vital Fusion" };
 
 const num = (n: number | null) => (n === null ? "–" : n.toLocaleString("en-US"));
-const each = (spend: number | null, n: number) => (costPer(spend, n) === "–" ? "–" : `${costPer(spend, n)} each`);
+const each = (spend: number | null, n: number) => (costPer(spend, n) === "–" ? undefined : `${costPer(spend, n)} each`);
+const cash = (n: number | null) => (n === null ? "–" : money(Math.round(n * 100) / 100));
+const ctr = (r: AdRow) => (r.impressions && r.clicks !== null ? `${((r.clicks / r.impressions) * 100).toFixed(1)}%` : "–");
 
-function Steps({ r }: { r: AdRow }) {
+/** One line of the ads table. `sub` is the small grey line under the name. */
+function Row({ r, sub, names }: { r: AdRow; sub?: string; names?: boolean }) {
   return (
-    <div className="ad-steps">
-      {(
-        [
-          ["Leads", r.leads],
-          ["Qualified", r.qualified],
-          ["Booked a call", r.booked],
-          ["Clients", r.clients],
-        ] as [string, number][]
-      ).map(([label, n]) => (
-        <div key={label}>
-          <b>{n}</b>
-          <span>{label}</span>
-          <em>{each(r.spend, n)}</em>
-        </div>
-      ))}
-    </div>
+    <tr>
+      <td className="c-cell-main">
+        <b>{r.ad}</b>
+        {sub && <small>{sub}</small>}
+        {names && r.names.length > 0 && (
+          <details className="c-ad-names">
+            <summary>
+              {r.names.length} {r.names.length === 1 ? "person" : "people"}
+            </summary>
+            <p className="c-people">
+              {r.names
+                .slice(0, 40)
+                .map((x) => `${x.lead}${x.stage === "lead" ? "" : ` (${x.stage === "booked" ? "call booked" : x.stage})`}`)
+                .join(" · ")}
+              {r.names.length > 40 ? ` · +${r.names.length - 40} more` : ""}
+            </p>
+          </details>
+        )}
+      </td>
+      <td className="num is-strong">{cash(r.spend)}</td>
+      <td className="num">{num(r.impressions)}</td>
+      <td className="num">{num(r.clicks)}</td>
+      <td className="num c-dim">{ctr(r)}</td>
+      <td className="num is-strong">{r.leads}</td>
+      <td className="num">{costPer(r.spend, r.leads)}</td>
+      <td className="num">{r.qualified}</td>
+      <td className="num">{r.booked}</td>
+      <td className="num is-strong">{r.clients}</td>
+      <td className="num">{costPer(r.spend, r.clients)}</td>
+    </tr>
   );
 }
 
-function Delivery({ r }: { r: AdRow }) {
-  if (r.spend === null) return null;
-  const ctr = r.impressions && r.clicks !== null ? `${((r.clicks / r.impressions) * 100).toFixed(1)}%` : "–";
+function Head({ first }: { first: string }) {
   return (
-    <p className="small muted" style={{ margin: "8px 0 0" }}>
-      {num(r.impressions)} views · {num(r.clicks)} clicks ({ctr} clicked) · {costPer(r.spend, r.clicks ?? 0)} per click
-      {r.clicks ? ` · ${Math.round((r.leads / r.clicks) * 100)}% of clicks became leads` : ""}
-    </p>
+    <thead>
+      <tr>
+        <th>{first}</th>
+        <th className="num">Spent</th>
+        <th className="num">Views</th>
+        <th className="num">Clicks</th>
+        <th className="num">Clicked</th>
+        <th className="num">Leads</th>
+        <th className="num">Per lead</th>
+        <th className="num">Qualified</th>
+        <th className="num">Booked</th>
+        <th className="num">Clients</th>
+        <th className="num">Per client</th>
+      </tr>
+    </thead>
   );
 }
 
@@ -67,129 +94,112 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
   const campaigns = byCampaign(rows);
   const spendThrough = spendAll.reduce((m, s) => (s.day > m ? s.day : m), "");
   const hasSpend = spendAll.length > 0;
-  const tracked = rows.filter((r) => r.key !== UNTRACKED_KEY);
+  // Best first: ads that brought clients, then leads, then by spend.
+  const sorted = [...rows].sort((a, b) => b.clients - a.clients || b.booked - a.booked || b.leads - a.leads || (b.spend ?? 0) - (a.spend ?? 0));
 
   return (
     <>
-      <h1 className="h1">Ads</h1>
-      <p className="lead" style={{ marginTop: -4 }}>
-        Every Meta ad: what it cost, the leads it brought, and how far they got.
-        {hasSpend ? ` Spend is through ${formatDate(spendThrough, false)}.` : ""}
-      </p>
+      <PageHead title="Ads" sub={`Every Meta ad: what it cost, the leads it brought, and how far they got.${hasSpend ? ` Spend is through ${formatDate(spendThrough, false)}.` : ""}`}>
+        <nav className="c-seg" aria-label="Time range">
+          {AD_RANGES.map((r) => (
+            <Link key={r.value} href={`/coach/ads?range=${r.value}`} aria-current={range.value === r.value ? "true" : undefined} scroll={false}>
+              {r.label}
+            </Link>
+          ))}
+        </nav>
+      </PageHead>
 
-      <nav className="lift-chips" aria-label="Time range">
-        {AD_RANGES.map((r) => (
-          <Link key={r.value} href={`/coach/ads?range=${r.value}`} aria-current={range.value === r.value ? "true" : undefined} scroll={false}>
-            {r.label}
-          </Link>
-        ))}
-      </nav>
+      {!hasSpend && <p className="notice notice-warn">Ad spend isn't coming in, so costs show “–” and only ads that brought a lead are listed.</p>}
 
-      {!hasSpend && (
-        <p className="notice notice-warn">
-          Ad spend isn't connected yet, so costs show “–” and only ads that brought a lead are listed. Ask Claude for a new “Connect Meta Ads” link to
-          turn on spend, views and clicks for every ad.
-        </p>
-      )}
+      <Stats cols={5}>
+        <Stat label="Spent" value={cash(total.spend)} note={`${num(total.clicks)} clicks · ${costPer(total.spend, total.clicks ?? 0)} per click`} />
+        <Stat label="Leads" value={total.leads} note={each(total.spend, total.leads)} />
+        <Stat label="Qualified" value={total.qualified} note={each(total.spend, total.qualified)} />
+        <Stat label="Booked a call" value={total.booked} note={each(total.spend, total.booked)} />
+        <Stat label="Clients" value={total.clients} note={each(total.spend, total.clients) ?? "None yet"} />
+      </Stats>
 
-      <div className="kpi-grid">
-        <div className="kpi">
-          <b>{total.spend === null ? "–" : money(total.spend)}</b>
-          <span>spent</span>
-          <em>{num(total.clicks)} clicks</em>
-        </div>
-        <div className="kpi">
-          <b>{total.leads}</b>
-          <span>leads</span>
-          <em>{each(total.spend, total.leads)}</em>
-        </div>
-        <div className="kpi">
-          <b>{total.qualified}</b>
-          <span>qualified</span>
-          <em>{each(total.spend, total.qualified)}</em>
-        </div>
-        <div className="kpi">
-          <b>{total.booked}</b>
-          <span>booked a call</span>
-          <em>{each(total.spend, total.booked)}</em>
-        </div>
-        <div className="kpi">
-          <b>{total.clients}</b>
-          <span>clients</span>
-          <em>{each(total.spend, total.clients)}</em>
-        </div>
-        <div className="kpi">
-          <b>{total.leads ? `${Math.round((total.booked / total.leads) * 100)}%` : "–"}</b>
-          <span>of leads booked a call</span>
-          <em>{total.booked ? `${Math.round((total.clients / total.booked) * 100)}% of calls became clients` : "no calls yet"}</em>
-        </div>
+      <div className="c-grid c-grid-23">
+        <Panel title="From lead to client" foot="Qualified = applied, or you marked them “In conversation” or further in the CRM, or they booked a call. Booked = a Cal.com booking, or marked “Call booked”.">
+          <Funnel
+            steps={[
+              { label: "Leads", value: total.leads, note: costPer(total.spend, total.leads) === "–" ? "" : `${costPer(total.spend, total.leads)} each` },
+              { label: "Qualified", value: total.qualified, note: `${pct(total.qualified, total.leads)} of leads` },
+              { label: "Booked a call", value: total.booked, note: `${pct(total.booked, total.leads)} of leads` },
+              { label: "Clients", value: total.clients, note: `${pct(total.clients, total.booked)} of calls` },
+            ]}
+          />
+        </Panel>
+        <Panel title="By campaign" flush>
+          {campaigns.length === 0 ? (
+            <p className="c-empty" style={{ padding: "4px 18px 12px" }}>No campaigns in this range.</p>
+          ) : (
+            <div className="c-table-wrap">
+              <table className="c-table">
+                <thead>
+                  <tr>
+                    <th>Campaign</th>
+                    <th className="num">Spent</th>
+                    <th className="num">Leads</th>
+                    <th className="num">Per lead</th>
+                    <th className="num">Booked</th>
+                    <th className="num">Clients</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {campaigns.map((r) => (
+                    <tr key={r.key}>
+                      <td className="is-strong">{r.ad}</td>
+                      <td className="num">{cash(r.spend)}</td>
+                      <td className="num is-strong">{r.leads}</td>
+                      <td className="num">{costPer(r.spend, r.leads)}</td>
+                      <td className="num">{r.booked}</td>
+                      <td className="num is-strong">{r.clients}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Panel>
       </div>
-      <p className="small muted" style={{ margin: "8px 0 14px" }}>
-        Qualified = applied for coaching, or you marked them “In conversation” or further in the CRM, or they booked a call. Booked a call = they have a
-        Cal.com booking or you marked them “Call booked”.
-      </p>
 
-      {campaigns.length > 1 && (
-        <section className="card">
-          <h2 className="h2" style={{ marginTop: 0 }}>By campaign</h2>
-          <div className="ad-list">
-            {campaigns.map((r) => (
-              <div className="ad-row" key={r.key}>
-                <div className="legal-head">
-                  <b>{r.ad}</b>
-                  <span className="small muted">{r.spend === null ? "spend –" : `${money(r.spend)} spent`}</span>
-                </div>
-                <Steps r={r} />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="card">
-        <h2 className="h2" style={{ marginTop: 0 }}>Each ad{tracked.length ? ` (${tracked.length})` : ""}</h2>
+      <Panel title="Each ad" count={rows.filter((r) => r.key !== UNTRACKED_KEY).length} flush foot="Best first: clients, then calls booked, then leads. “Clicked” is the share of people who saw the ad and clicked it.">
         {rows.length === 0 ? (
-          <p className="muted" style={{ margin: 0 }}>
-            No leads from ads in this range yet. New leads show up here as soon as someone clicks one of your tagged ads and signs up.
-          </p>
+          <p className="c-empty" style={{ padding: "4px 18px 12px" }}>No leads from ads in this range yet.</p>
         ) : (
-          <div className="ad-list">
-            {rows.map((r) => (
-              <div className="ad-row" key={r.key}>
-                <div className="legal-head">
-                  <b>{r.ad}</b>
-                  <span className="small muted">{r.spend === null ? "spend –" : `${money(r.spend)} spent`}</span>
-                </div>
-                {(r.campaign || r.adset) && <p className="small muted" style={{ margin: "2px 0 0" }}>{[r.campaign, r.adset].filter(Boolean).join(" · ")}</p>}
-                <Steps r={r} />
-                <Delivery r={r} />
-                {r.names.length > 0 && (
-                  <p className="small muted" style={{ margin: "8px 0 0" }}>
-                    {r.names
-                      .slice(0, 15)
-                      .map((x) => `${x.lead}${x.stage === "lead" ? "" : ` (${x.stage === "booked" ? "call booked" : x.stage})`}`)
-                      .join(" · ")}
-                    {r.names.length > 15 ? ` · +${r.names.length - 15} more` : ""}
-                  </p>
-                )}
-                {r.key === UNTRACKED_KEY && <p className="small muted" style={{ margin: "6px 0 0" }}>These came in before your ad links carried the ad's name, so they can't be tied to one ad.</p>}
-              </div>
-            ))}
+          <div className="c-table-wrap">
+            <table className="c-table">
+              <Head first="Ad" />
+              <tbody>
+                {sorted.map((r) => (
+                  <Row
+                    key={r.key}
+                    r={r}
+                    names
+                    sub={r.key === UNTRACKED_KEY ? "From before your ad links carried the ad's name" : [r.campaign, r.adset].filter(Boolean).join(" · ") || undefined}
+                  />
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>Total</td>
+                  <td className="num">{cash(total.spend)}</td>
+                  <td className="num">{num(total.impressions)}</td>
+                  <td className="num">{num(total.clicks)}</td>
+                  <td className="num">{ctr(total)}</td>
+                  <td className="num">{total.leads}</td>
+                  <td className="num">{costPer(total.spend, total.leads)}</td>
+                  <td className="num">{total.qualified}</td>
+                  <td className="num">{total.booked}</td>
+                  <td className="num">{total.clients}</td>
+                  <td className="num">{costPer(total.spend, total.clients)}</td>
+                </tr>
+              </tfoot>
+            </table>
           </div>
         )}
-      </section>
-
-      <section className="card">
-        <h2 className="h2" style={{ marginTop: 0 }}>Tracking a new ad</h2>
-        <p className="small" style={{ margin: "0 0 6px" }}>
-          When you create an ad in Meta Ads Manager, paste this line into <b>Tracking → URL parameters</b> before you publish. Meta fills in the campaign,
-          ad set and ad for every click, and your website saves them with the lead.
-        </p>
-        <code className="ad-params">{AD_URL_PARAMETERS}</code>
-        <p className="small muted" style={{ margin: "8px 0 0" }}>
-          See each person in the <Link href="/coach/crm">CRM</Link>. Move someone to “In conversation” or “Call booked” there and they move along here too.
-        </p>
-      </section>
+      </Panel>
     </>
   );
 }
