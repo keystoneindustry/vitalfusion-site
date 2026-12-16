@@ -893,3 +893,7 @@ body:has(.apply-lp):not(:has(.home)) {
 @media (prefers-reduced-motion: reduce) { .gate-open { animation: none; } }
 .home .hero-form { scroll-margin-top: 76px; }
 @media (min-width: 860px) { .home .lp-hero { padding-bottom: 30px; } }
+/* Squarer buttons; the intro button is the big one */
+.home .btn-cta, .apply-solo .btn-cta { border-radius: 16px; }
+.gate-intro { max-width: 440px; }
+.gate-intro .btn-cta { min-height: 84px; border-radius: 20px; font-size: clamp(21px, 6vw, 25px); letter-spacing: -0.02em; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25) inset, 0 22px 60px -16px rgba(106, 159, 198, 0.95), 0 0 90px -24px rgba(106, 159, 198, 0.8); }

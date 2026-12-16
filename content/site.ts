@@ -23,7 +23,7 @@ export const site = {
     // Three short chips under the application.
     chips: ["Custom training", "Custom nutrition", "Weekly check-ins"],
     // The intro: this button shows first, and tapping it opens the application in the same spot.
-    startButton: "See if I'm a fit",
+    startButton: "Build my physique",
     startNote: "Takes about 60 seconds. I review every application myself.",
     proofLine: "Charlie G. lost 16 lbs in 8 weeks · Coach Tyler went from 215 to 190",
     // Button lower on the page that scrolls back up to the application.
