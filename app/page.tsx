@@ -4,9 +4,10 @@ import ApplyForm from "./apply/ApplyForm";
 import { sourceLabel } from "@/lib/application";
 import Rich from "./components/Rich";
 import Reveal from "./components/Reveal";
+import ApplyGate from "./components/ApplyGate";
 
 // Homepage: deliberately simple, and built as one continuous page (no boxes or dividing lines between parts).
-// 1. Headline + the application, with one line of what's included under it.
+// 1. Headline, one line of what's included, and one button. Tapping it opens the application right there (ApplyGate).
 // 2. My story: 3 photos (skinny → 205 → now) in a swipe carousel, then a few lines from Tyler.
 // 3. Client results carousel, then the closing line with the button back up to the application.
 // Parts fade in as you scroll (Reveal).
@@ -33,10 +34,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
             <span className="line">{hero.headline[0]}</span>{" "}
             <span className="line"><span className="accent">{hero.headline[1]}</span>{last ? (/^[,.!?]/.test(last) ? "" : " ") + last : ""}</span>
           </h1>
-          <div className="hero-form" id="apply">
-            <ApplyForm source={sourceLabel(tag)} embedded />
-          </div>
           <p className="hero-chips">{hero.chips.join("  ·  ")}</p>
+          <ApplyGate button={hero.startButton} note={hero.startNote}>
+            <ApplyForm source={sourceLabel(tag)} embedded />
+          </ApplyGate>
         </div>
       </section>
 

@@ -882,3 +882,14 @@ body:has(.apply-lp):not(:has(.home)) {
   .home .slider { gap: 22px; }
   .home .story-text p { font-size: 19px; }
 }
+
+/* Homepage intro: one button first, the application opens in its place */
+.home .hero-apply .hero-title { margin-bottom: 16px; }
+.home .hero-chips { margin: 0 0 30px; color: var(--text-2); font-size: clamp(11.5px, 3.3vw, 16px); }
+.gate-intro { max-width: 400px; margin: 0 auto; text-align: center; }
+.gate-note { margin: 14px 0 0; color: var(--text-3); font-size: 13.5px; }
+.gate-open { animation: gateIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes gateIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gate-open { animation: none; } }
+.home .hero-form { scroll-margin-top: 76px; }
+@media (min-width: 860px) { .home .lp-hero { padding-bottom: 30px; } }
