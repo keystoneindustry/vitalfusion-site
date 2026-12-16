@@ -1,6 +1,7 @@
 import { requireCoach } from "@/lib/auth";
 import { formatDate, timeAgo } from "@/lib/dates";
 import { followerHistory, latestSnapshot, type SocialPost } from "@/lib/social";
+import SocialTabs from "./SocialTabs";
 import { LineChart, Meter, PageHead, Panel, Stat, Stats } from "../ui";
 
 export const metadata = { title: "Social media · Vital Fusion" };
@@ -44,7 +45,9 @@ export default async function SocialPage() {
 
   return (
     <>
-      <PageHead title="Social media" sub={`Instagram @${a.username ?? "tkennyfitness"} · updated ${timeAgo(snap.fetched_at)}, refreshes every morning`} />
+      <PageHead title="Social media" sub={`Instagram @${a.username ?? "tkennyfitness"} · updated ${timeAgo(snap.fetched_at)}, refreshes every morning`}>
+        <SocialTabs current="numbers" />
+      </PageHead>
 
       <Stats>
         <Stat label="Followers" value={n(a.followers)} note={grew !== null ? `${grew >= 0 ? "+" : ""}${grew} since ${formatDate(first.day, false)}` : undefined} tone={grew === null ? undefined : grew >= 0 ? "up" : "down"} />

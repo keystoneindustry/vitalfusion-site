@@ -48,3 +48,8 @@ export async function followerHistory(days = 90): Promise<{ day: string; followe
     .map((r) => ({ day: r.day, followers: r.account.followers! }))
     .reverse();
 }
+
+/** Every snapshot's posts from the last `days` snapshots (for the content audit, which merges them by post). */
+export async function postSnapshots(days = 60): Promise<{ day: string; posts: SocialPost[] | null }[]> {
+  return db<{ day: string; posts: SocialPost[] | null }[]>(`social_snapshots?select=day,posts&platform=eq.instagram&order=day.desc&limit=${days}`);
+}

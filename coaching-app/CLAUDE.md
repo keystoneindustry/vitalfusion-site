@@ -389,3 +389,14 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   function `record_ai_usage(p_token, p_feature, p_model, p_input_tokens, p_output_tokens)` (same FUNNEL_TOKEN as
   `record_funnel_lead`; cost worked out in SQL at list prices) as feature `calculator_sample_day`. Names for features:
   `lib/ai-features.ts`.
+- **Content audit (Dec 16, 2026)**: Social media has two pages (`SocialTabs.tsx`): Numbers and `/coach/social/audit`. Numbers
+  half is pure (`lib/content-audit.ts`, tests `tests/content-audit.test.ts`): `mergePosts` (newest numbers per post across
+  every `social_snapshots` row), `auditStats` (posts under a day old left out; median views, saves/shares per 1,000 views,
+  by format, comment-keyword posts vs the rest, reels by watch time, most viewed / most saved). AI half
+  (`lib/content-ai.ts`): `researchTrends` (Claude with web search, up to 5 searches; real page links are taken from the
+  search results, never from the model's text) then `writeAudit` (JSON: summary, working, not_working, trends,
+  client_needs, 8 ideas with hook / script / on-screen text / caption / CTA). Tyler's brand facts, ideal client, beliefs,
+  real comment keywords and voice rules live in `lib/voice.ts` (edit there). "Run" button → `runAuditAction` saves a
+  `content_audits` row (running) and does the AI work in `after()`; the page refreshes every 6 s until done; a run older
+  than 7 minutes counts as failed; one run per 5 minutes. Usage is logged to `ai_usage` (content_trends, content_audit).
+  Instagram numbers now come from Composio, not Ootto (scheduled task "Instagram numbers for coach portal (via Composio)").

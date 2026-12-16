@@ -322,3 +322,34 @@ td > .c-cap { display: inline-block; }
   .c-stat-label { white-space: normal; }
   .coach-shell .legal-list { gap: 10px; }
 }
+
+/* ───────── Content audit ───────── */
+.c-summary { margin: 0 0 14px; font-size: 16px; line-height: 1.55; color: var(--c-text); max-width: 85ch; }
+.c-run { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.c-findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.c-findings li { padding-left: 14px; border-left: 2px solid var(--c-line-2); }
+.c-findings b { display: block; color: var(--c-text); font-size: 14.5px; }
+.c-findings p { margin: 3px 0 0; color: var(--c-text-2); font-size: 14px; line-height: 1.5; }
+.c-findings .c-do { color: var(--c-text); }
+.c-findings .c-do span { color: var(--c-gold); font-weight: 650; }
+.c-sources { margin-top: 14px; font-size: 13px; color: var(--c-muted); }
+.c-sources summary { cursor: pointer; }
+.c-sources ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.c-sources a { color: var(--c-text-2); }
+.c-idea { border-top: 1px solid var(--c-line); }
+.c-idea:first-child { border-top: 0; }
+.c-idea > summary { display: flex; align-items: center; gap: 14px; padding: 13px 18px; cursor: pointer; list-style: none; }
+.c-idea > summary::-webkit-details-marker { display: none; }
+.c-idea > summary:hover { background: rgba(255, 255, 255, 0.02); }
+.c-idea[open] > summary { background: var(--c-panel-2); }
+.c-idea-num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--c-accent-soft); color: #c5dcee; font-size: 13px; font-weight: 700; }
+.c-idea-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.c-idea-main b { color: var(--c-text); font-size: 15px; }
+.c-idea-main span { color: var(--c-muted); font-size: 13px; }
+.c-idea-body { display: grid; gap: 18px; padding: 16px 18px 18px; background: var(--c-panel-2); border-top: 1px solid var(--c-line); }
+.c-idea-body h3 { margin: 0 0 6px; font-size: 12px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-muted); }
+.c-idea-body p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.55; color: var(--c-text); }
+.c-idea-body p.c-dim { color: var(--c-text-2); }
+.c-script { white-space: pre-line; }
+@media (min-width: 1000px) { .c-idea-body { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; } }
+@media (max-width: 899px) { .c-idea > summary { flex-wrap: wrap; } .c-idea > summary .c-lead-tags { width: 100%; justify-content: flex-start; padding-left: 40px; } }

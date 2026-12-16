@@ -1,6 +1,8 @@
 /** Plain names for the `feature` column of `ai_usage` (shown on Business → AI costs). */
 export const AI_FEATURES: Record<string, string> = {
   calculator_sample_day: "Nutrition Plan Calculator: sample day",
+  content_audit: "Content audit: audit and ideas",
+  content_trends: "Content audit: trend research",
   nutrition_assistant: "Client food assistant",
   plan_draft: "Plan drafts",
   nutrition_plan: "Meal plan drafts",
