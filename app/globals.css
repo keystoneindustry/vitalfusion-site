@@ -808,3 +808,67 @@ body:has(.apply-lp):not(:has(.home)) {
   .swipe-hint { display: none; }
   .story-text p { font-size: 18px; }
 }
+
+/* ───────── Dec 2026 refresh: homepage + application (same colours, sharper details) ───────── */
+.home .lp-hero { background:
+    radial-gradient(520px 300px at 50% -40px, rgba(143, 189, 223, 0.28), transparent 70%),
+    radial-gradient(900px 520px at 50% 0%, rgba(106, 159, 198, 0.16), transparent 72%),
+    linear-gradient(rgba(143, 189, 223, 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(143, 189, 223, 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--lp-bg); }
+.home .hero-eyebrow { display: inline-flex; align-items: center; gap: 9px; border-radius: 999px; padding: 8px 16px 8px 13px; letter-spacing: 0.14em; background: rgba(106, 159, 198, 0.12); }
+.home .hero-eyebrow span { width: 8px; height: 8px; border-radius: 50%; background: #8fbddf; box-shadow: 0 0 0 4px rgba(143, 189, 223, 0.18), 0 0 14px #8fbddf; }
+.home .hero-apply .hero-title { font-size: clamp(40px, 11.4vw, 72px); line-height: 1; margin-bottom: 30px; }
+.home .hero-title .accent { font-style: italic; padding-right: 0.06em; text-shadow: none; filter: drop-shadow(0 0 26px rgba(106, 159, 198, 0.55));
+  background: linear-gradient(180deg, #ffffff 0%, #dbeefa 38%, #8fbddf 54%, #cfe6f6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-chips { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.hero-chips li { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; background: rgba(21, 25, 34, 0.8); border: 1px solid #242a35; color: var(--text-2); font-size: 13px; font-weight: 600; }
+.hero-chips span { color: #8fbddf; font-weight: 900; font-size: 12px; }
+
+/* Application: one segment per question instead of one long bar */
+.progress-segs { display: flex; gap: 5px; }
+.progress-segs span { flex: 1; height: 5px; border-radius: 99px; background: rgba(143, 189, 223, 0.16); transition: background 0.3s, box-shadow 0.3s; }
+.progress-segs .done { background: #6a9fc6; }
+.progress-segs .now { background: linear-gradient(90deg, #8fbddf, #ffe7ab); box-shadow: 0 0 12px rgba(143, 189, 223, 0.8); }
+.apply-lp .progress-label, .apply-embed .progress-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #8fbddf; }
+.apply-lp .choice, .apply-embed .choice { border-radius: 16px; background: #131720; }
+.apply-lp .choice.on, .apply-embed .choice.on { background: linear-gradient(180deg, #1e2a3b, #18202c); box-shadow: 0 0 0 3px rgba(106, 159, 198, 0.16), 0 0 26px -8px rgba(106, 159, 198, 0.75); }
+
+/* My story */
+.home .story .sec-title { margin-bottom: 26px; }
+.home .story-photo { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid rgba(143, 189, 223, 0.28); box-shadow: 0 24px 60px -34px rgba(0, 0, 0, 0.9); }
+.home .story-photo img { border: 0; border-radius: 0; }
+.home .story-photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 44px 16px 14px; display: flex; align-items: center; gap: 10px; text-align: left; color: #fff; font-size: 17px; font-weight: 800; letter-spacing: -0.01em;
+  background: linear-gradient(transparent, rgba(6, 8, 12, 0.92)); }
+.home .story-photo figcaption span { font-family: var(--font-serif), Georgia, serif; font-style: italic; font-weight: 400; font-size: 20px; color: #8fbddf; }
+.home .story-photo:last-child { border-color: rgba(143, 189, 223, 0.7); box-shadow: 0 0 50px -14px rgba(106, 159, 198, 0.7); }
+.home .story-photo:last-child figcaption { color: #fff; }
+.home .swipe-hint { letter-spacing: 0.14em; text-transform: uppercase; font-size: 11px; font-weight: 800; }
+.home .story-text { margin-top: 30px; padding: 24px 22px 20px; border-radius: 22px; background: linear-gradient(180deg, #171c26, #12151c); border: 1px solid #242a35; border-left: 3px solid #6a9fc6; }
+.home .story-text p { color: var(--text); }
+.home .story-text p:first-child::first-letter { font-size: 1.05em; }
+.story-by { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #242a35; }
+.story-by img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; border: 2px solid rgba(143, 189, 223, 0.6); }
+.story-by b { display: block; font-size: 15.5px; font-weight: 800; }
+.story-by span { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #8fbddf; margin-top: 2px; }
+
+/* Client results */
+.home .results-title { margin-top: 0; }
+.home .result-slide { border-radius: 22px; background: linear-gradient(180deg, #171c26, #12151c); border-color: #242a35; }
+.result-graph { margin: 12px 12px 0; border-radius: 14px; overflow: hidden; background: #fff; }
+.home .result-slide img { aspect-ratio: 13 / 17; }
+.home .result-slide figcaption { padding: 18px 20px 20px; gap: 10px; }
+.home .result-slide strong { color: var(--text); font-size: 20px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 800; }
+.home .result-slide span { font-size: 15.5px; }
+.home .result-slide figcaption em { font-family: inherit; font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #8fbddf; }
+
+.closing-panel { margin: 44px auto 0; max-width: 640px; padding: 34px 22px 30px; text-align: center; border-radius: 26px; border: 1px solid rgba(143, 189, 223, 0.4);
+  background: radial-gradient(120% 100% at 50% 0%, rgba(106, 159, 198, 0.24), transparent 70%), #12161e; box-shadow: 0 0 80px -30px rgba(106, 159, 198, 0.8); }
+.closing-panel .sec-title { margin: 0 0 6px; }
+.closing-panel p { margin: 0 0 22px; color: var(--text-2); font-size: 17px; font-weight: 600; }
+@media (min-width: 860px) {
+  .home .story-text { padding: 30px 32px 24px; }
+  .home .result-slide img { aspect-ratio: 13 / 16; }
+}
+.closing-panel .btn-cta { white-space: nowrap; font-size: clamp(14px, 4.1vw, 18px); padding-left: 12px; padding-right: 12px; }
+.hero-chips li { font-size: 12.5px; padding: 6px 11px; }

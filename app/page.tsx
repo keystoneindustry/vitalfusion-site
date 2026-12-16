@@ -4,9 +4,10 @@ import ApplyForm from "./apply/ApplyForm";
 import { sourceLabel } from "@/lib/application";
 import Rich from "./components/Rich";
 
-// Homepage: deliberately simple. Two parts only:
-// 1. Hero: headline + the application.
-// 2. My story: 3 photos (skinny → 205 → now) in a swipe carousel, a few lines, client results carousel, button back up.
+// Homepage: deliberately simple.
+// 1. Hero: headline + the application, with 3 chips under it.
+// 2. My story: 3 numbered photos (skinny → 205 → now) in a swipe carousel, then a few lines from Tyler in a card.
+// 3. Client results carousel, then a closing panel with the button back up to the application.
 // All text comes from content/site.ts (hero + story).
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ source?: string | string[] }> }) {
@@ -24,7 +25,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       {/* HERO: headline and the application */}
       <section className="lp-hero hero-apply">
         <div className="lp-inner hero-simple">
-          <p className="hero-eyebrow">{hero.line}</p>
+          <p className="hero-eyebrow"><span aria-hidden />{hero.line}</p>
           <h1 className="hero-title">
             <span className="line">{hero.headline[0]}</span>{" "}
             <span className="line"><span className="accent">{hero.headline[1]}</span>{last ? (/^[,.!?]/.test(last) ? "" : " ") + last : ""}</span>
@@ -32,6 +33,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           <div className="hero-form" id="apply">
             <ApplyForm source={sourceLabel(tag)} embedded />
           </div>
+          <ul className="hero-chips">
+            {hero.chips.map((c) => (
+              <li key={c}><span aria-hidden>✓</span>{c}</li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -44,7 +50,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
             {story.photos.map((p, i) => (
               <figure key={p.label} className="slide story-photo">
                 <img src={p.src} alt={`Coach Tyler: ${p.label}`} loading={i ? "lazy" : undefined} />
-                <figcaption>{p.label}</figcaption>
+                <figcaption><span aria-hidden>{String(i + 1).padStart(2, "0")}</span>{p.label}</figcaption>
               </figure>
             ))}
           </div>
@@ -54,23 +60,35 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
             {story.paragraphs.map((t) => (
               <p key={t}>{t}</p>
             ))}
+            <div className="story-by">
+              <img src={story.photos[story.photos.length - 1].src} alt="" loading="lazy" />
+              <div><b>{site.coachName}</b><span>{story.coachRole}</span></div>
+            </div>
           </div>
+        </div>
+      </section>
 
+      {/* CLIENT RESULTS + closing button */}
+      <section className="lp-sec" id="results">
+        <div className="lp-inner story">
           <h2 className="sec-title results-title"><Rich text={story.resultsTitle} /></h2>
           <div className="slider results-slider" aria-label="Client results">
             {clientResults.map((r) => (
               <figure key={r.image} className="slide result-slide card-lp">
-                <img src={r.image} alt={`Client weigh-in chart: ${r.headline}`} loading="lazy" />
+                <div className="result-graph"><img src={r.image} alt={`Client weigh-in chart: ${r.headline}`} loading="lazy" /></div>
                 <figcaption>
-                  <strong>{r.name ? `${r.name} · ` : ""}{r.headline}</strong>
+                  <strong>{r.headline}</strong>
                   <span>“{r.quote}”</span>
+                  <em>{r.name || "Coaching client"}</em>
                 </figcaption>
               </figure>
             ))}
           </div>
           <p className="swipe-hint">Swipe →</p>
 
-          <div className="cta">
+          <div className="closing-panel">
+            <h2 className="sec-title"><Rich text={story.closing} /></h2>
+            <p>{hero.headline[0]} {hero.headline[1]}</p>
             <a href="#apply" className="btn-cta">{story.button} <span aria-hidden>→</span></a>
           </div>
         </div>

@@ -265,8 +265,10 @@ export default function ApplyForm({
         </div>
       )}
 
-      <div className="progress" aria-hidden>
-        <div className="progress-bar" style={{ width: `${pct}%` }} />
+      <div className="progress-segs" aria-hidden>
+        {STEPS.map((_, i) => (
+          <span key={i} className={i < step ? "done" : i === step ? "now" : ""} />
+        ))}
       </div>
       <div className="progress-row">
         {step > 0 ? (

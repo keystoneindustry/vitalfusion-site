@@ -20,6 +20,8 @@ export const site = {
     sub: "1:1 coaching that helps busy professionals lose fat, build muscle and **regain the confidence you once had**, even if you've *tried everything* before.",
     // One short line under the headline, and one proof line under the application (real results only).
     line: "1:1 physique coaching",
+    // Three short chips under the application.
+    chips: ["Custom training plan", "Custom nutrition plan", "Weekly 1:1 check-ins"],
     proofLine: "Charlie G. lost 16 lbs in 8 weeks · Coach Tyler went from 215 to 190",
     // Button lower on the page that scrolls back up to the application.
     button: "Start My Transformation",
@@ -43,7 +45,9 @@ export const site = {
       "I figured out how to build muscle and get lean at the same time, without crash diets. Now I'm a lean 190.",
       "Now I help people do the same: build muscle, drop the fat and finally have a physique they're proud of.",
     ],
+    coachRole: "Your coach",
     resultsTitle: "Client *results*",
+    closing: "Your *turn.*",
     button: "Apply for 1:1 Coaching",
   },
 
