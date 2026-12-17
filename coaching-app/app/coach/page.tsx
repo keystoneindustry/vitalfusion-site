@@ -64,7 +64,7 @@ export default async function HomeBase() {
     todos.push({ hot: false, gold: true, title: `${c.name} finishes in ${c.daysLeft} day${c.daysLeft === 1 ? "" : "s"}`, note: `${c.progress} · talk about renewing`, href: "/coach/roster" });
   }
   for (const l of stale) {
-    todos.push({ hot: false, gold: true, title: `${l.full_name} hasn't signed their agreement`, note: `${l.opened_at ? "Opened it" : "Hasn't opened it"} · sent ${daysBetween(l.last_sent_at.slice(0, 10), today)} days ago`, href: "/coach/legal" });
+    todos.push({ hot: false, gold: true, title: `${l.full_name} hasn't signed their agreement`, note: `${l.opened_at ? "Opened it" : "Hasn't opened it"} · sent ${daysBetween(l.last_sent_at.slice(0, 10), today)} days ago`, href: "/coach/roster#waiting" });
   }
 
   // Money and renewals first, then leads, then paperwork.
@@ -156,7 +156,7 @@ export default async function HomeBase() {
               </li>
             ))}
             <li>
-              <Link href="/coach/legal" className="c-row">
+              <Link href="/coach/roster#waiting" className="c-row">
                 <span className="c-row-main">
                   <span>Agreements waiting for a signature</span>
                 </span>

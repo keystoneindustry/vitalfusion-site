@@ -7,7 +7,7 @@ import { buildRoster, type Roster, type RosterInput, type RosterNote } from "./r
 import { db, q } from "./supabase";
 
 export type TermPatch = { billing: "package" | "monthly"; coaching_weeks: number | null; start_date: string; end_date: string | null };
-export type ManualClient = TermPatch & { full_name: string; email: string | null; phone: string | null; plan_total: number | null; plan_payments: number | null; plan_first_due: string | null; note: string | null };
+export type ManualClient = TermPatch & { full_name: string; email: string | null; phone: string | null; plan_total: number | null; plan_payments: number | null; plan_first_due: string | null; plan_down?: number | null; plan_down_due?: string | null; note: string | null };
 type ManualRow = ManualClient & { id: string; created_at: string };
 
 export async function loadRosterNotes(): Promise<RosterNote[]> {
@@ -18,7 +18,7 @@ export async function loadRosterNotes(): Promise<RosterNote[]> {
 export async function loadManualClients(): Promise<{ inputs: RosterInput[]; notes: RosterNote[] }> {
   const rows = await db<ManualRow[]>("roster_clients?select=*&order=created_at.desc&limit=500");
   return {
-    inputs: rows.map((r) => ({ id: r.id, full_name: r.full_name, email: r.email ?? "", phone: r.phone, billing: r.billing, coaching_weeks: r.coaching_weeks, start_date: r.start_date, end_date: r.billing === "monthly" ? null : r.end_date, plan_total: r.plan_total, plan_payments: r.plan_payments, plan_first_due: r.plan_first_due, signed_at: null, manual: true })),
+    inputs: rows.map((r) => ({ id: r.id, full_name: r.full_name, email: r.email ?? "", phone: r.phone, billing: r.billing, coaching_weeks: r.coaching_weeks, start_date: r.start_date, end_date: r.billing === "monthly" ? null : r.end_date, plan_total: r.plan_total, plan_payments: r.plan_payments, plan_first_due: r.plan_first_due, plan_down: r.plan_down ?? null, plan_down_due: r.plan_down_due ?? null, signed_at: null, manual: true })),
     // A monthly client's "last day" is kept in end_date for hand-added clients.
     notes: rows.map((r) => ({ legal_id: r.id, note: r.note, ended_on: r.billing === "monthly" ? r.end_date : null })),
   };

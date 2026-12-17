@@ -19,6 +19,7 @@ import { env } from "@/lib/env";
 import { getLegalByToken, markSigned, packageOf, updateLegalRequest } from "@/lib/legal";
 import { appOrigin } from "@/lib/origin";
 import { uploadFile } from "@/lib/storage";
+import { createClientFolder, driveConfigured, savePdfToFolder } from "@/lib/drive";
 
 type Input = { contact: Partial<Contact>; parq: (boolean | null)[]; explanation: string; agreed: string[]; signature: string };
 type Result = { error?: string; screen?: string };
@@ -94,6 +95,22 @@ export async function signLegalAction(token: string, input: Input): Promise<Resu
     await uploadFile("agreements", path, bytes, "application/pdf");
     await updateLegalRequest(r.id, { pdf_path: path });
     attachment = { filename: `Vital Fusion Coaching Agreement - ${contact.fullName}.pdf`, content: bytes };
+    // Their Google Drive folder (Fitness Coaching → Clients → their name): made when the agreement was sent, or now.
+    if (driveConfigured()) {
+      try {
+        let folderId = r.drive_folder_id ?? null;
+        if (!folderId) {
+          const folder = await createClientFolder(r.full_name);
+          if (folder) {
+            folderId = folder.id;
+            await updateLegalRequest(r.id, { drive_folder_id: folder.id, drive_folder_url: folder.url });
+          }
+        }
+        if (folderId) await savePdfToFolder(folderId, `Signed Coaching Agreement - ${contact.fullName}.pdf`, bytes);
+      } catch (err) {
+        console.error("Drive save of signed agreement failed", err);
+      }
+    }
   } catch (err) {
     console.error("Legal PDF failed", err);
   }
@@ -115,7 +132,7 @@ export async function signLegalAction(token: string, input: Input): Promise<Resu
         clientName: contact.fullName,
         parqYes: PARQ_QUESTIONS.filter((_, i) => answers[i]),
         explanation,
-        link: `${origin}/coach/legal`,
+        link: `${origin}/coach/roster`,
       }),
       attachments,
     }).catch((err) => console.error("Legal notice to coach failed", err));

@@ -1,9 +1,14 @@
 import { requireCoach } from "@/lib/auth";
 import { loadRoster } from "@/lib/clients-roster";
-import { formatDate, todayIn } from "@/lib/dates";
+import { daysBetween, formatDate, timeAgo, todayIn } from "@/lib/dates";
 import { money } from "@/lib/revenue";
 import { PageHead, Panel, Stat, Stats } from "../ui";
-import AddClient from "./AddClient";
+import Link from "next/link";
+import { headers } from "next/headers";
+import { coachingSummary } from "@/lib/client-input";
+import { driveConfigured } from "@/lib/drive";
+import { listLegalRequests, planSummary } from "@/lib/legal";
+import LegalRowActions from "../legal/LegalRow";
 import ClientRow from "./ClientRow";
 
 export const metadata = { title: "Clients · Vital Fusion" };
@@ -11,7 +16,11 @@ export const metadata = { title: "Clients · Vital Fusion" };
 /** Who Tyler is coaching right now, from signed agreements (Legal tab) and the payments that match them. */
 export default async function RosterPage() {
   await requireCoach("/coach/roster");
-  const { roster, money: rev } = await loadRoster();
+  const [{ roster, money: rev }, legal, h] = await Promise.all([loadRoster(), listLegalRequests(), headers()]);
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "app.vitalfusioncoaching.com"}`;
+  const waiting = legal.filter((l) => l.status === "sent");
+  const docs = new Map(legal.map((l) => [l.id, { pdf: l.status === "signed" && Boolean(l.pdf_path), drive: l.drive_folder_url ?? null }]));
+  const today = todayIn();
   const current = roster.clients.filter((c) => c.status !== "ended");
   const ended = roster.clients.filter((c) => c.status === "ended");
   const late = roster.clients.filter((c) => (c.plan?.behind ?? 0) > 0 || c.paymentLate);
@@ -19,7 +28,11 @@ export default async function RosterPage() {
 
   return (
     <>
-      <PageHead title="Clients" sub="Everyone you're coaching, what they've paid, and who's coming up for renewal." />
+      <PageHead title="Clients" sub="Everyone you're coaching, what they've paid, and who's coming up for renewal.">
+        <Link href="/coach/roster/new" className="btn btn-sm">
+          + Add a client
+        </Link>
+      </PageHead>
 
       <Stats>
         <Stat label="Current clients" value={roster.active} note={`${current.filter((c) => c.status === "upcoming").length} more starting soon`} />
@@ -28,13 +41,46 @@ export default async function RosterPage() {
         <Stat label="Monthly clients pay" value={money(roster.monthlyRecurring)} note="A month, from their latest payments" />
       </Stats>
 
-      <AddClient today={todayIn()} />
+      {waiting.length > 0 && (
+        <Panel title="Waiting for signature" count={waiting.length} id="waiting" flush>
+          <ul className="c-list">
+            {waiting.map((l) => {
+              const sentDays = daysBetween(l.last_sent_at.slice(0, 10), today);
+              return (
+                <li key={l.id}>
+                  <div className="c-row c-waiting">
+                    <span className={`c-dot${sentDays >= 2 ? " is-gold" : ""}`} aria-hidden="true" />
+                    <span className="c-row-main">
+                      <b>{l.full_name}</b>
+                      <span>
+                        {coachingSummary(l)}
+                        {planSummary(l) ? ` · ${planSummary(l)}` : ""}
+                      </span>
+                      <span>
+                        {l.opened_at ? `Opened ${timeAgo(l.opened_at)}, not signed yet` : "Hasn't opened it yet"} · sent {timeAgo(l.last_sent_at)} to {l.email}
+                        {l.drive_folder_url ? " · " : ""}
+                        {l.drive_folder_url && (
+                          <a href={l.drive_folder_url} target="_blank" rel="noopener noreferrer">
+                            Drive folder
+                          </a>
+                        )}
+                      </span>
+                    </span>
+                    <LegalRowActions id={l.id} signed={false} link={`${origin}/sign/${l.token}`} name={l.full_name} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
+      {!driveConfigured() && <p className="notice notice-warn">Google Drive isn't connected yet, so client folders aren't being made. Agreements still send and sign as normal.</p>}
 
       {noMoney && <p className="notice notice-warn">Payments couldn't be read from Stripe or Commas, so "paid" amounts are empty.</p>}
 
       {current.length === 0 ? (
         <Panel title="No current clients yet">
-          <p className="c-empty">A client shows up here once they sign the agreement you send from the Legal tab, or when you add them yourself.</p>
+          <p className="c-empty">Click “Add a client” to send someone their agreement. They show up here once they sign.</p>
         </Panel>
       ) : (
         <div className="c-leads">
@@ -47,7 +93,7 @@ export default async function RosterPage() {
             <span>Status</span>
           </div>
           {current.map((c) => (
-            <ClientRow key={`${c.id}-${c.note ?? ""}-${c.end ?? ""}-${c.start}-${c.billing}-${c.weeks ?? ""}-${c.name}`} c={c} />
+            <ClientRow key={`${c.id}-${c.note ?? ""}-${c.end ?? ""}-${c.start}-${c.billing}-${c.weeks ?? ""}-${c.name}`} c={c} pdf={docs.get(c.id)?.pdf ?? false} drive={docs.get(c.id)?.drive ?? null} />
           ))}
         </div>
       )}
@@ -87,7 +133,7 @@ export default async function RosterPage() {
           <h2 className="c-section-title">Past clients</h2>
           <div className="c-leads">
             {ended.map((c) => (
-              <ClientRow key={`${c.id}-${c.note ?? ""}-${c.end ?? ""}-${c.start}-${c.billing}-${c.weeks ?? ""}-${c.name}`} c={c} />
+              <ClientRow key={`${c.id}-${c.note ?? ""}-${c.end ?? ""}-${c.start}-${c.billing}-${c.weeks ?? ""}-${c.name}`} c={c} pdf={docs.get(c.id)?.pdf ?? false} drive={docs.get(c.id)?.drive ?? null} />
             ))}
           </div>
         </>

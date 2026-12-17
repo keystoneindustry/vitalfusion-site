@@ -433,3 +433,23 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   coaching_weeks, start_date, end_date; cleared again when it matches what they signed) and the signed agreement is never
   touched; "Remove from clients" sets `client_roster.hidden` for them and deletes the row for hand-added ones.
   `buildRoster` applies overrides first, then keeps one record per email (newest start); clients without an email stay separate.
+- **New-client flow; Legal folded into Clients (Dec 17, 2026)**: the Legal tab is gone from the menu (`/coach/legal` redirects to
+  `/coach/roster`; `/coach/legal/[id]/pdf` and the resend / cancel actions in `app/coach/legal/` are still used). Clients →
+  "+ Add a client" → `/coach/roster/new` (`NewClientForm.tsx`, two steps): 1) who, length of coaching (quick picks 3/6/12
+  months, 12 weeks, month to month; weeks or months; end date worked out, can be typed over), how they're paying: Paid in
+  full / Paid in full with Klarna (outside lender) / In-house payment plan / Money down + payment plan (total, money down +
+  its due date, 2 to 36 monthly payments that may run past the end of coaching, live schedule); 2) review: summary + the
+  agreement exactly as they'll sign it (payment paragraph shown first; health questions always included), "Add client and
+  send agreement" (or untick to add without an agreement → `roster_clients`). Checks and term maths are pure in
+  `lib/new-client.ts` (tests `tests/new-client.test.ts`); `addClientAction` inserts the `legal_requests` row (new columns
+  `pay_method`, `price_total`, `plan_down`, `plan_down_due`, `drive_folder_id`, `drive_folder_url`), emails the link and makes
+  the Drive folder. Agreement wording (`lib/agreement.ts`, AGREEMENT_VERSION 2026-12-17, written by Claude and NOT yet
+  reviewed by a lawyer): plan paragraph now handles a Down Payment and says the plan continues after the Term ends when it
+  does; paid-in-full paragraphs for `direct` and `financed` (third-party financing is between client and lender). Old rows
+  (no pay_method) read exactly as before. Clients page shows "Waiting for signature" (resend, copy link, cancel) and each
+  signed client's "Signed agreement (PDF)" and "Google Drive folder" links.
+- **Google Drive (Dec 17, 2026)**: `lib/drive.ts` posts to a Google Apps Script web app Tyler deploys under his own account
+  (script + steps in `docs/google-drive-setup.md`; env `DRIVE_WEBHOOK_URL`, `DRIVE_WEBHOOK_SECRET`). `folder` makes or finds
+  "Clients/<client name>" when the agreement is sent; `pdf` saves "Signed Coaching Agreement - <name>.pdf" there when they
+  sign (the folder is made then if it wasn't). Without the env vars everything else works and the Clients page says Drive
+  isn't connected.

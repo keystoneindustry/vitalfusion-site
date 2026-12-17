@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireCoach } from "@/lib/auth";
-import { addManualClient, deleteManualClient, saveRosterNote, updateManualClient, type TermPatch } from "@/lib/clients-roster";
+import { deleteManualClient, saveRosterNote, updateManualClient, type TermPatch } from "@/lib/clients-roster";
 import { endDateFromWeeks, isIsoDate } from "@/lib/dates";
 import { listLegalRequests } from "@/lib/legal";
 
@@ -77,34 +77,4 @@ export async function removeClientAction(id: string, manual: boolean): Promise<R
   }
   fresh();
   return { ok: true };
-}
-
-/** Adds a client by hand (someone who didn't sign through the Legal tab). */
-export async function addClientAction(_prev: { error?: string; added?: string }, form: FormData): Promise<{ error?: string; added?: string }> {
-  await requireCoach("/coach/roster");
-  const get = (k: string) => String(form.get(k) ?? "").trim();
-  const name = get("name").replace(/\s+/g, " ").slice(0, 120);
-  const email = get("email").toLowerCase();
-  if (name.length < 2) return { error: "Add their name." };
-  if (email && !EMAIL.test(email)) return { error: "That email doesn't look right." };
-  const term = parseTerm({ billing: get("billing"), start: get("start"), weeks: get("weeks"), end: "" });
-  if (typeof term === "string") return { error: term };
-  // Optional payment plan: all three or none.
-  const total = Number(get("plan_total").replace(/[$,\s]/g, ""));
-  const payments = Number(get("plan_payments"));
-  const firstDue = get("plan_first_due");
-  const anyPlan = get("plan_total") || get("plan_payments") || firstDue;
-  let plan = { plan_total: null as number | null, plan_payments: null as number | null, plan_first_due: null as string | null };
-  if (anyPlan && term.billing === "package") {
-    if (!(total > 0) || !Number.isInteger(payments) || payments < 2 || payments > 36 || !isIsoDate(firstDue)) return { error: "For a payment plan, fill in the total, the number of payments (2 to 36) and the first due date. Or leave all three empty." };
-    plan = { plan_total: Math.round(total * 100) / 100, plan_payments: payments, plan_first_due: firstDue };
-  }
-  try {
-    await addManualClient({ ...term, ...plan, full_name: name, email: email || null, phone: get("phone").slice(0, 40) || null, note: get("note").slice(0, 2000) || null });
-  } catch (err) {
-    console.error("Add client failed", err);
-    return { error: "Couldn't add them. Try again." };
-  }
-  fresh();
-  return { added: name };
 }

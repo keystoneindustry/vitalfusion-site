@@ -6,7 +6,7 @@
 import { cache } from "react";
 import { randomBytes } from "node:crypto";
 import { db, q } from "./supabase";
-import { dollars, planSchedule, type Contact, type PackageTerms } from "./agreement";
+import { dollars, planDown, planSchedule, type Contact, type PackageTerms } from "./agreement";
 import { formatDate } from "./dates";
 
 export type LegalRequest = {
@@ -23,6 +23,15 @@ export type LegalRequest = {
   plan_total: number | string | null;
   plan_payments: number | null;
   plan_first_due: string | null;
+  /** Paid in full: 'direct' or 'financed' (an outside lender such as Klarna). Null on older agreements and payment plans. */
+  pay_method?: "direct" | "financed" | null;
+  price_total?: number | string | null;
+  /** In-house plan: money paid up front before the monthly payments. */
+  plan_down?: number | string | null;
+  plan_down_due?: string | null;
+  /** The client's folder in Google Drive (Fitness Coaching → Clients), once created. */
+  drive_folder_id?: string | null;
+  drive_folder_url?: string | null;
   status: "sent" | "signed";
   last_sent_at: string;
   opened_at: string | null;
@@ -46,16 +55,21 @@ export function isToken(s: string): boolean {
   return /^[A-Za-z0-9_-]{20,64}$/.test(s);
 }
 
-export function packageOf(r: Pick<LegalRequest, "billing" | "coaching_weeks" | "start_date" | "end_date" | "plan_total" | "plan_payments" | "plan_first_due">): PackageTerms {
-  const plan = r.plan_total && r.plan_payments && r.plan_first_due ? { total: Number(r.plan_total), payments: r.plan_payments, firstDue: r.plan_first_due } : null;
-  return { billing: r.billing, coachingWeeks: r.coaching_weeks, startDate: r.start_date, endDate: r.end_date, plan };
+export function packageOf(r: Pick<LegalRequest, "billing" | "coaching_weeks" | "start_date" | "end_date" | "plan_total" | "plan_payments" | "plan_first_due" | "plan_down" | "plan_down_due" | "pay_method" | "price_total">): PackageTerms {
+  const plan = r.plan_total && r.plan_payments && r.plan_first_due ? { total: Number(r.plan_total), payments: r.plan_payments, firstDue: r.plan_first_due, down: r.plan_down ? Number(r.plan_down) : null, downDue: r.plan_down_due ?? null } : null;
+  return { billing: r.billing, coachingWeeks: r.coaching_weeks, startDate: r.start_date, endDate: r.end_date, plan, payMethod: plan ? null : (r.pay_method ?? null), price: r.price_total ? Number(r.price_total) : null };
 }
 
 /** "Payment plan: $1,200.00 in 4 × $300.00, first due Dec 1" for the Legal list. */
-export function planSummary(r: Pick<LegalRequest, "plan_total" | "plan_payments" | "plan_first_due">): string | null {
-  if (!r.plan_total || !r.plan_payments || !r.plan_first_due) return null;
-  const s = planSchedule({ total: Number(r.plan_total), payments: r.plan_payments, firstDue: r.plan_first_due });
-  return `Payment plan: ${dollars(Number(r.plan_total))} in ${r.plan_payments} payments of ${dollars(s[0].amount)}, first due ${formatDate(r.plan_first_due, false)}`;
+export function planSummary(r: Pick<LegalRequest, "plan_total" | "plan_payments" | "plan_first_due" | "plan_down" | "plan_down_due" | "pay_method" | "price_total">): string | null {
+  if (!r.plan_total || !r.plan_payments || !r.plan_first_due) {
+    if (!r.pay_method) return null;
+    return `Paid in full${r.price_total ? ` (${dollars(Number(r.price_total))})` : ""}${r.pay_method === "financed" ? " through outside financing" : ""}`;
+  }
+  const plan = { total: Number(r.plan_total), payments: r.plan_payments, firstDue: r.plan_first_due, down: r.plan_down ? Number(r.plan_down) : null, downDue: r.plan_down_due ?? null };
+  const monthly = planSchedule(plan).filter((x) => !x.down);
+  const down = planDown(plan);
+  return `In-house plan: ${dollars(plan.total)} total${down ? `, ${dollars(down)} up front` : ""}, then ${r.plan_payments} payments of ${dollars(monthly[0].amount)}, first due ${formatDate(r.plan_first_due, false)}`;
 }
 
 /** Cached per page view: the sidebar count and the Legal / Home pages share one read. */
@@ -87,6 +101,10 @@ export async function insertLegalRequest(r: {
   plan_total?: number | null;
   plan_payments?: number | null;
   plan_first_due?: string | null;
+  plan_down?: number | null;
+  plan_down_due?: string | null;
+  pay_method?: "direct" | "financed" | null;
+  price_total?: number | null;
 }): Promise<LegalRequest> {
   const rows = await db<LegalRequest[]>("legal_requests", { method: "POST", prefer: "return=representation", body: { ...r, token: newToken() } });
   return rows[0];

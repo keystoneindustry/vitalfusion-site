@@ -18,13 +18,15 @@ export type RosterInput = {
   plan_total: number | string | null;
   plan_payments: number | null;
   plan_first_due: string | null;
+  plan_down?: number | string | null;
+  plan_down_due?: string | null;
   signed_at: string | null;
   /** Added by hand on the Clients tab (no signed agreement in the portal). */
   manual?: boolean;
 };
 /** Tyler's note on a client plus any changes he made to their term (those win over the agreement's dates). */
 export type RosterNote = { legal_id: string; ended_on: string | null; note: string | null; billing?: "package" | "monthly" | null; coaching_weeks?: number | null; start_date?: string | null; end_date?: string | null; hidden?: boolean | null };
-export type Instalment = { due: string; amount: number; state: "paid" | "due" | "late" | "upcoming" };
+export type Instalment = { due: string; amount: number; state: "paid" | "due" | "late" | "upcoming"; /** The up-front payment before the monthly ones. */ down?: boolean };
 export type RosterClient = {
   id: string;
   name: string;
@@ -74,16 +76,16 @@ export function paidBy(p: Pay, person: { email: string; name: string }): boolean
 }
 
 /** A payment plan's instalments marked paid in order, from the money that has come in. */
-export function instalments(plan: { total: number; payments: number; firstDue: string }, paid: number, today: string): Instalment[] {
+export function instalments(plan: { total: number; payments: number; firstDue: string; down?: number | null; downDue?: string | null }, paid: number, today: string): Instalment[] {
   let left = Math.round(paid * 100);
   return planSchedule(plan).map((s) => {
     const cents = Math.round(s.amount * 100);
     // A few dollars short still counts (card fees, rounding).
     if (left >= cents - 100) {
       left -= cents;
-      return { ...s, state: "paid" as const };
+      return { due: s.due, amount: s.amount, down: s.down, state: "paid" as const };
     }
-    return { ...s, state: s.due < today ? ("late" as const) : s.due <= addDays(today, 7) ? ("due" as const) : ("upcoming" as const) };
+    return { due: s.due, amount: s.amount, down: s.down, state: s.due < today ? ("late" as const) : s.due <= addDays(today, 7) ? ("due" as const) : ("upcoming" as const) };
   });
 }
 
@@ -120,7 +122,7 @@ export function buildRoster(signed: RosterInput[], notes: RosterNote[], pays: Pa
     const week = Math.floor(daysBetween(r.start_date, today) / 7) + 1;
     const progress =
       status === "upcoming" ? "Not started yet" : status === "ended" ? "Finished" : r.billing === "monthly" ? `Week ${week} · monthly` : r.coaching_weeks ? `Week ${Math.min(week, r.coaching_weeks)} of ${r.coaching_weeks}` : `Week ${week}`;
-    const planTerms = r.plan_total && r.plan_payments && r.plan_first_due ? { total: Number(r.plan_total), payments: r.plan_payments, firstDue: r.plan_first_due } : null;
+    const planTerms = r.plan_total && r.plan_payments && r.plan_first_due ? { total: Number(r.plan_total), payments: r.plan_payments, firstDue: r.plan_first_due, down: r.plan_down ? Number(r.plan_down) : null, downDue: r.plan_down_due ?? null } : null;
     const schedule = planTerms ? instalments(planTerms, paid, today) : null;
     const lastPaid = mine[0] ? day(mine[0].created) : null;
     return {

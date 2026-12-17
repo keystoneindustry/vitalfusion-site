@@ -11,7 +11,7 @@ const STATUS_CLASS = { active: "is-on", ending: "s-contacted", upcoming: "s-new"
 const STATE = { paid: "Paid", due: "Due this week", late: "Late", upcoming: "Coming up" } as const;
 
 /** One client: a row on a computer; click to open payments, their plan, and to change their details. */
-export default function ClientRow({ c }: { c: RosterClient }) {
+export default function ClientRow({ c, pdf = false, drive = null }: { c: RosterClient; pdf?: boolean; drive?: string | null }) {
   const [f, setF] = useState({ name: c.name, email: c.email, phone: c.phone ?? "", billing: c.billing as string, start: c.start, weeks: c.weeks ? String(c.weeks) : "12", end: c.billing === "package" ? (c.end ?? "") : "", endedOn: c.billing === "monthly" ? (c.end ?? "") : "", note: c.note ?? "" });
   const [msg, setMsg] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -70,12 +70,27 @@ export default function ClientRow({ c }: { c: RosterClient }) {
               {c.end ? short(c.end) : "Ongoing (monthly)"}
             </span>
           </p>
+          {(pdf || drive) && (
+            <p className="c-lead-actions" style={{ margin: "0 0 14px" }}>
+              {pdf && (
+                <a className="btn btn-ghost btn-sm" href={`/coach/legal/${c.id}/pdf`} target="_blank" rel="noopener noreferrer">
+                  Signed agreement (PDF)
+                </a>
+              )}
+              {drive && (
+                <a className="btn btn-ghost btn-sm" href={drive} target="_blank" rel="noopener noreferrer">
+                  Google Drive folder
+                </a>
+              )}
+            </p>
+          )}
           {c.plan && (
             <>
               <h3>Payment plan</h3>
               <ul className="c-history">
                 {c.plan.schedule.map((s, i) => (
                   <li key={i} className={`is-${s.state}`}>
+                    {s.down ? "Money down: " : ""}
                     {usd(s.amount)} due {short(s.due)}
                     <small>{STATE[s.state]}</small>
                   </li>

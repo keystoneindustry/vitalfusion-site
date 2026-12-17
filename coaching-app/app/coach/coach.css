@@ -398,7 +398,7 @@ td > .c-cap { display: inline-block; }
 .c-form-3 { display: grid; gap: 0 16px; }
 @media (min-width: 700px) { .c-form-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 720px; } }
 .c-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 14.5px; color: var(--c-text); }
-.coach-shell .c-check input { width: 18px; height: 18px; margin-top: 2px; padding: 0; flex: none; accent-color: var(--c-accent); }
+.coach-shell .c-check input { appearance: auto; -webkit-appearance: checkbox; width: 18px; height: 18px; min-height: 0; margin-top: 2px; padding: 0; flex: none; border-radius: 4px; background: initial; box-shadow: none; accent-color: var(--c-accent); }
 .c-check small { display: block; color: var(--c-muted); font-size: 13px; }
 .c-add { margin: 0 0 14px; }
 .c-add > summary { display: inline-flex; align-items: center; list-style: none; cursor: pointer; }
@@ -407,3 +407,41 @@ td > .c-cap { display: inline-block; }
 .c-add-form .c-form-3 { max-width: none; }
 .c-sub { margin: 0 0 14px; }
 .c-sub > summary { cursor: pointer; color: var(--c-accent); font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+
+/* ───────── Add a client ───────── */
+.c-new { max-width: 1120px; }
+.c-steps { list-style: none; display: flex; gap: 8px 22px; flex-wrap: wrap; margin: 0 0 16px; padding: 0; font-size: 14px; color: var(--c-muted); font-weight: 600; }
+.c-steps li { display: flex; align-items: center; gap: 8px; }
+.c-steps li span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--c-line-2); font-size: 12.5px; }
+.c-steps li[aria-current="step"] { color: #fff; }
+.c-steps li[aria-current="step"] span { background: var(--c-accent); border-color: var(--c-accent); color: #08111a; }
+.c-inline { display: flex; gap: 8px; }
+.c-inline select { flex: 1; min-width: 0; }
+.c-options { display: grid; gap: 10px; }
+@media (min-width: 760px) { .c-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .c-options { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.c-option { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--c-line-2); background: transparent; color: var(--c-text-2); font: inherit; cursor: pointer; }
+.c-option b { color: var(--c-text); font-size: 14.5px; }
+.c-option span { font-size: 13px; color: var(--c-muted); line-height: 1.4; }
+.c-option:hover { border-color: var(--c-accent); }
+.c-option[aria-pressed="true"] { background: var(--c-accent-soft); border-color: rgba(106, 159, 198, 0.6); }
+.c-option[aria-pressed="true"] b { color: #fff; }
+.c-schedule { margin-top: 6px; padding: 14px 16px; border-radius: 12px; background: var(--c-bg); border: 1px solid var(--c-line); max-width: 560px; }
+.c-schedule h3 { margin: 0 0 8px; font-size: 12px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-muted); }
+.c-schedule ul { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+.c-schedule li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 10px; padding: 6px 0; border-top: 1px solid var(--c-line); font-size: 14px; color: var(--c-text-2); }
+.c-schedule li:first-child { border-top: 0; }
+.c-schedule li b { color: var(--c-text); text-align: right; }
+.c-agreement { max-height: 70vh; overflow-y: auto; font-size: 13.5px; line-height: 1.6; color: var(--c-text-2); }
+.c-agreement h3 { margin: 18px 0 6px; font-size: 13.5px; font-weight: 700; color: var(--c-text); }
+.c-agreement p { margin: 0 0 10px; }
+.c-agreement ul { margin: 0 0 10px; padding-left: 18px; }
+.c-agreement .c-dim { color: var(--c-muted); }
+.c-agreement-key { margin: 14px -10px; padding: 2px 10px 4px; border-left: 3px solid var(--c-gold); background: rgba(255, 231, 171, 0.05); border-radius: 0 10px 10px 0; }
+.c-agreement-key p { color: var(--c-text); }
+.coach-shell .err { display: block; margin-top: 5px; color: var(--c-bad); font-size: 13px; }
+.c-waiting { align-items: flex-start; flex-wrap: wrap; }
+.c-waiting .c-dot { margin-top: 7px; }
+.c-waiting .c-row-main b { white-space: normal; }
+.c-waiting .legal-actions { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.c-waiting .legal-msg { flex-basis: 100%; text-align: right; margin: 0; }

@@ -88,3 +88,27 @@ assert.equal(pace(6000, 10000, "2026-12-16").onPace, true);
 assert.equal(pace(5, 0, "2026-12-16").pct, 0);
 
 console.log("roster tests passed");
+
+// Down payment + in-house financing that runs past the end of coaching.
+import { agreementSections, planSchedule } from "../lib/agreement";
+const financed = { total: 3000, payments: 12, firstDue: "2027-01-15", down: 600, downDue: "2026-12-17" };
+const sched = planSchedule(financed);
+assert.equal(sched.length, 13);
+assert.deepEqual(sched[0], { due: "2026-12-17", amount: 600, down: true });
+assert.deepEqual([sched[1].amount, sched[12].due], [200, "2027-12-15"]);
+assert.equal(sched.reduce((n, x) => n + x.amount, 0), 3000);
+assert.equal(planSchedule({ total: 1000, payments: 3, firstDue: "2027-01-31" }).map((x) => x.due).join(), "2027-01-31,2027-02-28,2027-03-31");
+const para = (terms: Parameters<typeof agreementSections>[0]) => agreementSections(terms).map((x) => x.paragraphs.join(" ")).join(" ");
+const sixMonths = { billing: "package" as const, coachingWeeks: 26, startDate: "2026-12-21", endDate: "2027-06-20" };
+const withPlan = para({ ...sixMonths, plan: financed });
+assert.ok(withPlan.includes("total price of $3,000.00. The Client will pay $600.00 up front, due Dec 17, 2026 (the “Down Payment”). The Coach agrees to let the Client pay the remaining $2,400.00 in 12 monthly payments of $200.00 each"));
+assert.ok(withPlan.includes("The Payment Plan continues after the Term ends"));
+assert.ok(!para({ ...sixMonths, plan: { total: 1200, payments: 4, firstDue: "2027-01-01" } }).includes("continues after the Term ends"));
+assert.ok(para({ ...sixMonths, payMethod: "financed", price: 2500 }).includes("for a total price of $2,500.00. The Client has chosen to pay for the Term in full through a third-party financing provider (such as Klarna)"));
+assert.ok(para({ ...sixMonths, payMethod: "direct" }).includes("Payment for the Term is due in full, in advance."));
+assert.ok(para(sixMonths).includes("according to the agreed-upon schedule")); // older agreements read as before
+// The roster tracks the down payment as the first thing owed.
+const dp = instalments(financed, 600, "2027-01-20");
+assert.deepEqual(dp.slice(0, 3).map((x) => x.state), ["paid", "late", "upcoming"]);
+assert.equal(dp[0].down, true);
+console.log("payment option tests passed");
