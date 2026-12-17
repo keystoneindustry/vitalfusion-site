@@ -400,3 +400,29 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   `content_audits` row (running) and does the AI work in `after()`; the page refreshes every 6 s until done; a run older
   than 7 minutes counts as failed; one run per 5 minutes. Usage is logged to `ai_usage` (content_trends, content_audit).
   Instagram numbers now come from Composio, not Ootto (scheduled task "Instagram numbers for coach portal (via Composio)").
+- **Portal additions (Dec 16, 2026, evening)**. Sections are now Home, Business, Ads, CRM, Clients, Social media, Legal, Lead magnets.
+  - **Clients** `/coach/roster` (the old `/coach/clients` pages are still dormant, so the roster has its own address): built from
+    SIGNED agreements (`legal_requests`) + payments matched by email or full name (`lib/roster.ts`, pure, tests
+    `tests/roster.test.ts`; loader `lib/clients-roster.ts`, `loadRevenueOnce` shares one Stripe/Commas read per page). Status
+    active / ending (≤14 days) / upcoming / ended, "Week N of M", paid so far, payment-plan instalments marked paid in order
+    (late / due within 7 days), monthly clients flagged after 35 days without a payment, "Paid, no agreement on file" list.
+    Tyler's note + a monthly client's last day live in `client_roster` (keyed by the agreement id). Home's "Do today" leads
+    with payments late/due and clients finishing within 14 days. `Pay` now carries the payer's `email`.
+  - **Goals**: settings `goal_revenue / goal_clients / goal_leads` (form at the bottom of Business, `GoalsForm.tsx`,
+    `portal-actions.ts`); Home shows pace (`pace()` in lib/roster.ts, `Goals.tsx`; gold mark = where on-pace would be today).
+  - **Strategy call results**: Business lists the last 45 days of past strategy sessions from Cal.com (`loadPastStrategyCalls`,
+    title contains "strateg") with Showed / No-show / Became a client buttons (`OutcomeButtons.tsx` → table `call_outcomes`);
+    show rate = of calls marked, close rate = of those who showed (`callStats`, tests in `tests/weekly.test.ts`).
+  - **Weekly summary email**: `lib/weekly.ts`, sent from the hourly reminders cron on Monday 7 to 9am Eastern, once
+    (`weekly_email_log` claims the week), to the first COACH_EMAILS address; setting `weekly_email` on/off and a "send now"
+    test button in the goals form. Covers last Mon–Sun: revenue, leads, applications, calls, new clients, best source, best
+    post, followers, goals pace, and this week's calls / follow-ups / renewals / payments.
+  - **CRM "Draft a message"** (`crm/DraftMessage.tsx` → `draftLeadMessageAction` → `lib/lead-draft.ts`): Claude writes the next
+    DM/text and an email version from the lead's history, Tyler's notes and an optional pasted last message, following
+    `lib/dm-playbook.ts` (a condensed copy of the project note `claude/dm-setter-playbook.md`: keep them in step). Nothing is
+    sent; no contact details go to the AI. A CRM search with exactly one match opens that row (the website's application
+    email links to `/coach/crm?q=<email>`).
+  - **Competitor watch**: setting `watch_handles` (form on the Content audit page, `HandlesForm.tsx`, up to 10); table
+    `competitor_posts` is filled every Monday 5:38am ET by the scheduled Claude task "Competitor posts for coach portal"
+    (Composio → ScrapeCreators, about $0.001 an account). `lib/competitors.ts` ranks each post against that account's own
+    typical views; the standouts show on the audit page and are passed to the content audit AI as a second idea source.

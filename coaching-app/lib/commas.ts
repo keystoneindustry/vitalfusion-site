@@ -36,6 +36,7 @@ export function toPayments(rows: CommasTransaction[]): Pay[] {
       created,
       who: t.fan?.name?.trim() || t.fan?.email || "Customer",
       what: t.product?.title || t.service?.title || "Payment",
+      email: t.fan?.email?.toLowerCase() || null,
     });
   }
   return out;

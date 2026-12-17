@@ -1,0 +1,143 @@
+/**
+ * The Clients tab (pure): who Tyler is coaching, built from signed agreements (Legal tab) and the payments that match
+ * them. Since coaching moved to Trainerize, a signed agreement is the portal's record that someone is a client.
+ */
+import { planSchedule } from "./agreement";
+import { addDays, daysBetween } from "./dates";
+import type { Pay } from "./revenue";
+
+export type RosterInput = {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  billing: "package" | "monthly";
+  coaching_weeks: number | null;
+  start_date: string;
+  end_date: string | null;
+  plan_total: number | string | null;
+  plan_payments: number | null;
+  plan_first_due: string | null;
+  signed_at: string | null;
+};
+export type RosterNote = { legal_id: string; ended_on: string | null; note: string | null };
+export type Instalment = { due: string; amount: number; state: "paid" | "due" | "late" | "upcoming" };
+export type RosterClient = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  billing: "package" | "monthly";
+  start: string;
+  /** Last day of coaching: the package's end date, or the day Tyler marked a monthly client as ended. */
+  end: string | null;
+  status: "upcoming" | "active" | "ending" | "ended";
+  /** "Week 5 of 12", "Week 9 · monthly", "Starts Jan 4". */
+  progress: string;
+  daysLeft: number | null;
+  paid: number;
+  lastPaid: string | null;
+  payments: Pay[];
+  plan: { total: number; schedule: Instalment[]; next: Instalment | null; behind: number } | null;
+  /** Monthly clients: no matching payment for 35+ days. */
+  paymentLate: boolean;
+  note: string | null;
+};
+export type Roster = {
+  clients: RosterClient[];
+  active: number;
+  ending: RosterClient[];
+  /** Instalments due in the next 7 days or already late. */
+  paymentsDue: { client: RosterClient; instalment: Instalment }[];
+  /** Recent payments from people with no signed agreement. */
+  unmatched: Pay[];
+  /** What active monthly clients paid in their latest payment, added up. */
+  monthlyRecurring: number;
+};
+
+const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+const day = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 10);
+
+/** Does this payment belong to this person? Same email, or the same full name (payers often use another email). */
+export function paidBy(p: Pay, person: { email: string; name: string }): boolean {
+  if (p.email && norm(p.email) === norm(person.email)) return true;
+  const name = norm(person.name);
+  return name.includes(" ") && norm(p.who) === name;
+}
+
+/** A payment plan's instalments marked paid in order, from the money that has come in. */
+export function instalments(plan: { total: number; payments: number; firstDue: string }, paid: number, today: string): Instalment[] {
+  let left = Math.round(paid * 100);
+  return planSchedule(plan).map((s) => {
+    const cents = Math.round(s.amount * 100);
+    // A few dollars short still counts (card fees, rounding).
+    if (left >= cents - 100) {
+      left -= cents;
+      return { ...s, state: "paid" as const };
+    }
+    return { ...s, state: s.due < today ? ("late" as const) : s.due <= addDays(today, 7) ? ("due" as const) : ("upcoming" as const) };
+  });
+}
+
+export function buildRoster(signed: RosterInput[], notes: RosterNote[], pays: Pay[], today: string, endingDays = 14): Roster {
+  const noteOf = new Map(notes.map((n) => [n.legal_id, n]));
+  // Someone who renewed has two agreements: the newest is their current one.
+  const latest = new Map<string, RosterInput>();
+  for (const r of [...signed].sort((a, b) => a.start_date.localeCompare(b.start_date))) latest.set(norm(r.email), r);
+  const matched = new Set<string>();
+
+  const clients: RosterClient[] = [...latest.values()].map((r) => {
+    const n = noteOf.get(r.id);
+    const mine = pays.filter((p) => p.amount > 0 && paidBy(p, { email: r.email, name: r.full_name }) && day(p.created) >= addDays(r.start_date, -30)).sort((a, b) => b.created - a.created);
+    for (const p of mine) matched.add(p.id);
+    const paid = Math.round(mine.reduce((s, p) => s + p.amount, 0) * 100) / 100;
+    const end = n?.ended_on ?? r.end_date;
+    const daysLeft = end ? daysBetween(today, end) : null;
+    const status: RosterClient["status"] = r.start_date > today ? "upcoming" : daysLeft !== null && daysLeft < 0 ? "ended" : daysLeft !== null && daysLeft <= endingDays ? "ending" : "active";
+    const week = Math.floor(daysBetween(r.start_date, today) / 7) + 1;
+    const progress =
+      status === "upcoming" ? "Not started yet" : status === "ended" ? "Finished" : r.billing === "monthly" ? `Week ${week} · monthly` : r.coaching_weeks ? `Week ${Math.min(week, r.coaching_weeks)} of ${r.coaching_weeks}` : `Week ${week}`;
+    const planTerms = r.plan_total && r.plan_payments && r.plan_first_due ? { total: Number(r.plan_total), payments: r.plan_payments, firstDue: r.plan_first_due } : null;
+    const schedule = planTerms ? instalments(planTerms, paid, today) : null;
+    const lastPaid = mine[0] ? day(mine[0].created) : null;
+    return {
+      id: r.id,
+      name: r.full_name,
+      email: r.email,
+      phone: r.phone,
+      billing: r.billing,
+      start: r.start_date,
+      end,
+      status,
+      progress,
+      daysLeft,
+      paid,
+      lastPaid,
+      payments: mine.slice(0, 12),
+      plan: schedule && planTerms ? { total: planTerms.total, schedule, next: schedule.find((s) => s.state !== "paid") ?? null, behind: Math.round(schedule.filter((s) => s.state === "late").reduce((s, x) => s + x.amount, 0) * 100) / 100 } : null,
+      paymentLate: r.billing === "monthly" && (status === "active" || status === "ending") && daysBetween(r.start_date, today) > 35 && (!lastPaid || daysBetween(lastPaid, today) > 35),
+      note: n?.note ?? null,
+    };
+  });
+
+  const order = { ending: 0, active: 1, upcoming: 2, ended: 3 } as const;
+  clients.sort((a, b) => order[a.status] - order[b.status] || (a.daysLeft ?? 9999) - (b.daysLeft ?? 9999) || a.name.localeCompare(b.name));
+  const current = clients.filter((c) => c.status === "active" || c.status === "ending");
+  const cutoff = addDays(today, -60);
+  return {
+    clients,
+    active: current.length,
+    ending: clients.filter((c) => c.status === "ending"),
+    paymentsDue: current.flatMap((c) => (c.plan?.schedule ?? []).filter((s) => s.state === "due" || s.state === "late").map((instalment) => ({ client: c, instalment }))).sort((a, b) => a.instalment.due.localeCompare(b.instalment.due)),
+    unmatched: pays.filter((p) => p.amount > 0 && !matched.has(p.id) && day(p.created) >= cutoff).sort((a, b) => b.created - a.created).slice(0, 12),
+    monthlyRecurring: Math.round(current.filter((c) => c.billing === "monthly" && !c.paymentLate).reduce((s, c) => s + (c.payments[0]?.amount ?? 0), 0) * 100) / 100,
+  };
+}
+
+/** Where a number stands against a monthly goal, and whether it's on pace for the day of the month. */
+export function pace(value: number, goal: number, today: string): { pct: number; expected: number; onPace: boolean; left: number } {
+  const [y, m, d] = today.split("-").map(Number);
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const expected = Math.round(((goal * d) / daysInMonth) * 100) / 100;
+  return { pct: goal > 0 ? Math.min(100, Math.round((value / goal) * 100)) : 0, expected, onPace: value >= expected, left: Math.max(0, Math.round((goal - value) * 100) / 100) };
+}

@@ -77,7 +77,7 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
             <span>Status</span>
           </div>
           {list.slice(0, 150).map((p) => (
-            <LeadCard key={`${p.key}-${p.status}-${p.followUpOn ?? ""}-${p.lastContactedAt ?? ""}`} p={p} today={today} reason={show === "followup" && !query ? reasons.get(p.key) : undefined} />
+            <LeadCard key={`${p.key}-${p.status}-${p.followUpOn ?? ""}-${p.lastContactedAt ?? ""}`} p={p} today={today} reason={show === "followup" && !query ? reasons.get(p.key) : undefined} open={Boolean(query) && list.length === 1} />
           ))}
         </div>
       )}

@@ -4,6 +4,7 @@ import { resendReadConfigured, syncResend } from "@/lib/resend-read";
 import { runReminders, sendReminderNow } from "@/lib/reminders";
 import { sendAtRiskDigest } from "@/lib/at-risk";
 import { env } from "@/lib/env";
+import { sendWeeklyEmail } from "@/lib/weekly";
 
 /**
  * Hourly: sends the 8am / 7pm reminders for every client whose local time it is.
@@ -34,7 +35,12 @@ export async function GET(request: Request): Promise<Response> {
     console.error("Pre-call emails failed", err);
     return { error: true };
   });
+  // Monday morning: Tyler's weekly summary (sent once).
+  const weekly = await sendWeeklyEmail(origin).catch((err) => {
+    console.error("Weekly email failed", err);
+    return { sent: false, reason: "error" };
+  });
   // Keep the Lead magnets numbers fresh even when nobody opens the tab.
   if (resendReadConfigured()) after(() => syncResend().then(() => undefined));
-  return Response.json({ ...result, atRisk, precall });
+  return Response.json({ ...result, atRisk, precall, weekly });
 }

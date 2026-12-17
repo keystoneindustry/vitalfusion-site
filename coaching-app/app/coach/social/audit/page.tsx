@@ -4,9 +4,12 @@ import type { Finding, Idea } from "@/lib/content-ai";
 import { isRunning, latestAudits } from "@/lib/content-audits";
 import { formatDate, timeAgo } from "@/lib/dates";
 import { postSnapshots } from "@/lib/social";
+import { loadWatchedPosts, parseHandles, watchSummary } from "@/lib/competitors";
+import { getSettings } from "@/lib/settings";
 import { PageHead, Panel, Stat, Stats } from "../../ui";
 import SocialTabs from "../SocialTabs";
 import CopyButton from "./CopyButton";
+import HandlesForm from "./HandlesForm";
 import RunAudit from "./RunAudit";
 
 export const metadata = { title: "Content audit · Vital Fusion" };
@@ -127,7 +130,9 @@ function IdeaCard({ idea, i }: { idea: Idea; i: number }) {
 /** Social media → Content audit: what the numbers say, what the AI makes of them, and ideas written in Tyler's voice. */
 export default async function ContentAuditPage() {
   await requireCoach("/coach/social/audit");
-  const [snaps, audits] = await Promise.all([postSnapshots(), latestAudits(3).catch(() => [])]);
+  const [snaps, audits, settings, watchedPosts] = await Promise.all([postSnapshots(), latestAudits(3).catch(() => []), getSettings(), loadWatchedPosts().catch(() => [])]);
+  const handles = parseHandles(settings.watch_handles);
+  const watch = watchSummary(watchedPosts, handles, new Date());
   const stats = auditStats(mergePosts(snaps), new Date());
   const running = isRunning(audits[0]);
   const done = audits.find((a) => a.status === "done" && a.result);
@@ -220,6 +225,47 @@ export default async function ContentAuditPage() {
               </Panel>
             </>
           )}
+
+          <h2 className="c-section-title">Coaches you watch</h2>
+          <div className="c-grid c-grid-23">
+            <Panel title="Who to watch" foot="Their public posts are pulled every Monday morning and fed into your audit as a second source of ideas.">
+              <HandlesForm initial={handles.map((h) => `@${h}`).join("\n")} />
+            </Panel>
+            <Panel title="What's working for them" meta={watch.lastFetched ? `Updated ${timeAgo(watch.lastFetched)}` : undefined} flush foot={watch.top.length ? "Each post is compared with that coach's own typical views, so a breakout from a small account ranks above an ordinary post from a big one." : undefined}>
+              {handles.length === 0 ? (
+                <p className="c-empty" style={{ padding: "4px 18px 12px" }}>Add a few accounts and their standout posts show up here.</p>
+              ) : watch.top.length === 0 ? (
+                <p className="c-empty" style={{ padding: "4px 18px 12px" }}>Nothing pulled yet for these accounts. The first pull happens Monday morning.</p>
+              ) : (
+                <div className="c-table-wrap">
+                  <table className="c-table">
+                    <tbody>
+                      {watch.top.map((p) => (
+                        <tr key={p.post_id}>
+                          <td>
+                            {p.permalink ? (
+                              <a href={p.permalink} target="_blank" rel="noopener noreferrer">
+                                <b>{p.hook.length > 70 ? `${p.hook.slice(0, 68)}…` : p.hook}</b>
+                              </a>
+                            ) : (
+                              <b>{p.hook}</b>
+                            )}
+                            <small>
+                              @{p.handle} · {p.posted_at ? formatDate(p.posted_at.slice(0, 10), false) : ""} · {n(p.likes)} likes · {n(p.comments)} comments
+                            </small>
+                          </td>
+                          <td className="num is-strong" style={{ whiteSpace: "nowrap" }}>
+                            {n(p.views)}
+                            <small>{p.multiple ? `${p.multiple}× their typical` : "views"}</small>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Panel>
+          </div>
 
           <h2 className="c-section-title">The numbers behind it</h2>
           <div className="c-grid c-grid-2">

@@ -7,7 +7,7 @@ import { loadStripeCharges, toPayments as stripePayments } from "./stripe";
 
 export type Source = "stripe" | "commas";
 /** One payment, in dollars after refunds. `created` is Unix seconds. */
-export type Pay = { id: string; source: Source; amount: number; created: number; who: string; what: string };
+export type Pay = { id: string; source: Source; amount: number; created: number; who: string; what: string; email?: string | null };
 
 export type Month = { month: string; label: string; total: number; stripe: number; commas: number; count: number };
 export type RevenueAll = {
@@ -20,7 +20,7 @@ export type RevenueAll = {
   recent: Pay[];
 };
 export type SourceState = "ok" | "off" | "error";
-export type RevenueResult = { revenue: RevenueAll; stripe: SourceState; commas: SourceState };
+export type RevenueResult = { revenue: RevenueAll; stripe: SourceState; commas: SourceState; pays: Pay[] };
 
 function monthKey(ts: number): string {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit" }).formatToParts(new Date(ts * 1000));
@@ -104,7 +104,7 @@ export async function loadAllRevenue(now: Date = new Date()): Promise<RevenueRes
         commas = "error";
       }),
   ]);
-  return { revenue: combine(pays, now), stripe, commas };
+  return { revenue: combine(pays, now), stripe, commas, pays };
 }
 
 export function money(n: number): string {

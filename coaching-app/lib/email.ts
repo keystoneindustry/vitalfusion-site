@@ -1,7 +1,7 @@
 import { youtubeId } from "./settings";
 import { env } from "./env";
 
-function esc(s: string): string {
+export function esc(s: string): string {
   return s
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -128,7 +128,7 @@ export function signInEmail(firstName: string, link: string, code: string | null
 }
 
 /** Plain card email without a button (notices to the coach and receipts). */
-function card(heading: string, bodyHtml: string, footnote = ""): string {
+export function card(heading: string, bodyHtml: string, footnote = ""): string {
   return `<!doctype html><html><body style="margin:0;background:#0b0d12;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
 <div style="max-width:560px;margin:0 auto;padding:28px 16px">
   <div style="background:#15171d;border:1px solid #2a2d35;border-radius:18px;padding:28px 22px;color:#f4f5f7">
@@ -141,7 +141,7 @@ function card(heading: string, bodyHtml: string, footnote = ""): string {
 </div></body></html>`;
 }
 
-function button(label: string, link: string): string {
+export function button(label: string, link: string): string {
   return `<p style="margin:22px 0 4px"><a href="${esc(link)}" style="display:inline-block;background:#6a9fc6;color:#ffffff;font-weight:700;font-size:16px;text-decoration:none;border-radius:12px;padding:13px 24px">${esc(label)}</a></p>`;
 }
 

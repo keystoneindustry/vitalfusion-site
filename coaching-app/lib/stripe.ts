@@ -26,6 +26,7 @@ export type Charge = {
   status: string;
   description: string | null;
   billing_details?: { name?: string | null; email?: string | null };
+  receipt_email?: string | null;
   calculated_statement_descriptor?: string | null;
 };
 
@@ -96,6 +97,7 @@ export function toPayments(charges: Charge[]): import("./revenue").Pay[] {
       created: c.created,
       who: c.billing_details?.name || c.billing_details?.email || "Customer",
       what: c.description || c.calculated_statement_descriptor || "Payment",
+      email: (c.billing_details?.email || c.receipt_email || "").toLowerCase() || null,
     }));
 }
 

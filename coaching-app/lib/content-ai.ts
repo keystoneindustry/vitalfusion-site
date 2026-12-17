@@ -117,7 +117,7 @@ Rules for ideas (write exactly 8):
 - cta: one of his real keywords when it fits the topic ("Comment BLUEPRINT and I'll send it"), otherwise a simple question or "Follow for more". Never invent a keyword or freebie.
 - why: one line on why this should work, tied to a number or trend.`;
 
-export async function writeAudit(stats: AuditStats, today: string): Promise<AuditResult> {
+export async function writeAudit(stats: AuditStats, today: string, watched = ""): Promise<AuditResult> {
   const research = await researchTrends(today);
   const g = (rows: AuditStats["byFormat"]) => rows.map((r) => `- ${r.label}: ${r.posts} posts, median ${r.medianViews} views, ${r.saveRate} saves and ${r.shareRate} shares per 1,000 views${r.avgWatch ? `, avg watch ${r.avgWatch}s` : ""}`).join("\n");
   const text = `Today: ${today}
@@ -139,6 +139,10 @@ ${postsForAi(stats)}
 
 RESEARCH NOTES ON WHAT'S TRENDING (from a web search just now${research.searched ? "" : "; the search was not available, so there are no reliable notes: write no trends"}):
 ${research.searched ? research.notes : "(none)"}
+
+STANDOUT RECENT POSTS FROM OTHER COACHES HE WATCHES (public numbers; "x their typical" compares each post with that coach's own usual views):
+${watched || "(none saved yet)"}
+Use these as a second source for trends and for 1 or 2 of the ideas: take the angle or format that is working, never the wording, and never mention the other coach in his content.
 
 Write the audit: summary (3 sentences, the headline first), working (3 to 5), not_working (2 to 4; action = what to change), trends (3 to 5 from the notes, with how he should use each; empty if no notes), client_needs (3 to 4 things his ideal client needs to hear right now; evidence = why now; action = the angle to take), and 8 ideas.`;
   const { data } = await askForJson({ system: SYSTEM, content: [{ type: "text", text }], output: OUTPUT, maxTokens: 12000, timeoutMs: 240_000, effort: "medium" });

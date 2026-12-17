@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { requireCoach } from "@/lib/auth";
-import { addManualLead, deleteManualLead, saveLead } from "@/lib/crm";
+import { aiConfigured, AiError } from "@/lib/ai";
+import { addManualLead, deleteManualLead, loadPeople, saveLead } from "@/lib/crm";
+import { draftLeadMessage, type LeadDraft } from "@/lib/lead-draft";
 import { isStatus } from "@/lib/crm-logic";
-import { isIsoDate } from "@/lib/dates";
+import { isIsoDate, todayIn } from "@/lib/dates";
 
 export type Result = { ok: true } | { ok: false; error: string };
 
@@ -69,4 +71,19 @@ export async function deleteLeadAction(id: string): Promise<Result> {
   await deleteManualLead(id);
   fresh();
   return { ok: true };
+}
+
+/** Writes Tyler's next message to this lead (DM/text and email versions). Nothing is sent: he copies it. */
+export async function draftLeadMessageAction(key: string, theySaid: string): Promise<{ ok: true; draft: LeadDraft } | { ok: false; error: string }> {
+  await requireCoach("/coach/crm");
+  if (!aiConfigured()) return { ok: false, error: "The Claude API key isn't set up in Vercel (ANTHROPIC_API_KEY)." };
+  const { people } = await loadPeople();
+  const person = people.find((p) => p.key === key);
+  if (!person) return { ok: false, error: "Couldn't find that lead. Refresh and try again." };
+  try {
+    return { ok: true, draft: await draftLeadMessage(person, todayIn(), String(theySaid ?? "").trim()) };
+  } catch (err) {
+    console.error("Lead draft failed", err);
+    return { ok: false, error: err instanceof AiError ? err.message : "Couldn't write it. Try again." };
+  }
 }

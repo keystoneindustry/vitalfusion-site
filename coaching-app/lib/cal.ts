@@ -105,3 +105,36 @@ export async function loadBookedEmails(): Promise<string[]> {
   }
   return [...out];
 }
+
+/** Pure: strategy sessions that have already happened (not cancelled), newest first. */
+export function toPastCalls(bookings: ApiBooking[], now: Date, sinceDays = 45): Call[] {
+  const from = now.getTime() - sinceDays * 86400000;
+  return bookings
+    .flatMap((b): Call[] => {
+      const start = b.start ?? b.startTime;
+      if (!start || Number.isNaN(Date.parse(start))) return [];
+      const t = Date.parse(start);
+      const status = (b.status ?? "").toLowerCase();
+      if (status === "cancelled" || status === "rejected" || t > now.getTime() || t < from) return [];
+      const title = (b.eventType?.title || b.title || "Call").split(/\s+between\s+/i)[0].trim() || "Call";
+      if (!/strateg/i.test(title)) return [];
+      const guest = (b.attendees ?? [])[0];
+      return [{ uid: String(b.uid ?? b.id ?? start), title, start: new Date(start).toISOString(), end: b.end ?? b.endTime ?? null, who: guest?.name?.trim() || guest?.email || "Someone", email: guest?.email?.toLowerCase() ?? null, timeZone: guest?.timeZone ?? null, link: null }];
+    })
+    .sort((a, b) => b.start.localeCompare(a.start));
+}
+
+/** Strategy sessions from the last `sinceDays` days, for marking how each one went. Empty without a key or on an error. */
+export async function loadPastStrategyCalls(now: Date = new Date(), sinceDays = 45): Promise<Call[]> {
+  const key = process.env.CAL_API_KEY;
+  if (!key) return [];
+  try {
+    const res = await fetch("https://api.cal.com/v2/bookings?status=past&take=100&sortStart=desc", { headers: { Authorization: `Bearer ${key}`, "cal-api-version": "2024-08-13" }, cache: "no-store" });
+    if (!res.ok) throw new Error(`Cal.com answered ${res.status}`);
+    const body = (await res.json()) as { data?: ApiBooking[] | { bookings?: ApiBooking[] } };
+    return toPastCalls(Array.isArray(body.data) ? body.data : (body.data?.bookings ?? []), now, sinceDays);
+  } catch (err) {
+    console.error("Cal.com past calls failed", err);
+    return [];
+  }
+}

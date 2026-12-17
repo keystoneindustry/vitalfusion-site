@@ -2,13 +2,17 @@ import { requireCoach } from "@/lib/auth";
 import { loadPeople } from "@/lib/crm";
 import { bySource, kindLabel, leadsByWeek } from "@/lib/crm-logic";
 import { addDays, formatDate, todayIn } from "@/lib/dates";
-import { loadAllRevenue, money } from "@/lib/revenue";
+import { money } from "@/lib/revenue";
+import { loadRevenueOnce } from "@/lib/clients-roster";
+import { callStats, loadOutcomes } from "@/lib/call-outcomes";
 import { db } from "@/lib/supabase";
-import { loadUpcomingCalls } from "@/lib/cal";
+import { loadPastStrategyCalls, loadUpcomingCalls } from "@/lib/cal";
 import { getSettings } from "@/lib/settings";
 import { AI_FEATURES } from "@/lib/ai-features";
 import CallSchedule from "../CallSchedule";
 import { Bars, Funnel, Meter, PageHead, Panel, pct, Stat, Stats } from "../ui";
+import GoalsForm from "./GoalsForm";
+import OutcomeButtons from "./OutcomeButtons";
 import PrecallForm from "./PrecallForm";
 
 export const metadata = { title: "Business · Vital Fusion" };
@@ -21,15 +25,20 @@ export default async function BusinessPage() {
   const today = todayIn();
   const monthStart = `${today.slice(0, 8)}01`;
   const lastMonthStart = `${addDays(monthStart, -1).slice(0, 8)}01`;
-  const [{ people, funnel }, ai, clients, signed, money_, schedule, settings] = await Promise.all([
+  const [{ people, funnel }, ai, clients, signed, money_, schedule, settings, pastCalls, outcomes] = await Promise.all([
     loadPeople(),
     db<AiRow[]>(`ai_usage?select=feature,cost_usd,created_at&created_at=gte.${lastMonthStart}T00:00:00Z&limit=20000`).catch(() => [] as AiRow[]),
     db<{ stage: string }[]>("clients?select=stage").catch(() => []),
     db<{ id: string }[]>("legal_requests?select=id&status=eq.signed").catch(() => []),
-    loadAllRevenue(),
+    loadRevenueOnce(),
     loadUpcomingCalls(),
     getSettings(),
+    loadPastStrategyCalls(),
+    loadOutcomes().catch(() => []),
   ]);
+  const outcomeOf = new Map(outcomes.map((o) => [o.booking_uid, o]));
+  const calls = callStats(pastCalls, outcomes);
+  const callDay = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" }).format(new Date(iso));
   const { revenue, stripe, commas } = money_;
   const connected = stripe === "ok" || commas === "ok";
   const now = revenue.months[revenue.months.length - 1];
@@ -199,6 +208,38 @@ export default async function BusinessPage() {
         </Panel>
       </div>
 
+      <Panel
+        title="Strategy call results"
+        meta={pastCalls.length ? `Last 45 days · ${calls.showRate === null ? "–" : `${calls.showRate}%`} showed · ${calls.closeRate === null ? "–" : `${calls.closeRate}%`} of those became clients` : undefined}
+        flush
+        foot={pastCalls.length ? `Mark each call after it happens. ${calls.unmarked ? `${calls.unmarked} still to mark. ` : ""}Show rate counts only calls you've marked.` : undefined}
+      >
+        {pastCalls.length === 0 ? (
+          <p className="c-empty" style={{ padding: "4px 18px 12px" }}>No strategy sessions in the last 45 days. Once one has happened, it shows here to mark.</p>
+        ) : (
+          <div className="c-table-wrap">
+            <table className="c-table">
+              <tbody>
+                {pastCalls.slice(0, 15).map((c) => {
+                  const o = outcomeOf.get(c.uid);
+                  return (
+                    <tr key={c.uid}>
+                      <td>
+                        <b>{c.who}</b>
+                        <small>{callDay(c.start)}</small>
+                      </td>
+                      <td className="num">
+                        <OutcomeButtons uid={c.uid} email={c.email} name={c.who} start={c.start} showed={o?.showed ?? null} closed={o?.closed ?? null} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
+
       <div className="c-grid c-grid-2">
         <CallSchedule result={schedule} limit={12} />
         <Panel
@@ -244,6 +285,10 @@ export default async function BusinessPage() {
           </div>
         </Panel>
       </div>
+
+      <Panel title="Goals and weekly summary" id="settings">
+        <GoalsForm revenue={settings.goal_revenue} clients={settings.goal_clients} leads={settings.goal_leads} weekly={settings.weekly_email !== "off"} />
+      </Panel>
 
       <Panel title="Strategy session reminder" id="precall" meta={settings.precall_video_url ? "On" : "Off until you add a video"}>
         <p className="c-foot" style={{ margin: "0 0 14px", maxWidth: "80ch" }}>

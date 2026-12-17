@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { STATUSES, type Person } from "@/lib/crm-logic";
 import { deleteLeadAction, saveLeadAction } from "./actions";
+import DraftMessage from "./DraftMessage";
 
 function when(iso: string): string {
   return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).format(new Date(iso));
@@ -152,6 +153,7 @@ export default function LeadCard({ p, reason, today, open = false }: { p: Person
           )}
           {msg && <span className="small muted">{msg}</span>}
         </div>
+        <DraftMessage personKey={p.key} email={p.email} phone={p.phone} />
         </div>
       </div>
     </details>

@@ -5,9 +5,12 @@ import { followUps, leadsByWeek, STATUSES } from "@/lib/crm-logic";
 import { addDays, daysBetween, formatDate, todayIn } from "@/lib/dates";
 import { listLegalRequests } from "@/lib/legal";
 import { followerHistory, latestSnapshot } from "@/lib/social";
-import { loadAllRevenue, money } from "@/lib/revenue";
+import { money } from "@/lib/revenue";
+import { loadRoster } from "@/lib/clients-roster";
+import { getSettings } from "@/lib/settings";
 import { loadUpcomingCalls } from "@/lib/cal";
 import CallSchedule from "./CallSchedule";
+import Goals from "./Goals";
 import { Bars, PageHead, Panel, Stat, Stats } from "./ui";
 
 export const metadata = { title: "Home · Vital Fusion" };
@@ -29,13 +32,14 @@ export default async function HomeBase() {
       return fallback;
     });
 
-  const [{ people, funnel }, legal, snap, history, money_, schedule] = await Promise.all([
+  const [{ people, funnel }, legal, snap, history, { roster, money: money_ }, schedule, settings] = await Promise.all([
     safe(loadPeople(), { people: [], funnel: [] }, "leads"),
     safe(listLegalRequests(), [], "legal"),
     safe(latestSnapshot(), null, "social"),
     safe(followerHistory(8), [], "followers"),
-    loadAllRevenue(),
+    loadRoster(),
     loadUpcomingCalls(),
+    safe(getSettings(), null, "settings"),
   ]);
   const revenue = money_.revenue;
   const anyRevenue = money_.stripe === "ok" || money_.commas === "ok";
@@ -49,9 +53,22 @@ export default async function HomeBase() {
     todos.push({ hot: d.priority === 0, title: `Follow up with ${d.person.name}`, note: d.reason, href: `/coach/crm?show=followup#lead-${d.person.key.replace(/[^a-z0-9]/gi, "-")}` });
   }
   if (due.length > 7) todos.push({ hot: false, title: `${due.length - 7} more to follow up with`, note: "See the full list in your CRM", href: "/coach/crm?show=followup" });
+  for (const x of roster.paymentsDue) {
+    const late = x.instalment.state === "late";
+    todos.push({ hot: late, gold: !late, title: `${x.client.name}: ${money(x.instalment.amount)} payment ${late ? "is late" : "due"}`, note: `${late ? "Was due" : "Due"} ${formatDate(x.instalment.due, false)} on their payment plan`, href: "/coach/roster" });
+  }
+  for (const c of roster.clients.filter((c) => c.paymentLate)) {
+    todos.push({ hot: true, title: `${c.name}: no monthly payment in 35+ days`, note: c.lastPaid ? `Last paid ${formatDate(c.lastPaid, false)}` : "No payment found", href: "/coach/roster" });
+  }
+  for (const c of roster.ending) {
+    todos.push({ hot: false, gold: true, title: `${c.name} finishes in ${c.daysLeft} day${c.daysLeft === 1 ? "" : "s"}`, note: `${c.progress} · talk about renewing`, href: "/coach/roster" });
+  }
   for (const l of stale) {
     todos.push({ hot: false, gold: true, title: `${l.full_name} hasn't signed their agreement`, note: `${l.opened_at ? "Opened it" : "Hasn't opened it"} · sent ${daysBetween(l.last_sent_at.slice(0, 10), today)} days ago`, href: "/coach/legal" });
   }
+
+  // Money and renewals first, then leads, then paperwork.
+  todos.sort((a, b) => Number(b.href === "/coach/roster") - Number(a.href === "/coach/roster"));
 
   const weekAgo = addDays(today, -7);
   const twoWeeksAgo = addDays(today, -14);
@@ -66,6 +83,12 @@ export default async function HomeBase() {
   const revDiff = revenue.thisMonth - revenue.lastMonth;
   const weeks = leadsByWeek(funnel, today, 8);
   const pipeline = STATUSES.map((s) => ({ ...s, n: people.filter((p) => p.status === s.value).length }));
+  const monthStart = `${today.slice(0, 8)}01`;
+  const goalRows = [
+    { label: "Revenue", value: revenue.thisMonth, goal: Number(settings?.goal_revenue) || 0, money: true },
+    { label: "New clients", value: legal.filter((l) => l.status === "signed" && (l.signed_at ?? "").slice(0, 10) >= monthStart).length, goal: Number(settings?.goal_clients) || 0 },
+    { label: "New leads", value: people.filter((p) => p.firstSeen.slice(0, 10) >= monthStart).length, goal: Number(settings?.goal_leads) || 0 },
+  ];
   const vs = (n: number) => (n === 0 ? "Same as the week before" : `${n > 0 ? "+" : ""}${n} vs the week before`);
 
   return (
@@ -90,6 +113,8 @@ export default async function HomeBase() {
           tone={followerChange === null ? undefined : followerChange >= 0 ? "up" : "down"}
         />
       </Stats>
+
+      <Goals rows={goalRows} today={today} />
 
       <div className="c-grid c-grid-32">
         <Panel title="Do today" count={todos.length} flush>

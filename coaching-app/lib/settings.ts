@@ -1,6 +1,6 @@
 import { db } from "./supabase";
 
-export const SETTING_KEYS = ["welcome_video_url", "kickoff_link", "checkin_link", "default_weighin_days", "default_photo_every_weeks", "checkin_email", "precall_video_url"] as const;
+export const SETTING_KEYS = ["welcome_video_url", "kickoff_link", "checkin_link", "default_weighin_days", "default_photo_every_weeks", "checkin_email", "precall_video_url", "goal_revenue", "goal_clients", "goal_leads", "watch_handles", "weekly_email"] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
 const DEFAULTS: Record<SettingKey, string> = {
@@ -11,6 +11,12 @@ const DEFAULTS: Record<SettingKey, string> = {
   default_photo_every_weeks: "1",
   checkin_email: "tyler@vitalfusioncoaching.com",
   precall_video_url: "",
+  // Monthly goals (empty = not set), the Instagram handles to watch (one per line), and the Monday summary email.
+  goal_revenue: "",
+  goal_clients: "",
+  goal_leads: "",
+  watch_handles: "",
+  weekly_email: "on",
 };
 
 export async function getSettings(): Promise<Record<SettingKey, string>> {

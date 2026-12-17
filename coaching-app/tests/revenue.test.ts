@@ -13,7 +13,7 @@ const commas = commasPayments([
   { id: 3, transaction_date: "not a date", amount: 50 },
 ]);
 assert.equal(commas.length, 2);
-assert.deepEqual(commas[0], { id: "commas-1", source: "commas", amount: 1, created: at("2026-12-09T00:22:20Z"), who: "John doe", what: "Studio Access" });
+assert.deepEqual(commas[0], { id: "commas-1", source: "commas", amount: 1, created: at("2026-12-09T00:22:20Z"), who: "John doe", what: "Studio Access", email: "j@x.co" });
 assert.equal(commas[1].amount, 500);
 assert.equal(commas[1].who, "amy@x.co");
 assert.equal(commas[1].what, "Coaching");

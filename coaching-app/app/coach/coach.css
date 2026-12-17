@@ -353,3 +353,50 @@ td > .c-cap { display: inline-block; }
 .c-script { white-space: pre-line; }
 @media (min-width: 1000px) { .c-idea-body { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; } }
 @media (max-width: 899px) { .c-idea > summary { flex-wrap: wrap; } .c-idea > summary .c-lead-tags { width: 100%; justify-content: flex-start; padding-left: 40px; } }
+
+/* ───────── Clients ───────── */
+.c-history li.is-paid::before { background: var(--c-good); }
+.c-history li.is-late::before { background: var(--c-bad); }
+.c-history li.is-late small { color: var(--c-bad); }
+.c-history li.is-due::before { background: var(--c-gold); }
+.c-history li.is-due small { color: var(--c-gold); }
+.c-history li.is-upcoming::before { background: var(--c-line-2); }
+@media (min-width: 1000px) {
+  .c-client-head, .c-client > summary { grid-template-columns: minmax(170px, 1.4fr) 90px minmax(130px, 1fr) minmax(130px, 1fr) minmax(120px, 1fr) 290px; }
+}
+
+/* ───────── Goals ───────── */
+.c-goals { display: grid; gap: 16px; }
+@media (min-width: 900px) { .c-goals { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; } }
+.c-goal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.c-goal-top b { font-size: 20px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.c-goal-top b small { font-size: 13px; font-weight: 500; color: var(--c-muted); letter-spacing: 0; }
+.c-goal-top span { font-size: 12.5px; font-weight: 600; color: var(--c-muted); }
+.c-goal-bar { position: relative; height: 8px; margin: 8px 0 6px; border-radius: 99px; background: var(--c-line); }
+.c-goal-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--c-accent); }
+.c-goal-bar.is-done i { background: var(--c-good); }
+.c-goal-bar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--c-gold); border-radius: 2px; }
+.c-goal-note { font-size: 13px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
+.c-goal-note.is-behind { color: var(--c-warn); }
+.c-goal-note.is-ahead { color: var(--c-good); }
+
+/* ───────── Call results ───────── */
+.c-outcome { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.c-outcome button { padding: 4px 10px; border-radius: 99px; border: 1px solid var(--c-line-2); background: transparent; color: var(--c-text-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.c-outcome button:hover { border-color: var(--c-accent); color: var(--c-text); }
+.c-outcome button[aria-pressed="true"] { background: var(--c-accent-soft); border-color: rgba(106, 159, 198, 0.55); color: #fff; }
+.c-outcome button.is-yes[aria-pressed="true"] { background: rgba(98, 211, 148, 0.14); border-color: #1f4a33; color: var(--c-good); }
+.c-outcome button.is-no[aria-pressed="true"] { background: rgba(242, 139, 139, 0.12); border-color: #5a2a2e; color: var(--c-bad); }
+.c-outcome button:disabled { opacity: 0.6; }
+
+/* ───────── CRM message drafts ───────── */
+.c-draft { margin-top: 14px; padding: 14px; border: 1px solid var(--c-line-2); border-radius: 12px; background: var(--c-bg); }
+.c-draft h4 { margin: 14px 0 6px; font-size: 12px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-muted); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.c-draft h4:first-child { margin-top: 0; }
+.c-draft p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--c-text); white-space: pre-line; }
+.c-draft p.c-read { color: var(--c-text-2); font-size: 13.5px; }
+.c-form-3 { display: grid; gap: 0 16px; }
+@media (min-width: 700px) { .c-form-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 720px; } }
+.c-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 14.5px; color: var(--c-text); }
+.coach-shell .c-check input { width: 18px; height: 18px; margin-top: 2px; padding: 0; flex: none; accent-color: var(--c-accent); }
+.c-check small { display: block; color: var(--c-muted); font-size: 13px; }
