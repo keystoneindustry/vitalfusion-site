@@ -4,13 +4,14 @@ import { useState, useTransition } from "react";
 import { STATUSES, type Person } from "@/lib/crm-logic";
 import { deleteLeadAction, saveLeadAction } from "./actions";
 import DraftMessage from "./DraftMessage";
+import type { LeadScore } from "@/lib/lead-score";
 
 function when(iso: string): string {
   return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).format(new Date(iso));
 }
 
 /** One lead: a table row on a computer (a compact row on a phone); click to open their history and your notes. */
-export default function LeadCard({ p, reason, today, open = false }: { p: Person; reason?: string; today?: string; open?: boolean }) {
+export default function LeadCard({ p, reason, today, open = false, score = null }: { p: Person; reason?: string; today?: string; open?: boolean; score?: LeadScore | null }) {
   const [status, setStatus] = useState<string>(p.status);
   const [notes, setNotes] = useState(p.notes ?? "");
   const [followUp, setFollowUp] = useState(p.followUpOn ?? "");
@@ -44,7 +45,11 @@ export default function LeadCard({ p, reason, today, open = false }: { p: Person
         <span className={`c-lead-col${dueNow ? " is-due" : ""}`}>{p.followUpOn ? when(`${p.followUpOn}T12:00:00Z`) : "–"}</span>
         <span className="c-lead-col">{p.lastContactedAt ? when(p.lastContactedAt) : "–"}</span>
         <span className="c-lead-tags">
-          {p.rating === "Hot" && <span className="c-tag is-plain is-hot">Hot</span>}
+          {score && score.level !== "cool" && (
+            <span className={`c-tag is-plain ${score.level === "hot" ? "is-hot" : "s-contacted"}`} title={score.reasons.join(" · ")}>
+              {score.level === "hot" ? "Hot" : "Warm"} {score.score}
+            </span>
+          )}
           {p.applied && p.status !== "client" && <span className="c-tag is-plain">Applied</span>}
           <span className={`c-tag s-${p.status}`}>{STATUSES.find((s) => s.value === p.status)?.label}</span>
         </span>
@@ -102,6 +107,12 @@ export default function LeadCard({ p, reason, today, open = false }: { p: Person
                   </li>
                 ))}
               </ul>
+            </>
+          )}
+          {score && (
+            <>
+              <h3 style={{ marginTop: 14 }}>Lead score: {score.score} of 100</h3>
+              <p className="small muted" style={{ margin: 0 }}>{score.reasons.length ? score.reasons.join(" · ") : "Nothing to go on yet."}</p>
             </>
           )}
           {p.autoClient && <p className="small muted" style={{ margin: "8px 0 0" }}>Marked Client automatically because they signed an agreement.</p>}

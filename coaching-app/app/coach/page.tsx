@@ -8,6 +8,10 @@ import { followerHistory, latestSnapshot } from "@/lib/social";
 import { money } from "@/lib/revenue";
 import { loadRoster } from "@/lib/clients-roster";
 import { getSettings } from "@/lib/settings";
+import { scoreLead } from "@/lib/lead-score";
+import { healthProblems } from "@/lib/health";
+import { loadHealth } from "@/lib/health-load";
+import Health from "./Health";
 import { loadUpcomingCalls } from "@/lib/cal";
 import CallSchedule from "./CallSchedule";
 import Goals from "./Goals";
@@ -43,14 +47,19 @@ export default async function HomeBase() {
   ]);
   const revenue = money_.revenue;
   const anyRevenue = money_.stripe === "ok" || money_.commas === "ok";
-  const due = followUps(people, today);
+  // Applications and follow-ups you set come first; the rest are ordered by how likely they are to buy.
+  const due = followUps(people, today)
+    .map((d) => ({ ...d, score: scoreLead(d.person, today)?.score ?? 0 }))
+    .sort((a, b) => Math.min(a.priority, 2) - Math.min(b.priority, 2) || b.score - a.score);
+  const health = await loadHealth({ money: money_, schedule, snapshotAt: snap?.fetched_at ?? null, settings });
+  const problems = healthProblems(health);
   const waiting = legal.filter((l) => l.status === "sent");
   const stale = waiting.filter((l) => daysBetween(l.last_sent_at.slice(0, 10), today) >= 2);
 
   // Today's list, most important first.
   const todos: Todo[] = [];
   for (const d of due.slice(0, 7)) {
-    todos.push({ hot: d.priority === 0, title: `Follow up with ${d.person.name}`, note: d.reason, href: `/coach/crm?show=followup#lead-${d.person.key.replace(/[^a-z0-9]/gi, "-")}` });
+    todos.push({ hot: d.priority === 0, title: `Follow up with ${d.person.name}`, note: d.score >= 28 ? `${d.reason} · score ${d.score}` : d.reason, href: `/coach/crm?show=followup#lead-${d.person.key.replace(/[^a-z0-9]/gi, "-")}` });
   }
   if (due.length > 7) todos.push({ hot: false, title: `${due.length - 7} more to follow up with`, note: "See the full list in your CRM", href: "/coach/crm?show=followup" });
   for (const x of roster.paymentsDue) {
@@ -114,6 +123,13 @@ export default async function HomeBase() {
         />
       </Stats>
 
+      {problems.length > 0 && (
+        <p className="notice notice-warn">
+          {problems.length === 1 ? `${problems[0].name} needs a look: ${problems[0].detail}` : `${problems.length} connections need a look: ${problems.map((p) => p.name).join(", ")}.`}{" "}
+          <Link href="#health">See details</Link>
+        </p>
+      )}
+
       <Goals rows={goalRows} today={today} />
 
       <div className="c-grid c-grid-32">
@@ -166,6 +182,8 @@ export default async function HomeBase() {
           </ul>
         </Panel>
       </div>
+
+      <Health rows={health} />
     </>
   );
 }

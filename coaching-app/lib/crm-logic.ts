@@ -181,7 +181,7 @@ export function followUps(people: Person[], today: string): FollowUp[] {
       const recent = p.activities.filter((a) => ago(a.at) <= 14);
       const kinds = new Set(recent.map((a) => a.kind));
       if (p.rating === "Hot" && ago(p.lastSeen) <= 7) {
-        out.push({ person: p, priority: 2, reason: `Hot lead from the macro calculator${p.goal ? ` (${p.goal.toLowerCase()})` : ""}` });
+        out.push({ person: p, priority: 2, reason: `Hot lead from the Nutrition Plan Calculator${p.goal ? ` (${p.goal.toLowerCase()})` : ""}` });
       } else if (kinds.size >= 2) {
         out.push({ person: p, priority: 3, reason: `Grabbed ${kinds.size} freebies in the last two weeks` });
       }

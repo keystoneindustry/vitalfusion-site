@@ -2,7 +2,8 @@ import { requireCoach } from "@/lib/auth";
 import { loadRoster } from "@/lib/clients-roster";
 import { daysBetween, formatDate, timeAgo, todayIn } from "@/lib/dates";
 import { money } from "@/lib/revenue";
-import { PageHead, Panel, Stat, Stats } from "../ui";
+import { moneyComing } from "@/lib/roster";
+import { Bars, PageHead, Panel, Stat, Stats } from "../ui";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { coachingSummary } from "@/lib/client-input";
@@ -21,6 +22,9 @@ export default async function RosterPage() {
   const waiting = legal.filter((l) => l.status === "sent");
   const docs = new Map(legal.map((l) => [l.id, { pdf: l.status === "signed" && Boolean(l.pdf_path), drive: l.drive_folder_url ?? null }]));
   const today = todayIn();
+  const driveOn = driveConfigured();
+  const coming = moneyComing(roster, today);
+  const anyComing = coming.owed > 0 || coming.months.some((m) => m.total > 0);
   const current = roster.clients.filter((c) => c.status !== "ended");
   const ended = roster.clients.filter((c) => c.status === "ended");
   const late = roster.clients.filter((c) => (c.plan?.behind ?? 0) > 0 || c.paymentLate);
@@ -74,7 +78,7 @@ export default async function RosterPage() {
           </ul>
         </Panel>
       )}
-      {!driveConfigured() && <p className="notice notice-warn">Google Drive isn't connected yet, so client folders aren't being made. Agreements still send and sign as normal.</p>}
+      {!driveOn && <p className="notice notice-warn">Google Drive isn't connected yet, so client folders aren't being made. Agreements still send and sign as normal.</p>}
 
       {noMoney && <p className="notice notice-warn">Payments couldn't be read from Stripe or Commas, so "paid" amounts are empty.</p>}
 
@@ -93,7 +97,7 @@ export default async function RosterPage() {
             <span>Status</span>
           </div>
           {current.map((c) => (
-            <ClientRow key={`${c.id}-${c.note ?? ""}-${c.end ?? ""}-${c.start}-${c.billing}-${c.weeks ?? ""}-${c.name}`} c={c} pdf={docs.get(c.id)?.pdf ?? false} drive={docs.get(c.id)?.drive ?? null} />
+            <ClientRow key={`${c.id}-${c.note ?? ""}-${c.end ?? ""}-${c.start}-${c.billing}-${c.weeks ?? ""}-${c.name}`} c={c} pdf={docs.get(c.id)?.pdf ?? false} driveOn={driveOn} />
           ))}
         </div>
       )}
@@ -101,6 +105,56 @@ export default async function RosterPage() {
         Clients come from signed agreements, plus anyone you add. Payments are matched by email, or by the full name on the payment, so a client who pays under a different name
         shows $0 here and their payment appears under "Paid, not on your client list".
       </p>
+
+      {anyComing && (
+        <>
+          <h2 className="c-section-title" id="money">Money coming in</h2>
+          <Stats>
+            <Stat label="Still owed on payment plans" value={money(coming.owed)} note={`${coming.upcoming.length} payment${coming.upcoming.length === 1 ? "" : "s"} left`} />
+            <Stat label="Late right now" value={money(coming.late)} warn={coming.late > 0} note={coming.late > 0 ? "Past its due date" : "Nothing late"} />
+            <Stat label={`Expected in ${coming.months[0].label}`} value={money(coming.months[0].total)} note="Still to come this month" />
+            <Stat label={`Expected in ${coming.months[1].label}`} value={money(coming.months[1].total)} note={`${money(coming.months[1].plans)} plans · ${money(coming.months[1].monthly)} monthly`} />
+          </Stats>
+          <div className="c-grid c-grid-2">
+            <Panel title="Next 6 months" foot="Blue is payment-plan payments falling due (late ones count in this month). Gold is what your monthly clients pay, for as long as they stay. Paid-in-full clients add nothing here: that money is already in.">
+              <Bars data={coming.months.map((m) => ({ label: m.label, value: m.plans, b: m.monthly, show: money(Math.round(m.total)) }))} height={190} />
+              <p className="c-legend">
+                <span>
+                  <i /> Payment plans
+                </span>
+                <span>
+                  <i className="is-b" /> Monthly clients
+                </span>
+              </p>
+            </Panel>
+            <Panel title="Next payments due" count={coming.upcoming.length} flush>
+              {coming.upcoming.length === 0 ? (
+                <p className="c-empty" style={{ padding: "4px 18px 12px" }}>No payment-plan payments outstanding.</p>
+              ) : (
+                <div className="c-table-wrap">
+                  <table className="c-table">
+                    <tbody>
+                      {coming.upcoming.slice(0, 8).map((u, i) => (
+                        <tr key={i}>
+                          <td>
+                            <b>{u.name}</b>
+                            <small>{u.down ? "Money down" : "Monthly payment"}</small>
+                          </td>
+                          <td className={u.state === "late" ? "c-down" : u.state === "due" ? "c-up" : "c-dim"} style={{ whiteSpace: "nowrap" }}>
+                            {u.state === "late" ? "Late · was due " : "Due "}
+                            {formatDate(u.due, u.due.slice(0, 4) !== today.slice(0, 4))}
+                          </td>
+                          <td className="num is-strong">{money(u.amount)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Panel>
+          </div>
+        </>
+      )}
 
       {roster.unmatched.length > 0 && (
         <Panel title="Paid, not on your client list" count={roster.unmatched.length} flush foot="Payments in the last 60 days that don't match anyone on your client list. Usually someone to add as a client, or a client who paid under another name.">
@@ -133,7 +187,7 @@ export default async function RosterPage() {
           <h2 className="c-section-title">Past clients</h2>
           <div className="c-leads">
             {ended.map((c) => (
-              <ClientRow key={`${c.id}-${c.note ?? ""}-${c.end ?? ""}-${c.start}-${c.billing}-${c.weeks ?? ""}-${c.name}`} c={c} pdf={docs.get(c.id)?.pdf ?? false} drive={docs.get(c.id)?.drive ?? null} />
+              <ClientRow key={`${c.id}-${c.note ?? ""}-${c.end ?? ""}-${c.start}-${c.billing}-${c.weeks ?? ""}-${c.name}`} c={c} pdf={docs.get(c.id)?.pdf ?? false} driveOn={driveOn} />
             ))}
           </div>
         </>

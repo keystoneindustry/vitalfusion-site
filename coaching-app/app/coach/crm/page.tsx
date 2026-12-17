@@ -3,13 +3,14 @@ import { requireCoach } from "@/lib/auth";
 import { loadPeople } from "@/lib/crm";
 import { followUps, STATUSES, type Person } from "@/lib/crm-logic";
 import { addDays, todayIn } from "@/lib/dates";
+import { rankLeads, scoreLead } from "@/lib/lead-score";
 import { PageHead, Stat, Stats } from "../ui";
 import AddLead from "./AddLead";
 import LeadCard from "./LeadCard";
 
 export const metadata = { title: "CRM · Vital Fusion" };
 
-const FILTERS = [{ value: "followup", label: "Follow up today" }, { value: "all", label: "Everyone" }, ...STATUSES.map((s) => ({ value: s.value as string, label: s.label as string }))];
+const FILTERS = [{ value: "followup", label: "Follow up today" }, { value: "best", label: "Best leads" }, { value: "all", label: "Everyone" }, ...STATUSES.map((s) => ({ value: s.value as string, label: s.label as string }))];
 
 /** Every lead from the website (applications, calculator, meal plan, grocery list, blueprint) plus ones added by hand. */
 export default async function CrmPage({ searchParams }: { searchParams: Promise<{ show?: string; q?: string }> }) {
@@ -22,12 +23,13 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
   const show = FILTERS.some((f) => f.value === sp.show) ? sp.show! : due.length ? "followup" : "all";
   const query = (sp.q ?? "").trim().toLowerCase().slice(0, 80);
 
-  let list: Person[] = show === "followup" ? due.map((d) => d.person) : show === "all" ? people : people.filter((p) => p.status === show);
+  const ranked = rankLeads(people, today);
+  let list: Person[] = show === "followup" ? due.map((d) => d.person) : show === "best" ? ranked.map((r) => r.person) : show === "all" ? people : people.filter((p) => p.status === show);
   if (query) list = people.filter((p) => `${p.name} ${p.email ?? ""} ${p.instagram ?? ""}`.toLowerCase().includes(query));
 
   const weekAgo = addDays(today, -7);
   const leads = people.filter((p) => p.status !== "client" && p.status !== "not_fit");
-  const count = (v: string) => (v === "followup" ? due.length : v === "all" ? people.length : people.filter((p) => p.status === v).length);
+  const count = (v: string) => (v === "followup" ? due.length : v === "best" ? ranked.filter((r) => r.score.level !== "cool").length : v === "all" ? people.length : people.filter((p) => p.status === v).length);
 
   return (
     <>
@@ -36,7 +38,7 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
       <Stats>
         <Stat label="To follow up today" value={due.length} warn={due.length > 0} href="/coach/crm?show=followup" />
         <Stat label="New this week" value={people.filter((p) => p.firstSeen.slice(0, 10) >= weekAgo).length} />
-        <Stat label="Open leads" value={leads.length} note="Not a client, not ruled out" />
+        <Stat label="Hot leads" value={ranked.filter((r) => r.score.level === "hot").length} note={`${ranked.filter((r) => r.score.level === "warm").length} warm · ${leads.length} open in total`} href="/coach/crm?show=best" />
         <Stat label="Became clients" value={people.filter((p) => p.status === "client").length} href="/coach/crm?show=client" />
       </Stats>
 
@@ -77,7 +79,7 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
             <span>Status</span>
           </div>
           {list.slice(0, 150).map((p) => (
-            <LeadCard key={`${p.key}-${p.status}-${p.followUpOn ?? ""}-${p.lastContactedAt ?? ""}`} p={p} today={today} reason={show === "followup" && !query ? reasons.get(p.key) : undefined} open={Boolean(query) && list.length === 1} />
+            <LeadCard key={`${p.key}-${p.status}-${p.followUpOn ?? ""}-${p.lastContactedAt ?? ""}`} p={p} today={today} reason={show === "followup" && !query ? reasons.get(p.key) : undefined} open={Boolean(query) && list.length === 1} score={scoreLead(p, today)} />
           ))}
         </div>
       )}

@@ -2,8 +2,8 @@
 
 The coach portal makes a folder for each new client inside your Google Drive "Clients" folder and saves their
 signed agreement PDF there. It does this through a small script that runs under your own Google account, the same
-kind you use for the calculator's Google Sheet. The script can only do two things: make a folder inside "Clients",
-and save a PDF into one of those folders.
+kind you use for the calculator's Google Sheet. The script can only do three things: make a folder inside "Clients",
+save a PDF into one of those folders, and list the files in one (so the portal can show a client's documents).
 
 ## The script
 
@@ -40,6 +40,23 @@ function doPost(e) {
       var file = target.createFile(blob);
       return out({ ok: true, id: file.getId(), url: file.getUrl() });
     }
+    if (body.action === 'ping') return out({ ok: true });
+
+    if (body.action === 'list') {
+      var dir = DriveApp.getFolderById(String(body.folderId));
+      var up = dir.getParents();
+      var ours = false;
+      while (up.hasNext()) if (up.next().getId() === clients.getId()) ours = true;
+      if (!ours) return out({ ok: false, error: 'That folder is not inside Clients' });
+      var files = [];
+      var it = dir.getFiles();
+      while (it.hasNext() && files.length < 50) {
+        var f = it.next();
+        files.push({ name: f.getName(), url: f.getUrl(), type: f.getMimeType(), updated: f.getLastUpdated().toISOString() });
+      }
+      files.sort(function (a, b) { return a.updated < b.updated ? 1 : -1; });
+      return out({ ok: true, files: files });
+    }
     return out({ ok: false, error: 'Unknown action' });
   } catch (err) {
     return out({ ok: false, error: String(err) });
@@ -58,3 +75,8 @@ Project `vitalfusion-app` → Settings → Environment Variables (Production):
 - `DRIVE_WEBHOOK_SECRET`: the same password as the script's `SECRET`
 
 Then redeploy. Code: `lib/drive.ts`.
+
+## Updating the script later
+
+Paste the new version over the old one, save, then Deploy → Manage deployments → pencil icon → Version: New version →
+Deploy. The Web app URL stays the same, so nothing changes in Vercel.

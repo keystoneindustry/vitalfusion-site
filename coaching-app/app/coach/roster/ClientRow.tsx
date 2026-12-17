@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import type { RosterClient } from "@/lib/roster";
 import { removeClientAction, saveClientAction } from "./actions";
+import ClientDocs from "./ClientDocs";
 
 const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n % 1 === 0 ? 0 : 2 }).format(n);
 const short = (iso: string | null) => (iso ? new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso.slice(0, 10)}T12:00:00Z`)) : "–");
@@ -11,10 +12,11 @@ const STATUS_CLASS = { active: "is-on", ending: "s-contacted", upcoming: "s-new"
 const STATE = { paid: "Paid", due: "Due this week", late: "Late", upcoming: "Coming up" } as const;
 
 /** One client: a row on a computer; click to open payments, their plan, and to change their details. */
-export default function ClientRow({ c, pdf = false, drive = null }: { c: RosterClient; pdf?: boolean; drive?: string | null }) {
+export default function ClientRow({ c, pdf = false, driveOn = false }: { c: RosterClient; pdf?: boolean; driveOn?: boolean }) {
   const [f, setF] = useState({ name: c.name, email: c.email, phone: c.phone ?? "", billing: c.billing as string, start: c.start, weeks: c.weeks ? String(c.weeks) : "12", end: c.billing === "package" ? (c.end ?? "") : "", endedOn: c.billing === "monthly" ? (c.end ?? "") : "", note: c.note ?? "" });
   const [msg, setMsg] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [opened, setOpened] = useState(false);
   const [pending, start] = useTransition();
   const set = (patch: Partial<typeof f>) => setF((old) => ({ ...old, ...patch }));
   // Changing the start or the length moves the end date with it; the end date can still be typed over.
@@ -29,7 +31,7 @@ export default function ClientRow({ c, pdf = false, drive = null }: { c: RosterC
   const flag = c.plan && c.plan.behind > 0 ? `${usd(c.plan.behind)} late` : c.paymentLate ? "No payment in 35+ days" : c.plan?.next?.state === "due" ? `${usd(c.plan.next.amount)} due ${short(c.plan.next.due)}` : null;
 
   return (
-    <details className="c-lead c-client">
+    <details className="c-lead c-client" onToggle={(e) => e.currentTarget.open && setOpened(true)}>
       <summary>
         <span className="c-lead-name">
           <b>{c.name}</b>
@@ -70,20 +72,14 @@ export default function ClientRow({ c, pdf = false, drive = null }: { c: RosterC
               {c.end ? short(c.end) : "Ongoing (monthly)"}
             </span>
           </p>
-          {(pdf || drive) && (
+          {pdf && (
             <p className="c-lead-actions" style={{ margin: "0 0 14px" }}>
-              {pdf && (
-                <a className="btn btn-ghost btn-sm" href={`/coach/legal/${c.id}/pdf`} target="_blank" rel="noopener noreferrer">
-                  Signed agreement (PDF)
-                </a>
-              )}
-              {drive && (
-                <a className="btn btn-ghost btn-sm" href={drive} target="_blank" rel="noopener noreferrer">
-                  Google Drive folder
-                </a>
-              )}
+              <a className="btn btn-ghost btn-sm" href={`/coach/legal/${c.id}/pdf`} target="_blank" rel="noopener noreferrer">
+                Signed agreement (PDF)
+              </a>
             </p>
           )}
+          {driveOn && <ClientDocs id={c.id} manual={c.manual} open={opened} />}
           {c.plan && (
             <>
               <h3>Payment plan</h3>

@@ -156,10 +156,48 @@ export function buildRoster(signed: RosterInput[], notes: RosterNote[], pays: Pa
     clients,
     active: current.length,
     ending: clients.filter((c) => c.status === "ending"),
-    paymentsDue: current.flatMap((c) => (c.plan?.schedule ?? []).filter((s) => s.state === "due" || s.state === "late").map((instalment) => ({ client: c, instalment }))).sort((a, b) => a.instalment.due.localeCompare(b.instalment.due)),
+    // Payment plans can outlast the coaching, so finished clients with payments left are still chased.
+    paymentsDue: clients.filter((c) => c.status !== "upcoming").flatMap((c) => (c.plan?.schedule ?? []).filter((s) => s.state === "due" || s.state === "late").map((instalment) => ({ client: c, instalment }))).sort((a, b) => a.instalment.due.localeCompare(b.instalment.due)),
     unmatched: pays.filter((p) => p.amount > 0 && !matched.has(p.id) && day(p.created) >= cutoff).sort((a, b) => b.created - a.created).slice(0, 12),
     monthlyRecurring: Math.round(current.filter((c) => c.billing === "monthly" && !c.paymentLate).reduce((s, c) => s + (c.payments[0]?.amount ?? 0), 0) * 100) / 100,
   };
+}
+
+export type ComingMonth = { month: string; label: string; plans: number; monthly: number; total: number };
+export type MoneyComing = {
+  /** Plan payments already past due. */
+  late: number;
+  /** Everything still owed on payment plans, late included. */
+  owed: number;
+  /** The next `months` calendar months, this month first: plan payments falling due plus what monthly clients pay. */
+  months: ComingMonth[];
+  /** Every unpaid plan payment, soonest first. */
+  upcoming: { name: string; clientId: string; due: string; amount: number; state: Instalment["state"]; down: boolean }[];
+};
+
+/**
+ * Money still to come in (pure): unpaid payment-plan instalments by month, plus the expected monthly-client income
+ * (their latest payment each, for as long as they haven't cancelled). Paid-in-full packages add nothing: that money is in.
+ */
+export function moneyComing(r: Roster, today: string, months = 6): MoneyComing {
+  const upcoming = r.clients
+    .flatMap((c) => (c.plan?.schedule ?? []).filter((s) => s.state !== "paid").map((s) => ({ name: c.name, clientId: c.id, due: s.due, amount: s.amount, state: s.state, down: Boolean(s.down) })))
+    .sort((a, b) => a.due.localeCompare(b.due));
+  const [y, m] = today.split("-").map(Number);
+  const keys = Array.from({ length: months }, (_, i) => {
+    const d = new Date(Date.UTC(y, m - 1 + i, 1));
+    return d.toISOString().slice(0, 7);
+  });
+  const monthlyClients = r.clients.filter((c) => c.billing === "monthly" && (c.status === "active" || c.status === "ending") && !c.paymentLate && c.payments[0]);
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const out: ComingMonth[] = keys.map((k, i) => {
+    // Late payments are counted in the current month: that's when they'd be collected.
+    const plans = upcoming.filter((u) => (i === 0 ? u.due.slice(0, 7) <= k : u.due.slice(0, 7) === k)).reduce((s, u) => s + u.amount, 0);
+    // A monthly client counts for a month unless they've already paid in it (this month) or their last day comes before it.
+    const monthly = monthlyClients.filter((c) => (!c.end || c.end.slice(0, 7) >= k) && !(i === 0 && c.lastPaid && c.lastPaid.slice(0, 7) === k)).reduce((s, c) => s + c.payments[0].amount, 0);
+    return { month: k, label: new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(new Date(`${k}-15T12:00:00Z`)), plans: round(plans), monthly: round(monthly), total: round(plans + monthly) };
+  });
+  return { late: round(upcoming.filter((u) => u.state === "late").reduce((s, u) => s + u.amount, 0)), owed: round(upcoming.reduce((s, u) => s + u.amount, 0)), months: out, upcoming };
 }
 
 /** Where a number stands against a monthly goal, and whether it's on pace for the day of the month. */

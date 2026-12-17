@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { requireCoach } from "@/lib/auth";
-import { deleteManualClient, saveRosterNote, updateManualClient, type TermPatch } from "@/lib/clients-roster";
+import { deleteManualClient, getManualClient, setManualFolder, saveRosterNote, updateManualClient, type TermPatch } from "@/lib/clients-roster";
 import { endDateFromWeeks, isIsoDate } from "@/lib/dates";
-import { listLegalRequests } from "@/lib/legal";
+import { getLegalRequest, listLegalRequests, updateLegalRequest } from "@/lib/legal";
+import { createClientFolder, driveConfigured, listFolder, type DriveFile } from "@/lib/drive";
 
 type Result = { ok: true } | { ok: false; error: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -77,4 +78,37 @@ export async function removeClientAction(id: string, manual: boolean): Promise<R
   }
   fresh();
   return { ok: true };
+}
+
+export type DocsResult = { ok: true; folderUrl: string | null; files: DriveFile[] } | { ok: false; error: string; noFolder?: boolean };
+
+/**
+ * What's in this client's Google Drive folder. With `create`, a client who has no folder linked yet gets one
+ * (or is linked to the folder that already carries their exact name).
+ */
+export async function clientDocsAction(id: string, manual: boolean, create = false): Promise<DocsResult> {
+  await requireCoach("/coach/roster");
+  if (!UUID.test(id)) return { ok: false, error: "Couldn't find that client." };
+  if (!driveConfigured()) return { ok: false, error: "Google Drive isn't connected." };
+  try {
+    const row = manual ? await getManualClient(id) : await getLegalRequest(id);
+    if (!row) return { ok: false, error: "Couldn't find that client." };
+    let folderId = row.drive_folder_id ?? null;
+    let folderUrl = row.drive_folder_url ?? null;
+    if (!folderId) {
+      if (!create) return { ok: false, noFolder: true, error: "No Drive folder linked yet." };
+      const folder = await createClientFolder(row.full_name);
+      if (!folder) return { ok: false, error: "Couldn't make the folder." };
+      if (manual) await setManualFolder(id, folder);
+      else await updateLegalRequest(id, { drive_folder_id: folder.id, drive_folder_url: folder.url });
+      folderId = folder.id;
+      folderUrl = folder.url;
+    }
+    return { ok: true, folderUrl, files: (await listFolder(folderId)) ?? [] };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "";
+    console.error("Client docs failed", err);
+    if (/Unknown action/i.test(message)) return { ok: false, error: "Your Drive script is the older version, which can't list files yet. Update it with the new script and the documents will show here." };
+    return { ok: false, error: "Couldn't read their Drive folder just now." };
+  }
 }

@@ -8,7 +8,17 @@ import { db, q } from "./supabase";
 
 export type TermPatch = { billing: "package" | "monthly"; coaching_weeks: number | null; start_date: string; end_date: string | null };
 export type ManualClient = TermPatch & { full_name: string; email: string | null; phone: string | null; plan_total: number | null; plan_payments: number | null; plan_first_due: string | null; plan_down?: number | null; plan_down_due?: string | null; note: string | null };
-type ManualRow = ManualClient & { id: string; created_at: string };
+type ManualRow = ManualClient & { id: string; created_at: string; drive_folder_id?: string | null; drive_folder_url?: string | null };
+
+/** A hand-added client's Drive folder, if one has been linked. */
+export async function getManualClient(id: string): Promise<ManualRow | null> {
+  const rows = await db<ManualRow[]>(`roster_clients?select=*&id=eq.${q(id)}&limit=1`);
+  return rows[0] ?? null;
+}
+
+export async function setManualFolder(id: string, folder: { id: string; url: string }): Promise<void> {
+  await db(`roster_clients?id=eq.${q(id)}`, { method: "PATCH", prefer: "return=minimal", body: { drive_folder_id: folder.id, drive_folder_url: folder.url } });
+}
 
 export async function loadRosterNotes(): Promise<RosterNote[]> {
   return db<RosterNote[]>("client_roster?select=legal_id,ended_on,note,billing,coaching_weeks,start_date,end_date,hidden");

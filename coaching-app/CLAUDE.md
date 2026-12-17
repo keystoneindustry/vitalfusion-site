@@ -453,3 +453,20 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
   "Clients/<client name>" when the agreement is sent; `pdf` saves "Signed Coaching Agreement - <name>.pdf" there when they
   sign (the folder is made then if it wasn't). Without the env vars everything else works and the Clients page says Drive
   isn't connected.
+- **Dec 17, 2026 (afternoon) additions**:
+  - **Client documents**: an opened client row loads its Google Drive folder's files (`roster/ClientDocs.tsx` →
+    `clientDocsAction` → `listFolder` in lib/drive.ts; the Apps Script needs the `list` + `ping` actions, see
+    docs/google-drive-setup.md; an older script answers "Unknown action" and the row says to update it). A client with no
+    folder linked gets "Find or make their folder" (finds the folder with their exact name, else creates it);
+    `roster_clients` has `drive_folder_id/url` for hand-added clients.
+  - **Lead scoring**: `lib/lead-score.ts` (pure, tests in `tests/portal-extras.test.ts`): 0 to 100 from applied (+40), started
+    the application (+20), calculator rating, 2+ freebies, status, recency, ad, contact details, minus for going quiet.
+    Hot ≥ 55, warm ≥ 28. CRM rows show "Hot 71" / "Warm 37" (reasons in the opened row), a "Best leads" filter sorts by
+    score, and Home's follow-ups are ordered: applications and dated follow-ups first, then by score.
+  - **Money coming in** (Clients page): `moneyComing()` in lib/roster.ts: unpaid plan instalments (late ones count in the
+    current month), expected monthly-client income for the next 6 months, total owed, next payments due. Payment plans of
+    clients whose coaching has finished are included, and `paymentsDue` now covers them too.
+  - **Connections check**: `lib/health.ts` (pure) + `lib/health-load.ts` + `app/coach/Health.tsx` at the bottom of Home
+    (#health): Stripe, Commas, Cal.com, Resend, Google Drive (live ping, 5 s), Claude key, Instagram numbers (stale after
+    36 h), coaches you watch (stale after 9 days), Meta ad spend (stale after 2 days), weekly email. Anything "down" or
+    "warn" also shows as a yellow line at the top of Home. "Off" is treated as a choice, not a fault.
