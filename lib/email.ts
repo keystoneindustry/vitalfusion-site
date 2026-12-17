@@ -44,6 +44,11 @@ export function coachEmail(
   const igHandle = ig.replace(/^@/, "");
   const source = a.source || "Main Website";
   const title = partial ? "⏳ Partial Coaching Application" : "💪 New Coaching Application";
+  // One-tap actions for Tyler: text them, and open their row in the coach portal's CRM.
+  const crmUrl = `https://app.vitalfusioncoaching.com/coach/crm?q=${encodeURIComponent(a.email)}`;
+  const btn = (label: string, href: string, primary = false) =>
+    `<a href="${esc(href)}" style="display:inline-block;margin:0 6px 8px 0;padding:11px 18px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;${primary ? "background:#6a9fc6;color:#0b1520" : "background:#33363d;color:#ffffff"}">${label}</a>`;
+  const actions = `<p style="margin:20px 0 0">${phoneHref ? btn("Text them", `sms:${phoneHref}`, true) : ""}${btn("Open in CRM", crmUrl, !phoneHref)}${igHandle ? btn("Instagram", `https://instagram.com/${igHandle}`) : ""}</p>`;
   const progress = partial ? `Stopped at question ${Math.min(partial.stepReached + 1, partial.totalSteps)} of ${partial.totalSteps}` : "";
 
   const html = `<!doctype html><html><body style="margin:0;background:#111;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
@@ -56,6 +61,7 @@ export function coachEmail(
   </div>
   <div style="background:#26282d;border-radius:0 0 16px 16px;padding:8px 24px 28px">
     ${partial ? `<p style="margin:20px 0 0;color:#e6e6e6;font-size:15px;line-height:1.5">They started the application but didn't finish it. They'll get a reminder email 3 hours after they started, and another 2 days later.</p>` : ""}
+    ${actions}
     ${section(
       "👤",
       "Personal Information",
@@ -86,6 +92,8 @@ export function coachEmail(
     ``,
     `${QUESTIONS.whyNow}`,
     v(a.whyNow),
+    ``,
+    `Open in CRM: ${crmUrl}`,
   ].join("\n");
 
   return {

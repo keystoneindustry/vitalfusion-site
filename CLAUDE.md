@@ -140,3 +140,5 @@ is not a developer; explain changes plainly and keep the site simple.
 - AI cost log (Dec 16, 2026): every Claude call in `lib/ai.ts` (the calculator's sample day) is logged to the coaching app's
   Supabase table `ai_usage` through the insert-only function `record_ai_usage` (FUNNEL_TOKEN, production only, never blocks),
   so the coach portal's Business tab shows AI costs.
+- The coach's application email (`coachEmail` in `lib/email.ts`, full and partial) has one-tap buttons at the top (Dec 16, 2026):
+  Text them (when there's a phone), Open in CRM (`https://app.vitalfusioncoaching.com/coach/crm?q=<email>`, which opens their row) and Instagram.
