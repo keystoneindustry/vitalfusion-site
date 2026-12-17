@@ -5,8 +5,8 @@ import json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://vitalfusioncoaching.com"
-HOME = f"{SITE}/?source=blueprint-email"  # "See how 1:1 coaching works" buttons (emails 1 and 2)
-APPLY = f"{SITE}/apply?source=blueprint-email"  # "Apply for 1:1 coaching" buttons go straight to the application
+HOME = f"{SITE}/coachingprogram?source=blueprint-email"  # "See how 1:1 coaching works" buttons (all 5 emails) go to the video page
+APPLY = f"{SITE}/apply?source=blueprint-email"  # not used since Dec 17, 2026 (kept in case an Apply button comes back)
 GRAPH = f"{SITE}/images/email/charlie-graph.jpg"
 FONT = "font-family:Arial, Helvetica, sans-serif;font-size:16px;line-height:24px;color:#1f2328;"
 
@@ -145,7 +145,7 @@ EMAILS = [
         p("The Shredded in 90 Blueprint is the fast version. Coaching is the version built around your life.", 6),
         p(f"Charlie lost {B('16 lbs in 8 weeks')} without extreme dieting, still eating the foods he loves. {I('He had a plan for the messy days too.')}"),
         graph(),
-        button("Apply for 1:1 coaching"),
+        button("See how 1:1 coaching works"),
         small("Individual results vary."),
     ])),
     ("😤 This is where most guys quit", "".join([
@@ -170,7 +170,7 @@ EMAILS = [
         p("My clients don't have more willpower than you.", 6),
         p(f"They have {B('someone checking in every week')} and a plan that changes when life does."),
         p(f"If the scale is stuck or you've missed a few days, {B('hit reply and tell me where you’re at.')} I'll point you in the right direction."),
-        button("Apply for 1:1 coaching"),
+        button("See how 1:1 coaching works"),
     ])),
     ("📅 Two weeks in. Where are you at?", "".join([
         HI,
@@ -194,8 +194,8 @@ EMAILS = [
         p(B("The time will pass either way.")),
         p(f"90 days from now you could be {U('leaner, stronger and confident with your shirt off.')}", 6),
         p(f"Or you could be right here, {I('with the same PDF sitting in your downloads.')}"),
-        p(f"{B('If you want help doing this for real, apply below.')} It takes about 60 seconds, and I review every application myself."),
-        button("Apply for 1:1 coaching"),
+        p(f"{B('If you want help doing this for real, see how coaching works below.')} The application takes about 60 seconds, and I review every one myself."),
+        button("See how 1:1 coaching works"),
         p("This is the last email I'll send you about the Blueprint. Keep it, use it, and you can always just hit reply."),
     ])),
 ]
