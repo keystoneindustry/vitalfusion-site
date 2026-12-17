@@ -16,7 +16,7 @@ is not a developer; explain changes plainly and keep the site simple.
   (Charlie + 2 quote cards with weigh-in graphs, from `results` in content/site.ts) and the closing "Your turn." with a button back up
   to the application. Copy: `hero` + `story` in content/site.ts. Refresh styles are the "Dec 2026 refresh" block at the end of
   globals.css, scoped to `.home` and `.apply-solo` (the /apply page): headings in Manrope (`--font-display`), accent words in blue
-  (no serif italics there), glass application card, 7-segment progress (`.progress-segs`), squared buttons in normal case, sections
+  (no serif italics there), glass application card, segmented progress (`.progress-segs`, one per question), squared buttons in normal case, sections
   fade in (`Reveal`). Other pages (Blueprint, calculator, plans) still use the older look. Old sections' copy (pain, pillars, how, fit,
   about, video, appScreens) is still in site.ts but not shown. The old video landing page is saved on the git branch
   `backup-video-homepage` (to switch back: push that branch to main).
@@ -110,7 +110,10 @@ is not a developer; explain changes plainly and keep the site simple.
   is `STEPS` in `lib/application.ts` (Nov 28, 2026): name + email ("First things first, who am I talking to?") → age range
   (Under 25 / 25-34 / 35-44 / 45-54 / 55+) → fitness level → main goal (tap: lose fat / build muscle / recomp / get back in
   shape, plus optional details) → "What's gotten in the way before?" (multi; "Other" reveals a required text box,
-  `otherObstacle`) → "What would hitting this goal change for you?" → phone + Instagram (optional).
+  `otherObstacle`) → "What would hitting this goal change for you?" → "If 1:1 coaching is the right fit and we're aligned,
+  are you willing to invest in your health right now?" (tap: yes / no, `invest`, `INVEST_OPTIONS`; Dec 17, 2026; shown in the coach
+  email and sent to the CRM in `details.invest`) → phone + "Instagram or Facebook Handle" (optional; still the `instagram` field:
+  a plain handle is saved as "@handle", a name or profile link is kept as typed).
   Partial leads: after screen 1 and every screen after, the form posts to `/api/apply/partial`, which saves the answers
   so far in the coaching app's Supabase (table `application_drafts`, token-checked functions save/get/mark_application_draft,
   `lib/drafts.ts`, FUNNEL_TOKEN), and the first time saves an `application_partial` funnel lead (production only) and sends

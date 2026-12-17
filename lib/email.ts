@@ -1,5 +1,5 @@
 import { site } from "../content/site";
-import { FITNESS_LEVELS, QUESTIONS, goalText, labelFor, obstaclesText, type Application, type PartialApplication } from "./application";
+import { FITNESS_LEVELS, INVEST_OPTIONS, QUESTIONS, goalText, isHandle, labelFor, obstaclesText, type Application, type PartialApplication } from "./application";
 
 function esc(s: string): string {
   return s
@@ -40,8 +40,15 @@ export function coachEmail(
   const goal = a.goal ? goalText(a.goal, a.goalDetails ?? "") : "";
   const phone = a.phone ?? "";
   const phoneHref = phone.replace(/[^\d+]/g, "");
+  // Instagram or Facebook: a plain handle gets an Instagram link, a pasted link opens as is, a name is shown as text.
   const ig = a.instagram ?? "";
-  const igHandle = ig.replace(/^@/, "");
+  const igHandle = ig && isHandle(ig) ? ig.replace(/^@/, "") : "";
+  const socialUrl = igHandle
+    ? `https://instagram.com/${igHandle}`
+    : /^(https?:\/\/)?([\w-]+\.)*(facebook|fb|instagram)\.com\/\S+$/i.test(ig)
+      ? (/^https?:\/\//i.test(ig) ? ig : `https://${ig}`)
+      : "";
+  const invest = a.invest ? labelFor(INVEST_OPTIONS, a.invest) : "";
   const source = a.source || "Main Website";
   const title = partial ? "⏳ Partial Coaching Application" : "💪 New Coaching Application";
   // One-tap actions for Tyler: text them, and open their row in the coach portal's CRM.
@@ -68,10 +75,10 @@ export function coachEmail(
       row("Name", esc(a.fullName)) +
         row("Email", `<a href="mailto:${esc(a.email)}" style="color:#7fb2ff">${esc(a.email)}</a>`) +
         row("Phone", phone ? `<a href="tel:${esc(phoneHref)}" style="color:#7fb2ff">${esc(phone)}</a>` : "—") +
-        row("Instagram", igHandle ? `<a href="https://instagram.com/${esc(igHandle)}" style="color:#7fb2ff">${esc(ig)}</a>` : "—") +
+        row("Instagram / Facebook", socialUrl ? `<a href="${esc(socialUrl)}" style="color:#7fb2ff">${esc(ig)}</a>` : esc(v(ig))) +
         row("Age Range", esc(v(a.ageRange))),
     )}
-    ${section("🎯", "Fitness Profile", row("Fitness Level", esc(v(level))) + row("Main Goal", esc(v(goal)).replace(/\n/g, "<br>")) + row("What's Gotten in the Way", esc(v(obstacles))))}
+    ${section("🎯", "Fitness Profile", row("Fitness Level", esc(v(level))) + row("Main Goal", esc(v(goal)).replace(/\n/g, "<br>")) + row("What's Gotten in the Way", esc(v(obstacles))) + row("Willing to Invest Now", esc(v(invest))))}
     ${section("🔥", "What Hitting This Goal Would Change", esc(v(a.whyNow)).replace(/\n/g, "<br>"))}
     <p style="margin:24px 0 0;color:#9aa0a6;font-size:13px">Hit reply to email ${esc(a.fullName)} directly.</p>
   </div>
@@ -84,11 +91,12 @@ export function coachEmail(
     `Name: ${a.fullName}`,
     `Email: ${a.email}`,
     `Phone: ${v(phone)}`,
-    `Instagram: ${v(ig)}`,
+    `Instagram / Facebook: ${v(ig)}`,
     `Age Range: ${v(a.ageRange)}`,
     `Fitness Level: ${a.fitnessLevel ? labelFor(FITNESS_LEVELS, a.fitnessLevel) : "—"}`,
     `Main Goal: ${v(goal)}`,
     `What's Gotten in the Way: ${v(obstacles)}`,
+    `Willing to Invest Now: ${v(invest)}`,
     ``,
     `${QUESTIONS.whyNow}`,
     v(a.whyNow),

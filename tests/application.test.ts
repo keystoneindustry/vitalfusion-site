@@ -8,7 +8,7 @@ const good = {
   ageRange: "35-44", fitnessLevel: "intermediate", obstacles: ["time", "nutrition", "time", "bogus"], otherObstacle: "should be dropped",
   goal: "lose_fat", goalDetails: "Lose 15 lbs <script>alert(1)</script>", whyNow: "New year, new me",
   fullName: "Tyler Kendrick", email: "TKendrick1802@Gmail.com ", phone: "(443) 800-4593",
-  instagram: "@@tyler.k", source: "Instagram",
+  invest: "yes", instagram: "@@tyler.k", source: "Instagram",
 };
 
 const r = validateApplication(good);
@@ -26,14 +26,16 @@ if (r.ok) {
   assert.ok(e.html.includes("Lose fat: Lose 15 lbs"));
   assert.ok(!e.subject.includes("PARTIAL"));
   assert.ok(e.html.includes('href="tel:4438004593"'));
+  assert.ok(e.html.includes("Willing to Invest Now") && e.html.includes("Yes, I&#39;m ready to invest in myself") || e.html.includes("Yes, I'm ready to invest in myself"));
+  assert.ok(e.html.includes('href="https://instagram.com/tyler.k"'));
   const fs = await import("node:fs");
   fs.writeFileSync("/tmp/email-preview.html", e.html);
 }
 
-const bad = validateApplication({ obstacles: [], email: "nope", phone: "123", instagram: "bad handle!" });
+const bad = validateApplication({ obstacles: [], email: "nope", phone: "123", instagram: "x".repeat(100) });
 assert.ok(!bad.ok);
 if (!bad.ok) {
-  for (const k of ["ageRange", "fitnessLevel", "obstacles", "goal", "whyNow", "fullName", "email", "phone", "instagram"])
+  for (const k of ["ageRange", "fitnessLevel", "obstacles", "goal", "whyNow", "invest", "fullName", "email", "phone", "instagram"])
     assert.ok(k in bad.errors, `expected error for ${k}`);
 }
 assert.ok(!validateApplication(null).ok);
@@ -43,22 +45,41 @@ const withOther = validateApplication({ ...good, obstacles: ["time", "other"], o
 assert.ok(withOther.ok);
 if (withOther.ok) assert.ok(coachEmail(withOther.data).html.includes("Other (Sleep &amp; stress)"));
 assert.ok(validateApplication({ ...good, instagram: "" }).ok);
+// Instagram or Facebook: a name or a profile link is kept as typed; only a plain handle gets the @.
+{
+  const fbName = validateApplication({ ...good, instagram: "  John   Smith " });
+  assert.ok(fbName.ok && fbName.data.instagram === "John Smith");
+  if (fbName.ok) {
+    const h = coachEmail(fbName.data).html;
+    assert.ok(h.includes("John Smith") && !h.includes("instagram.com/John"), "a name is not turned into an Instagram link");
+  }
+  const fbLink = validateApplication({ ...good, instagram: "facebook.com/john.smith.5" });
+  assert.ok(fbLink.ok);
+  if (fbLink.ok) assert.ok(coachEmail(fbLink.data).html.includes('href="https://facebook.com/john.smith.5"'));
+  const evil = validateApplication({ ...good, instagram: "javascript:alert(1)//facebook.com/x" });
+  assert.ok(evil.ok);
+  if (evil.ok) assert.ok(!coachEmail(evil.data).html.includes('href="javascript'), "only real profile links become links");
+}
+assert.ok(!validateApplication({ ...good, invest: "" }).ok, "the invest question is required");
+assert.ok(!validateApplication({ ...good, invest: "maybe" }).ok);
+assert.ok(validateApplication({ ...good, invest: "no" }).ok);
 assert.ok(validateApplication({ ...good, goalDetails: "" }).ok, "goal details are optional");
 assert.ok(!validateApplication({ ...good, goal: "maintain" }).ok);
 assert.ok(!validateApplication({ ...good, ageRange: "23-29" }).ok, "old age ranges are gone");
 assert.deepEqual(STEPS[0], ["fullName", "email"], "name + email first");
 assert.deepEqual(STEPS[STEPS.length - 1], ["phone", "instagram"], "phone + Instagram last");
+assert.deepEqual(STEPS[STEPS.length - 2], ["invest"], "the invest question comes right before the contact details");
 
 // Partial leads
 assert.equal(cleanPartial({ fullName: "T", email: "x@y.co" }), null);
 assert.equal(cleanPartial({ fullName: "Tyler K", email: "nope" }), null);
-const p1 = cleanPartial({ fullName: " Tyler K ", email: "T@Y.co", ageRange: "35-44", goal: "bogus", obstacles: ["time", "x"], instagram: "bad handle!" });
+const p1 = cleanPartial({ fullName: " Tyler K ", email: "T@Y.co", ageRange: "35-44", goal: "bogus", obstacles: ["time", "x"], invest: "bogus", instagram: "x".repeat(100) });
 assert.ok(p1);
 assert.deepEqual(p1, { fullName: "Tyler K", email: "t@y.co", ageRange: "35-44", obstacles: ["time"], source: "Main Website" });
 {
   const pe = coachEmail(p1!, { stepReached: 2, totalSteps: STEPS.length });
   assert.ok(pe.subject.includes("PARTIAL") && pe.subject.includes("Tyler K"));
-  assert.ok(pe.html.includes("Stopped at question 3 of 7"));
+  assert.ok(pe.html.includes("Stopped at question 3 of 8"));
   assert.ok(pe.html.includes("Not enough time"));
   assert.ok(pe.text.includes("Phone: —"));
   const fs = await import("node:fs"); fs.writeFileSync("/tmp/partial-email.html", pe.html);

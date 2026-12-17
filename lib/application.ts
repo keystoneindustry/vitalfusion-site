@@ -36,10 +36,17 @@ export const OBSTACLES = [
   { value: "other", label: "Other" },
 ] as const;
 
+/** "Are you willing to invest?" asked just before the contact details (Dec 2026). */
+export const INVEST_OPTIONS = [
+  { value: "yes", label: "Yes, I'm ready to invest in myself" },
+  { value: "no", label: "No, not right now" },
+] as const;
+
 export type AgeRange = (typeof AGE_RANGES)[number];
 export type FitnessLevel = (typeof FITNESS_LEVELS)[number]["value"];
 export type Goal = (typeof GOALS)[number]["value"];
 export type Obstacle = (typeof OBSTACLES)[number]["value"];
+export type Invest = (typeof INVEST_OPTIONS)[number]["value"];
 
 export interface Application {
   fullName: string;
@@ -53,7 +60,10 @@ export interface Application {
   /** What they typed when "Other" is selected ("" otherwise). */
   otherObstacle: string;
   whyNow: string;
+  /** Whether they'd invest in coaching right now if it's the right fit. */
+  invest: Invest;
   phone: string;
+  /** Instagram or Facebook: "@handle" when it looks like a handle, otherwise what they typed (a name or a link). */
   instagram: string;
   source: string;
 }
@@ -77,6 +87,7 @@ export const STEPS: (keyof Application)[][] = [
   ["goal", "goalDetails"],
   ["obstacles", "otherObstacle"],
   ["whyNow"],
+  ["invest"],
   ["phone", "instagram"],
 ];
 
@@ -89,11 +100,28 @@ export const QUESTIONS = {
   goal: "What's your main goal?",
   obstacles: "What's gotten in the way before?",
   whyNow: "What would hitting this goal change for you?",
+  invest: "If 1:1 coaching is the right fit and we're aligned, are you willing to invest in your health right now?",
   phone: "Last step! What's the best number to reach you?",
 } as const;
 
 function str(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";
+}
+
+const HANDLE = /^[A-Za-z0-9._]{1,30}$/;
+const SOCIAL_MAX = 80;
+
+/** True when the saved Instagram/Facebook answer is a plain handle ("@name"), not a full name or a link. */
+export function isHandle(social: string): boolean {
+  return HANDLE.test(social.replace(/^@+/, ""));
+}
+
+/** Instagram or Facebook answer: "@handle" for a handle; a name or profile link is kept as typed. */
+function cleanSocial(v: unknown): string {
+  const typed = str(v).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
+  const bare = typed.replace(/^@+/, "");
+  if (!bare) return "";
+  return HANDLE.test(bare) ? `@${bare}` : typed;
 }
 
 export function labelFor(
@@ -165,10 +193,11 @@ export function validateApplication(input: unknown): ValidationResult {
   if (digits.length < 10 || digits.length > 15)
     errors.phone = "Please enter a valid phone number.";
 
-  let instagram = str(raw.instagram).replace(/^@+/, "");
-  if (instagram && !/^[A-Za-z0-9._]{1,30}$/.test(instagram))
-    errors.instagram = "That doesn't look like an Instagram handle.";
-  instagram = instagram ? `@${instagram}` : "";
+  const invest = str(raw.invest);
+  if (!INVEST_OPTIONS.some((o) => o.value === invest)) errors.invest = "Please choose one.";
+
+  const instagram = cleanSocial(raw.instagram);
+  if (instagram.length > SOCIAL_MAX) errors.instagram = "Please keep this shorter.";
 
   const source = str(raw.source).slice(0, 60) || "Main Website";
 
@@ -186,6 +215,7 @@ export function validateApplication(input: unknown): ValidationResult {
       obstacles: obstacles as Obstacle[],
       otherObstacle,
       whyNow,
+      invest: invest as Invest,
       phone,
       instagram,
       source,
@@ -221,10 +251,12 @@ export function cleanPartial(input: unknown): PartialApplication | null {
   if (otherObstacle && out.obstacles?.includes("other")) out.otherObstacle = otherObstacle;
   const whyNow = str(raw.whyNow).slice(0, LIMITS.long);
   if (whyNow) out.whyNow = whyNow;
+  const invest = str(raw.invest);
+  if (INVEST_OPTIONS.some((o) => o.value === invest)) out.invest = invest as Invest;
   const phone = str(raw.phone).slice(0, 30);
   if (phone) out.phone = phone;
-  const ig = str(raw.instagram).replace(/^@+/, "");
-  if (/^[A-Za-z0-9._]{1,30}$/.test(ig)) out.instagram = `@${ig}`;
+  const social = cleanSocial(raw.instagram);
+  if (social && social.length <= SOCIAL_MAX) out.instagram = social;
   out.source = str(raw.source).slice(0, 60) || "Main Website";
   return out;
 }

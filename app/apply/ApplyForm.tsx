@@ -7,6 +7,7 @@ import {
   AGE_RANGES,
   FITNESS_LEVELS,
   GOALS,
+  INVEST_OPTIONS,
   OBSTACLES,
   QUESTIONS,
   STEPS,
@@ -27,6 +28,7 @@ type Answers = {
   obstacles: string[];
   otherObstacle: string;
   whyNow: string;
+  invest: string;
   phone: string;
   instagram: string;
 };
@@ -41,6 +43,7 @@ const EMPTY: Answers = {
   obstacles: [],
   otherObstacle: "",
   whyNow: "",
+  invest: "",
   phone: "",
   instagram: "",
 };
@@ -166,7 +169,7 @@ export default function ApplyForm({
   }
 
   // Single-choice: select, show the highlight briefly, then move on.
-  function pick(k: "ageRange" | "fitnessLevel", v: string) {
+  function pick(k: "ageRange" | "fitnessLevel" | "invest", v: string) {
     const updated = { ...a, [k]: v };
     setA(updated);
     setErrors({});
@@ -433,6 +436,26 @@ export default function ApplyForm({
           )}
 
           {step === 6 && (
+            <fieldset>
+              <legend className="q">{QUESTIONS.invest}</legend>
+              <div className="choices">
+                {INVEST_OPTIONS.map((o) => (
+                  <button
+                    type="button"
+                    key={o.value}
+                    className={`choice long ${a.invest === o.value ? "on" : ""}`}
+                    aria-pressed={a.invest === o.value}
+                    onClick={() => pick("invest", o.value)}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+              {err("invest")}
+            </fieldset>
+          )}
+
+          {step === 7 && (
             <div>
               <p className="q">{QUESTIONS.phone}</p>
               <div className="field">
@@ -441,8 +464,8 @@ export default function ApplyForm({
                 {err("phone")}
               </div>
               <div className="field">
-                <label htmlFor="instagram">Instagram Handle <span className="muted">(Optional)</span></label>
-                <input id="instagram" autoCapitalize="none" autoCorrect="off" value={a.instagram} onChange={(e) => set("instagram", e.target.value)} placeholder="@yourusername" />
+                <label htmlFor="instagram">Instagram or Facebook Handle <span className="muted">(Optional)</span></label>
+                <input id="instagram" autoCapitalize="none" autoCorrect="off" maxLength={80} value={a.instagram} onChange={(e) => set("instagram", e.target.value)} placeholder="@yourusername" />
                 {err("instagram")}
               </div>
             </div>
@@ -451,7 +474,7 @@ export default function ApplyForm({
 
         {formError && <p className="err form-err" role="alert">{formError}</p>}
 
-        {step !== 1 && step !== 2 && (
+        {step !== 1 && step !== 2 && step !== 6 && (
           <button type="submit" className="btn-cta submit" disabled={status === "sending" || status === "saving"}>
             {step === LAST ? (status === "sending" ? "Submitting…" : "Submit Application") : <>Continue <span aria-hidden>→</span></>}
           </button>

@@ -46,7 +46,7 @@ export async function POST(req: Request) {
       email: app.email,
       name: app.fullName,
       source: app.source,
-      details: { phone: app.phone, ...(app.instagram ? { instagram: app.instagram } : {}), goal: goalText(app.goal, app.goalDetails).slice(0, 140) },
+      details: { phone: app.phone, ...(app.instagram ? { instagram: app.instagram } : {}), goal: goalText(app.goal, app.goalDetails).slice(0, 140), invest: app.invest },
     }, body, sourceLabel)),
   ]);
   if (funnel.status === "rejected") console.error("Funnel save failed:", funnel.reason);
