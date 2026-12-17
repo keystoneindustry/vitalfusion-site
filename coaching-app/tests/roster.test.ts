@@ -65,6 +65,23 @@ assert.equal(r.monthlyRecurring, 320); // Dennis only: Jordan's payment is late
 const ended = buildRoster(signed, [{ legal_id: "4", ended_on: "2026-12-10", note: null }], pays, today);
 assert.equal(ended.clients.find((x) => x.name === "Dennis Heinrich")!.status, "ended");
 
+// Tyler extends Sam's package and switches Riley to monthly: his changes win over the agreement, which isn't touched.
+const edited = buildRoster(signed, [{ legal_id: "1", ended_on: null, note: null, coaching_weeks: 16, end_date: "2027-02-21" }, { legal_id: "6", ended_on: null, note: null, billing: "monthly" }, { legal_id: "2", ended_on: null, note: null, hidden: true }], pays, today);
+const e = (name: string) => edited.clients.find((x) => x.name === name);
+assert.equal(e("Sam Patel")!.progress, "Week 7 of 16");
+assert.equal(e("Sam Patel")!.end, "2027-02-21");
+assert.equal(e("Sam Patel")!.edited, true);
+assert.equal(e("Riley Novak")!.billing, "monthly");
+assert.equal(e("Riley Novak")!.end, null);
+assert.equal(e("Avery Santos"), undefined); // removed from the list
+assert.equal(e("Dennis Heinrich")!.edited, false);
+
+// Clients added by hand: no agreement needed, no email needed, and two without emails stay separate.
+const byHand = buildRoster([...signed, req({ id: "m1", full_name: "Chris Dalton", email: "", manual: true, start_date: "2026-12-01", end_date: "2027-02-22" }), req({ id: "m2", full_name: "Pat Lee", email: "", manual: true, start_date: "2026-12-08", end_date: "2027-03-01" })], [], [...pays, pay("p9", "2026-12-01", 900, "Chris Dalton")], today);
+assert.equal(byHand.clients.filter((x) => x.manual).length, 2);
+assert.equal(byHand.clients.find((x) => x.name === "Chris Dalton")!.paid, 900); // matched by full name
+assert.equal(byHand.clients.find((x) => x.name === "Pat Lee")!.paid, 0);
+
 // Goals: half the month gone.
 assert.deepEqual(pace(4000, 10000, "2026-12-16"), { pct: 40, expected: 5161.29, onPace: false, left: 6000 });
 assert.equal(pace(6000, 10000, "2026-12-16").onPace, true);

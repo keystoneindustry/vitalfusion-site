@@ -19,8 +19,11 @@ export type RosterInput = {
   plan_payments: number | null;
   plan_first_due: string | null;
   signed_at: string | null;
+  /** Added by hand on the Clients tab (no signed agreement in the portal). */
+  manual?: boolean;
 };
-export type RosterNote = { legal_id: string; ended_on: string | null; note: string | null };
+/** Tyler's note on a client plus any changes he made to their term (those win over the agreement's dates). */
+export type RosterNote = { legal_id: string; ended_on: string | null; note: string | null; billing?: "package" | "monthly" | null; coaching_weeks?: number | null; start_date?: string | null; end_date?: string | null; hidden?: boolean | null };
 export type Instalment = { due: string; amount: number; state: "paid" | "due" | "late" | "upcoming" };
 export type RosterClient = {
   id: string;
@@ -28,6 +31,11 @@ export type RosterClient = {
   email: string;
   phone: string | null;
   billing: "package" | "monthly";
+  weeks: number | null;
+  /** True when Tyler added them by hand; false when they came from a signed agreement. */
+  manual: boolean;
+  /** True when Tyler changed the term of an agreement-based client. */
+  edited: boolean;
   start: string;
   /** Last day of coaching: the package's end date, or the day Tyler marked a monthly client as ended. */
   end: string | null;
@@ -60,7 +68,7 @@ const day = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 10);
 
 /** Does this payment belong to this person? Same email, or the same full name (payers often use another email). */
 export function paidBy(p: Pay, person: { email: string; name: string }): boolean {
-  if (p.email && norm(p.email) === norm(person.email)) return true;
+  if (p.email && person.email && norm(p.email) === norm(person.email)) return true;
   const name = norm(person.name);
   return name.includes(" ") && norm(p.who) === name;
 }
@@ -81,9 +89,24 @@ export function instalments(plan: { total: number; payments: number; firstDue: s
 
 export function buildRoster(signed: RosterInput[], notes: RosterNote[], pays: Pay[], today: string, endingDays = 14): Roster {
   const noteOf = new Map(notes.map((n) => [n.legal_id, n]));
-  // Someone who renewed has two agreements: the newest is their current one.
-  const latest = new Map<string, RosterInput>();
-  for (const r of [...signed].sort((a, b) => a.start_date.localeCompare(b.start_date))) latest.set(norm(r.email), r);
+  // Tyler's own changes to a term win over what the agreement says; removed clients drop out.
+  const rows = signed
+    .filter((r) => !noteOf.get(r.id)?.hidden)
+    .map((r) => {
+      const n = noteOf.get(r.id);
+      const billing = n?.billing ?? r.billing;
+      return {
+        ...r,
+        billing,
+        start_date: n?.start_date ?? r.start_date,
+        coaching_weeks: billing === "monthly" ? null : (n?.coaching_weeks ?? r.coaching_weeks),
+        end_date: billing === "monthly" ? null : (n?.end_date ?? r.end_date),
+        edited: Boolean(n && (n.billing || n.start_date || n.end_date || n.coaching_weeks)),
+      };
+    });
+  // Someone who renewed has two records: the newest is their current one. No email (added by hand) = always their own row.
+  const latest = new Map<string, (typeof rows)[number]>();
+  for (const r of [...rows].sort((a, b) => a.start_date.localeCompare(b.start_date))) latest.set(norm(r.email) || `id:${r.id}`, r);
   const matched = new Set<string>();
 
   const clients: RosterClient[] = [...latest.values()].map((r) => {
@@ -106,6 +129,9 @@ export function buildRoster(signed: RosterInput[], notes: RosterNote[], pays: Pa
       email: r.email,
       phone: r.phone,
       billing: r.billing,
+      weeks: r.coaching_weeks,
+      manual: Boolean(r.manual),
+      edited: r.edited,
       start: r.start_date,
       end,
       status,

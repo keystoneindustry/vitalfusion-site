@@ -426,3 +426,10 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
     `competitor_posts` is filled every Monday 5:38am ET by the scheduled Claude task "Competitor posts for coach portal"
     (Composio → ScrapeCreators, about $0.001 an account). `lib/competitors.ts` ranks each post against that account's own
     typical views; the standouts show on the audit page and are passed to the content audit AI as a second idea source.
+- **Clients tab: add and edit (Dec 16, 2026, night)**: "+ Add a client" (`roster/AddClient.tsx` → `addClientAction`) saves a
+  hand-added client in table `roster_clients` (name, optional email/phone, package weeks or monthly, start, optional payment
+  plan, note). Each row's Details form (`ClientRow.tsx` → `saveClientAction`) changes type, start, length, end date, a monthly
+  client's last day and notes. For agreement clients the term change is stored as an override on `client_roster` (billing,
+  coaching_weeks, start_date, end_date; cleared again when it matches what they signed) and the signed agreement is never
+  touched; "Remove from clients" sets `client_roster.hidden` for them and deletes the row for hand-added ones.
+  `buildRoster` applies overrides first, then keeps one record per email (newest start); clients without an email stay separate.

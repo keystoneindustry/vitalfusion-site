@@ -1,8 +1,9 @@
 import { requireCoach } from "@/lib/auth";
 import { loadRoster } from "@/lib/clients-roster";
-import { formatDate } from "@/lib/dates";
+import { formatDate, todayIn } from "@/lib/dates";
 import { money } from "@/lib/revenue";
 import { PageHead, Panel, Stat, Stats } from "../ui";
+import AddClient from "./AddClient";
 import ClientRow from "./ClientRow";
 
 export const metadata = { title: "Clients · Vital Fusion" };
@@ -18,7 +19,7 @@ export default async function RosterPage() {
 
   return (
     <>
-      <PageHead title="Clients" sub="Everyone with a signed agreement, what they've paid, and who's coming up for renewal." />
+      <PageHead title="Clients" sub="Everyone you're coaching, what they've paid, and who's coming up for renewal." />
 
       <Stats>
         <Stat label="Current clients" value={roster.active} note={`${current.filter((c) => c.status === "upcoming").length} more starting soon`} />
@@ -27,11 +28,13 @@ export default async function RosterPage() {
         <Stat label="Monthly clients pay" value={money(roster.monthlyRecurring)} note="A month, from their latest payments" />
       </Stats>
 
+      <AddClient today={todayIn()} />
+
       {noMoney && <p className="notice notice-warn">Payments couldn't be read from Stripe or Commas, so "paid" amounts are empty.</p>}
 
       {current.length === 0 ? (
         <Panel title="No current clients yet">
-          <p className="c-empty">A client shows up here once they sign the agreement you send from the Legal tab.</p>
+          <p className="c-empty">A client shows up here once they sign the agreement you send from the Legal tab, or when you add them yourself.</p>
         </Panel>
       ) : (
         <div className="c-leads">
@@ -44,17 +47,17 @@ export default async function RosterPage() {
             <span>Status</span>
           </div>
           {current.map((c) => (
-            <ClientRow key={`${c.id}-${c.note ?? ""}-${c.end ?? ""}`} c={c} />
+            <ClientRow key={`${c.id}-${c.note ?? ""}-${c.end ?? ""}-${c.start}-${c.billing}-${c.weeks ?? ""}-${c.name}`} c={c} />
           ))}
         </div>
       )}
       <p className="c-foot">
-        Clients come from signed agreements. Payments are matched by email, or by the full name on the payment, so a client who pays under a different name
-        shows $0 here and their payment appears under "Paid, no agreement".
+        Clients come from signed agreements, plus anyone you add. Payments are matched by email, or by the full name on the payment, so a client who pays under a different name
+        shows $0 here and their payment appears under "Paid, not on your client list".
       </p>
 
       {roster.unmatched.length > 0 && (
-        <Panel title="Paid, no agreement on file" count={roster.unmatched.length} flush foot="Payments in the last 60 days that don't match any signed agreement. Usually someone who still needs the agreement, or who paid under another name.">
+        <Panel title="Paid, not on your client list" count={roster.unmatched.length} flush foot="Payments in the last 60 days that don't match anyone on your client list. Usually someone to add as a client, or a client who paid under another name.">
           <div className="c-table-wrap">
             <table className="c-table">
               <tbody>
@@ -84,7 +87,7 @@ export default async function RosterPage() {
           <h2 className="c-section-title">Past clients</h2>
           <div className="c-leads">
             {ended.map((c) => (
-              <ClientRow key={`${c.id}-${c.note ?? ""}-${c.end ?? ""}`} c={c} />
+              <ClientRow key={`${c.id}-${c.note ?? ""}-${c.end ?? ""}-${c.start}-${c.billing}-${c.weeks ?? ""}-${c.name}`} c={c} />
             ))}
           </div>
         </>

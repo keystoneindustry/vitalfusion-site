@@ -400,3 +400,10 @@ td > .c-cap { display: inline-block; }
 .c-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 14.5px; color: var(--c-text); }
 .coach-shell .c-check input { width: 18px; height: 18px; margin-top: 2px; padding: 0; flex: none; accent-color: var(--c-accent); }
 .c-check small { display: block; color: var(--c-muted); font-size: 13px; }
+.c-add { margin: 0 0 14px; }
+.c-add > summary { display: inline-flex; align-items: center; list-style: none; cursor: pointer; }
+.c-add > summary::-webkit-details-marker { display: none; }
+.c-add-form { margin-top: 12px; padding: 18px; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--c-radius); }
+.c-add-form .c-form-3 { max-width: none; }
+.c-sub { margin: 0 0 14px; }
+.c-sub > summary { cursor: pointer; color: var(--c-accent); font-size: 14px; font-weight: 600; margin-bottom: 10px; }
