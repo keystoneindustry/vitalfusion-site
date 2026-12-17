@@ -95,7 +95,7 @@ input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
 .footer-brand { font-weight: 700; color: var(--text); }
 
 /* ───────── Homepage ───────── */
-.home { overflow-x: hidden; }
+.home, .vsl-page { overflow-x: hidden; }
 .block { max-width: 1120px; margin: 0 auto; padding: 56px var(--pad-x); }
 .block.narrow { max-width: 720px; }
 

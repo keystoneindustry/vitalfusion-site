@@ -24,6 +24,11 @@ is not a developer; explain changes plainly and keep the site simple.
   `app/vital-method/`. Images are in `public/images/`. Only add real client results and testimonials.
 - CSS is phone-first: base rules are for phones, `@media (min-width: 860px)` for desktop.
   Keep the page lean (short copy, proof early, one repeated CTA).
+- `/coachingprogram` (Dec 17, 2026) is a hidden (noindex, not in nav) page: the old video landing page (video, pain, 3 pillars,
+  how it works, client results, what you get, coach, fit, closing; still worded for busy professionals), brought back for email
+  buttons that say "See how 1:1 coaching works" (`/coachingprogram?source=<name>`; its buttons pass the source on to /apply).
+  Page `app/coachingprogram/page.tsx`; top text in `content/site.ts` → `coachingProgram`, the rest uses the old copy blocks
+  (pain, pillars, how, results, whatYouGet, about, fit, closing). No app demo (Tyler no longer uses that app).
 - `/welcome` is a hidden (noindex, not in nav) page a new client lands on right after paying: Tyler pastes
   `https://vitalfusioncoaching.com/welcome` into the checkout's after-payment redirect. Only a tick, "Payment confirmed",
   "You're in. Welcome to the team." and one short paragraph, nothing else (Tyler is on the call with them when they pay). Copy in `content/site.ts` → `welcome`; page `app/welcome/page.tsx`.

@@ -54,6 +54,21 @@ export const site = {
     button: "Apply for 1:1 Coaching",
   },
 
+  // Hidden page at /coachingprogram: the video page that was the homepage until Dec 7, 2026.
+  // Email buttons that say "See how 1:1 coaching works" lead here. This is the text above the video.
+  coachingProgram: {
+    eyebrow: "For busy professionals tired of belly fat, crash diets and Monday restarts",
+    // Two lines: the first part, then the blue part followed by the last part.
+    headline: ["Get back in shape", "and keep it off", "for good."],
+    // **Double stars** = bold.
+    sub: "1:1 coaching that helps busy professionals lose fat, build muscle and **regain the confidence you once had**, even if you've *tried everything* before.",
+    // Only the top button says this; every other button uses applyCta.
+    button: "Start My Transformation",
+    note: "Takes 60 seconds",
+    // Holiday line under the button. Set to "" after New Year's to hide it.
+    holiday: "Start now and get a head start on the holidays, instead of starting over in January.",
+  },
+
   // Homepage video, stored on this site at public/video/vsl.mp4 (720p, ~20 MB, 4:15; new edit Nov 28, 2026; v4 with new pictures Nov 30).
   // To swap it, replace that file (keep the same name) and the poster image.
   video: {
