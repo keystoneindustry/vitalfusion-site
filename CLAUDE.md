@@ -6,12 +6,18 @@ is not a developer; explain changes plainly and keep the site simple.
 - Stack: Next.js (App Router, TypeScript), plain CSS in `app/globals.css` (no Tailwind),
   hosted on Vercel. Email via Resend REST API (`lib/email.ts`), optional Supabase via
   REST (`lib/store.ts`). Avoid adding dependencies unless they clearly earn their place.
-- The homepage (Dec 7, 2026) is a simple 1:1 physique coaching page (no longer aimed at busy professionals). Hero: bubble
-  "1:1 physique coaching", headline "Build muscle. / Get lean.", then the application embedded right there (`ApplyForm`
-  with `embedded`). Then "I've been at both ends." with 3 photos of Tyler (skinny → 205 lb fluffy → now 190 lb, in
-  `public/images/transformation/`) as a swipe carousel on phones / 3 across on desktop, 3 short paragraphs, a client
-  results carousel (Charlie + 2 quote cards with weigh-in graphs, from `results` in content/site.ts) and one button back
-  up to the application (#apply). Copy: `hero` + `story` in content/site.ts. Old sections' copy (pain, pillars, how, fit,
+- The homepage (Dec 7, 2026; look refreshed Dec 16, 2026) is a simple 1:1 physique coaching page (no longer aimed at busy professionals),
+  built as one continuous page: no section lines or boxes except the application card. Top: small label "1:1 physique coaching",
+  headline "Build muscle. / Get lean.", the line "Custom training · Custom nutrition · Weekly check-ins" (`hero.chips`) and one big
+  "Apply now" button (`hero.startButton`, `app/components/ApplyGate.tsx`): tapping it opens the application (`ApplyForm` with
+  `embedded`) in the same spot. It opens by itself for `?resume=`, saved progress, `#apply`, and when any `a[href="#apply"]` is tapped.
+  Then "I've been at both ends." with 3 photos of Tyler (skinny → 205 lb fluffy → now 190 lb, in `public/images/transformation/`) as a
+  swipe carousel on phones / 3 across on desktop, 3 short paragraphs signed "Tyler Kendrick · Your coach", a client results carousel
+  (Charlie + 2 quote cards with weigh-in graphs, from `results` in content/site.ts) and the closing "Your turn." with a button back up
+  to the application. Copy: `hero` + `story` in content/site.ts. Refresh styles are the "Dec 2026 refresh" block at the end of
+  globals.css, scoped to `.home` and `.apply-solo` (the /apply page): headings in Manrope (`--font-display`), accent words in blue
+  (no serif italics there), glass application card, 7-segment progress (`.progress-segs`), squared buttons in normal case, sections
+  fade in (`Reveal`). Other pages (Blueprint, calculator, plans) still use the older look. Old sections' copy (pain, pillars, how, fit,
   about, video, appScreens) is still in site.ts but not shown. The old video landing page is saved on the git branch
   `backup-video-homepage` (to switch back: push that branch to main).
 - All homepage copy lives in `content/site.ts`; layout in `app/page.tsx`; promo landing page in
