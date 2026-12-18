@@ -159,7 +159,7 @@ is not a developer; explain changes plainly and keep the site simple.
 - Application look (Dec 17, 2026, class `apply-v3`, "Application v3" block at the end of globals.css; modelled on a funnel Tyler
   liked, in his colours): one squared card with the headline inside it ("APPLY HERE for 1:1 coaching" in Bebas Neue), a small
   capital subline, "5 / 8" count and one progress bar; answers are boxes with A/B/C letter badges (CSS counter); squared fields;
-  boxed Back button at the bottom left next to a squared Continue / Submit button. Same look on the homepage (embedded) and on /apply; only what happens after sending differs.
+  boxed Back button at the bottom left next to a squared Continue / Submit button. Same layout on the homepage (embedded) and on /apply; on the homepage the card's title, questions and buttons use the homepage font (Manrope, normal case) instead of the condensed capitals.
 - Application questions live only in `lib/application.ts`; the form, validation and
   email all read from it.
 - Run `npm test` after touching `lib/`. Run `npm run build` before pushing.
