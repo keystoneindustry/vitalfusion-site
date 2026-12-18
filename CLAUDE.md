@@ -34,6 +34,10 @@ is not a developer; explain changes plainly and keep the site simple.
   `/apply` (stand-alone application, `apply-v3` look) → `/book` → `/call-booked`. On those four paths the header shows only the
   logo and name with nothing to tap (`FUNNEL_PATHS` in `app/components/SiteChrome.tsx`), and no page in the video funnel links to
   the homepage. Both send Tyler the same application email. Same questions in both (one list in `lib/application.ts`).
+- NOT LIVE YET: the video funnel's booking part. `videoFunnelLive: false` in content/site.ts keeps it off the live site
+  (`lib/video-funnel.ts`; test links and local builds have it on through NEXT_PUBLIC_FUNNEL_PREVIEW in next.config.mjs): on the
+  live site /book and /call-booked are "not found", /apply ends with "Application received", and the header keeps its links.
+  To publish it when Tyler says so: set `videoFunnelLive: true` and push.
 - Booking funnel (Dec 17, 2026): after the stand-alone application (/apply, not the homepage one) is sent, anyone who didn't answer "No" to the invest question goes to the
   hidden (noindex) page `/book` ("Congrats, you qualify." + what the call covers + Tyler's Cal.com calendar embedded on the page,
   `app/book/BookCall.tsx`; their name and email are passed along in sessionStorage `vf-book` and filled in on the calendar). When

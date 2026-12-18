@@ -1,6 +1,7 @@
 "use client";
 
 import { readAttribution } from "@/app/components/Attribution";
+import { videoFunnelOn } from "@/lib/video-funnel";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   AGE_RANGES,
@@ -213,7 +214,7 @@ export default function ApplyForm({
         // Someone who said "No" to investing sees the plain "application received" message instead.
         // Only the stand-alone application (/apply, the video funnel) does this; the one on the homepage
         // keeps its plain "application received" ending.
-        if (!embedded && a.invest !== "no") {
+        if (videoFunnelOn && !embedded && a.invest !== "no") {
           try {
             sessionStorage.setItem("vf-book", JSON.stringify({ name: a.fullName.trim(), email: a.email.trim() }));
           } catch {}

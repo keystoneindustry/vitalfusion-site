@@ -1,5 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { videoFunnelOn } from "@/lib/video-funnel";
 import { site } from "@/content/site";
 import Rich from "../components/Rich";
 
@@ -22,6 +24,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 }
 
 export default function CallBookedPage() {
+  if (!videoFunnelOn) notFound(); // not published yet
   const c = site.callBooked;
   const { results } = site;
   const cut = c.sub.indexOf(":");

@@ -252,6 +252,10 @@ export const site = {
     intro: "This is the part most people never get to. You stopped thinking about it and committed. I'm excited to work with you.",
   },
 
+  // The video funnel's booking part (/apply → /book → /call-booked, and the bare header on those pages).
+  // false = not on the live site yet (test links still show it). Set to true to publish it.
+  videoFunnelLive: false,
+
   // Hidden page at /book: right after the application is sent (unless they answered "No" to the invest
   // question), they land here and book their strategy call. The calendar is the Cal.com link below.
   bookCall: {

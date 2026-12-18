@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { videoFunnelOn } from "@/lib/video-funnel";
 import { site } from "@/content/site";
 import BookCall from "./BookCall";
 
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default function BookPage() {
+  if (!videoFunnelOn) notFound(); // not published yet
   const b = site.bookCall;
   return (
     <main className="home funnel">
