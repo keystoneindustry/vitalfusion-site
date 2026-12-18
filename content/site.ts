@@ -271,23 +271,38 @@ export const site = {
     calendarTitle: "Pick a day and time",
   },
 
-  // Hidden page at /call-booked: shown right after they book the call.
-  // Steps with kind "video" only show once a YouTube link is pasted into videoUrl.
+  // Hidden page at /call-booked: shown right after they book the call. Four steps, then client results.
   callBooked: {
     eyebrow: "Call booked",
-    headline: "You're *booked.*",
-    sub: "Do these before our call so we can make the most of the 30 minutes.",
-    videoUrl: "",
-    steps: [
-      { kind: "text", title: "Confirm the calendar invite", text: "Open the booking email from Cal.com and tap Yes on the invite, so the call is on your calendar. Your Google Meet link is in that same email.", list: null },
-      { kind: "video", title: "Watch this before our call", text: "", list: null },
-      {
-        kind: "text",
-        title: "Get ready for the call",
-        text: "",
-        list: ["Take the call in a quiet spot, on a laptop if you can", "Have a clear idea of the goal you want to hit", "Bring any questions you have about coaching"],
-      },
-    ] as { kind: "text" | "video"; title: string; text: string; list: string[] | null }[],
+    headline: "You're *almost there.*",
+    sub: "Complete these 4 steps before our call.",
+    // Step 1. Put the video file in public/video/ and its path here (e.g. "/video/before-call.mp4").
+    // While this is "", a black box that says "Video will go here" shows instead.
+    video: { title: "Watch this video first", src: "", poster: "", placeholder: "Video will go here" },
+    // Step 2. The picture is Tyler's own screenshot of the invite.
+    calendar: {
+      title: "Add the call to your calendar",
+      text: "Open the calendar invite in your email and tap *Yes*. That confirms your spot and puts the call on your calendar.",
+      image: "/images/funnel/calendar-yes.jpg",
+      caption: "Tap “Yes” on the invite. Your Google Meet link is in the same email.",
+    },
+    // Step 3. Tap a question to open it.
+    faq: {
+      title: "Read these common questions",
+      items: [
+        { q: "I've tried programs before and fell off. Why would this be different?", a: "Most programs hand you a plan and leave. Here I check in with you every week and change the plan when life changes, so one bad week doesn't turn into quitting." },
+        { q: "Do I have to give up the foods I like?", a: "No. There's no extreme dieting. Your nutrition is built around foods you already like, with a plan for eating out and weekends." },
+        { q: "Will this fit around my job and schedule?", a: "Yes. Your training is built around your week, whether you train at home, at the gym or on the road. We'll go over your schedule on the call." },
+        { q: "How much support do I actually get?", a: "Custom training, custom nutrition and a 1:1 check-in with me every week, plus you can message me whenever you have a question." },
+        { q: "What happens on the strategy call?", a: "It's a free 30-minute call on Google Meet. We go over your goals, what's gotten in your way, and a plan going forward, then decide together if coaching is the right fit. No pressure." },
+        { q: "How fast will I see results?", a: "It depends on where you're starting and how consistent you are. As one example, Charlie lost 16 lbs in his first 8 weeks. Individual results vary." },
+      ],
+    },
+    // Step 4.
+    prepare: {
+      title: "Get ready for your call",
+      list: ["Confirm the booking email", "Take the call in a quiet place, on a laptop if you can", "Come with your questions and a clear idea of your goal"],
+    },
     resultsTitle: "Real client results",
     disclaimer: "Results vary and depend on your starting point, effort and consistency.",
   },

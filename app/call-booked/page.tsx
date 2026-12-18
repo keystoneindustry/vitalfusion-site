@@ -1,22 +1,29 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import { site } from "@/content/site";
-import { youTubeId } from "@/lib/email";
 import Rich from "../components/Rich";
 
 // Hidden page (not in the menu, not listed in search engines): shown right after someone books their
-// strategy call on /book. What to do before the call, plus real client results.
-// Copy: content/site.ts → callBooked. Add a video by pasting a YouTube link into callBooked.videoUrl.
+// strategy call on /book. Four steps (watch the video, add the call to your calendar, read the common
+// questions, get ready), then real client results. Copy: content/site.ts → callBooked.
 export const metadata: Metadata = {
-  title: "You're Booked | Vital Fusion Coaching",
+  title: "You're Almost There | Vital Fusion Coaching",
   robots: { index: false, follow: false },
 };
+
+function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+  return (
+    <section className="funnel-step">
+      <p className="step-pill">Step {n} of 4</p>
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
 
 export default function CallBookedPage() {
   const c = site.callBooked;
   const { results } = site;
-  const vid = c.videoUrl ? youTubeId(c.videoUrl) : null;
-  const steps = c.steps.filter((s) => s.kind !== "video" || vid);
   const clientResults = [
     { name: results.featured.name, headline: results.featured.headline, image: results.featured.image, quote: results.featured.quote },
     ...results.cards.map((r) => ({ name: "", ...r })),
@@ -25,35 +32,44 @@ export default function CallBookedPage() {
   return (
     <main className="home funnel">
       <div className="funnel-inner">
-        <div className="funnel-check" aria-hidden>✓</div>
         <p className="hero-eyebrow"><span aria-hidden />{c.eyebrow}</p>
         <h1 className="funnel-title"><Rich text={c.headline} /></h1>
         <p className="funnel-sub">{c.sub}</p>
 
-        {steps.map((s, i) => (
-          <section key={s.title} className="funnel-step">
-            <p className="step-pill">Step {i + 1} of {steps.length}</p>
-            <h2>{s.title}</h2>
-            {s.text && <p className="funnel-step-text">{s.text}</p>}
-            {s.kind === "video" && vid && (
-              <div className="video">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${vid}`}
-                  title={s.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-            )}
-            {s.list && (
-              <ul className="funnel-ticks">
-                {s.list.map((t) => (
-                  <li key={t}><span aria-hidden>✓</span>{t}</li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ))}
+        <Step n={1} title={c.video.title}>
+          {c.video.src ? (
+            <video className="funnel-video" src={c.video.src} poster={c.video.poster || undefined} controls playsInline preload="metadata" />
+          ) : (
+            <div className="funnel-video placeholder"><span>{c.video.placeholder}</span></div>
+          )}
+        </Step>
+
+        <Step n={2} title={c.calendar.title}>
+          <p className="funnel-step-text"><Rich text={c.calendar.text} /></p>
+          <figure className="funnel-shot">
+            <img src={c.calendar.image} alt="The calendar invite with the Yes button" width={965} height={409} loading="lazy" />
+            <figcaption>{c.calendar.caption}</figcaption>
+          </figure>
+        </Step>
+
+        <Step n={3} title={c.faq.title}>
+          <div className="funnel-faq">
+            {c.faq.items.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}<span aria-hidden>+</span></summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </Step>
+
+        <Step n={4} title={c.prepare.title}>
+          <ul className="funnel-ticks">
+            {c.prepare.list.map((t) => (
+              <li key={t}><span aria-hidden>✓</span>{t}</li>
+            ))}
+          </ul>
+        </Step>
 
         <h2 className="funnel-h2">{c.resultsTitle}</h2>
       </div>

@@ -930,3 +930,16 @@ body:has(.apply-lp):not(:has(.home)) {
   .funnel { padding-top: 56px; }
 }
 .book-wide { max-width: 1000px; margin: 0 auto; padding: 0 var(--pad-x); }
+.funnel-video { display: block; width: 100%; max-width: 340px; aspect-ratio: 9 / 16; margin: 16px auto 0; border-radius: 22px; background: #000; border: 1px solid rgba(143, 189, 223, 0.18); box-shadow: 0 30px 80px -40px rgba(106, 159, 198, 0.7); }
+.funnel-video.placeholder { display: grid; place-items: center; color: var(--text-3); font-size: 16px; font-weight: 600; }
+.funnel-shot { margin: 18px 0 0; }
+.funnel-shot img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid rgba(143, 189, 223, 0.18); }
+.funnel-shot figcaption { margin-top: 10px; color: var(--text-3); font-size: 14.5px; line-height: 1.5; }
+.funnel-step-text em { font-weight: 700; }
+.funnel-faq { margin-top: 16px; text-align: left; display: grid; gap: 10px; }
+.funnel-faq details { border: 1px solid rgba(143, 189, 223, 0.16); border-radius: 16px; background: rgba(255, 255, 255, 0.03); }
+.funnel-faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 18px; cursor: pointer; list-style: none; font-weight: 700; font-size: 17px; line-height: 1.35; color: var(--text); }
+.funnel-faq summary::-webkit-details-marker { display: none; }
+.funnel-faq summary span { flex: none; color: #8fbddf; font-size: 24px; font-weight: 500; line-height: 1; transition: transform 0.2s; }
+.funnel-faq details[open] summary span { transform: rotate(45deg); }
+.funnel-faq details p { margin: 0; padding: 0 18px 18px; color: var(--text-2); font-size: 16px; line-height: 1.6; }
