@@ -48,7 +48,8 @@ export function coachEmail(
     : /^(https?:\/\/)?([\w-]+\.)*(facebook|fb|instagram)\.com\/\S+$/i.test(ig)
       ? (/^https?:\/\//i.test(ig) ? ig : `https://${ig}`)
       : "";
-  const invest = a.invest ? labelFor(INVEST_OPTIONS, a.invest) : "";
+  // Short version of their answer to the "are you in a position to invest" question.
+  const invest = a.invest ? ({ yes: "Yes", maybe: "Maybe (wants to understand more first)", no: "No, not right now" } as Record<string, string>)[a.invest] ?? labelFor(INVEST_OPTIONS, a.invest) : "";
   const source = a.source || "Main Website";
   const title = partial ? "⏳ Partial Coaching Application" : "💪 New Coaching Application";
   // One-tap actions for Tyler: text them, and open their row in the coach portal's CRM.

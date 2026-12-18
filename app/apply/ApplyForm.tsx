@@ -260,35 +260,19 @@ export default function ApplyForm({
   );
 
   return (
-    <Wrap className={embedded ? "apply-lp apply-embed" : "wrap apply lp apply-lp apply-solo"}>
+    <Wrap className={embedded ? "apply-lp apply-embed apply-v3" : "wrap apply lp apply-lp apply-solo apply-v3"}>
       <div ref={topRef} className="apply-top" />
-      {!embedded && (
-        <header className="apply-head">
-          <p className="kicker">Coaching application</p>
-          <h1 className="apply-title">Apply for <em>1:1 coaching</em></h1>
-          <p className="apply-sub">Takes about 60 seconds</p>
-        </header>
-      )}
 
       <div className="apply-card card-lp">
-      {embedded && (
-        <div className="embed-head">
-          <p className="embed-title">Apply for <em>1:1 coaching</em></p>
-        </div>
-      )}
-
-      <div className="progress-segs" aria-hidden>
-        {STEPS.map((_, i) => (
-          <span key={i} className={i < step ? "done" : i === step ? "now" : ""} />
-        ))}
-      </div>
-      <div className="progress-row">
-        {step > 0 ? (
-          <button type="button" className="back" onClick={() => goTo(step - 1)}>← Back</button>
+      <div className="form-head">
+        {embedded ? (
+          <p className="form-title"><em>Apply here</em> for 1:1 coaching</p>
         ) : (
-          <span />
+          <h1 className="form-title"><em>Apply here</em> for 1:1 coaching</h1>
         )}
-        <span className="progress-label">Question {step + 1} of {STEPS.length}</span>
+        <p className="form-sub">Online 1:1 physique coaching · Takes 60 seconds</p>
+        <p className="form-count">{step + 1} / {STEPS.length}</p>
+        <div className="form-bar" aria-hidden><span style={{ width: `${pct}%` }} /></div>
       </div>
 
       <form onSubmit={submit} noValidate className="step-form">
@@ -452,7 +436,7 @@ export default function ApplyForm({
                   <button
                     type="button"
                     key={o.value}
-                    className={`choice ${a.invest === o.value ? "on" : ""}`}
+                    className={`choice long ${a.invest === o.value ? "on" : ""}`}
                     aria-pressed={a.invest === o.value}
                     onClick={() => pick("invest", o.value)}
                   >
@@ -483,11 +467,14 @@ export default function ApplyForm({
 
         {formError && <p className="err form-err" role="alert">{formError}</p>}
 
-        {step !== 1 && step !== 2 && step !== 6 && (
-          <button type="submit" className="btn-cta submit" disabled={status === "sending" || status === "saving"}>
-            {step === LAST ? (status === "sending" ? "Submitting…" : "Submit Application") : <>Continue <span aria-hidden>→</span></>}
-          </button>
-        )}
+        <div className="form-actions">
+          {step > 0 && <button type="button" className="back" onClick={() => goTo(step - 1)}>Back</button>}
+          {step !== 1 && step !== 2 && step !== 6 && (
+            <button type="submit" className="btn-cta submit" disabled={status === "sending" || status === "saving"}>
+              {step === LAST ? (status === "sending" ? "Submitting…" : "Submit Application") : "Continue"}
+            </button>
+          )}
+        </div>
         {step === 0 && <p className="privacy">By continuing, you agree to our {terms}.</p>}
         {step === LAST && <p className="privacy">By applying, you agree to our {terms}.</p>}
       </form>

@@ -120,8 +120,10 @@ is not a developer; explain changes plainly and keep the site simple.
   is `STEPS` in `lib/application.ts` (Nov 28, 2026): name + email ("First things first, who am I talking to?") → age range
   (Under 25 / 25-34 / 35-44 / 45-54 / 55+) → fitness level → main goal (tap: lose fat / build muscle / recomp / get back in
   shape, plus optional details) → "What's gotten in the way before?" (multi; "Other" reveals a required text box,
-  `otherObstacle`) → "What would hitting this goal change for you?" → "If we both feel it's a good fit, are you open to
-  investing in coaching that gets you results?" (tap: Yes / No / Maybe, `invest`, `INVEST_OPTIONS`; Dec 17, 2026; shown in the coach
+  `otherObstacle`) → "What would hitting this goal change for you?" → "Obviously coaching is a financial investment. If everything
+  was a perfect fit and you were 100% confident that this is the right solution for you, are you in a position to invest into your
+  healthiest quality of life?" (tap: A "Yes, I am in a position to invest in my success" / B "Seriously considering it, need to
+  understand more first" / C "Not in a position to invest in my success right now"; values yes / maybe / no, `invest`, `INVEST_OPTIONS`; Dec 17, 2026; shown in the coach
   email and sent to the CRM in `details.invest`) → phone + "Instagram or Facebook Handle" (optional; still the `instagram` field:
   a plain handle is saved as "@handle", a name or profile link is kept as typed).
   Partial leads: after screen 1 and every screen after, the form posts to `/api/apply/partial`, which saves the answers
@@ -134,6 +136,10 @@ is not a developer; explain changes plainly and keep the site simple.
   for 30 minutes after their latest answer (Resend scheduled email; id stored on the draft); `/api/apply` cancels it and
   marks the draft completed when they finish. `/apply?resume=<draft id>` (the emails' button) reloads their answers and
   opens the first unanswered question. Old Supabase `applications` columns are reused (help_areas = obstacles).
+- Application look (Dec 17, 2026, class `apply-v3`, "Application v3" block at the end of globals.css; modelled on a funnel Tyler
+  liked, in his colours): one squared card with the headline inside it ("APPLY HERE for 1:1 coaching" in Bebas Neue), a small
+  capital subline, "5 / 8" count and one progress bar; answers are boxes with A/B/C letter badges (CSS counter); squared fields;
+  boxed Back button at the bottom left next to a squared Continue / Submit button. Same on the homepage (embedded) and /apply.
 - Application questions live only in `lib/application.ts`; the form, validation and
   email all read from it.
 - Run `npm test` after touching `lib/`. Run `npm run build` before pushing.

@@ -38,9 +38,9 @@ export const OBSTACLES = [
 
 /** "Are you willing to invest?" asked just before the contact details (Dec 2026). */
 export const INVEST_OPTIONS = [
-  { value: "yes", label: "Yes" },
-  { value: "no", label: "No" },
-  { value: "maybe", label: "Maybe" },
+  { value: "yes", label: "Yes, I am in a position to invest in my success" },
+  { value: "maybe", label: "Seriously considering it, need to understand more first" },
+  { value: "no", label: "Not in a position to invest in my success right now" },
 ] as const;
 
 export type AgeRange = (typeof AGE_RANGES)[number];
@@ -101,7 +101,8 @@ export const QUESTIONS = {
   goal: "What's your main goal?",
   obstacles: "What's gotten in the way before?",
   whyNow: "What would hitting this goal change for you?",
-  invest: "If we both feel it's a good fit, are you open to investing in coaching that gets you results?",
+  invest:
+    "Obviously coaching is a financial investment. If everything was a perfect fit and you were 100% confident that this is the right solution for you, are you in a position to invest into your healthiest quality of life?",
   phone: "Last step! What's the best number to reach you?",
 } as const;
 

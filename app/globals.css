@@ -1003,3 +1003,30 @@ body:has(.apply-lp):not(:has(.home)) {
 .funnel .funnel-h2 { font-size: clamp(26px, 7vw, 34px); margin-top: 48px; }
 .funnel-confirm-line { margin: 22px auto 14px; max-width: 22em; font-size: 14.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.45; color: var(--text); }
 .funnel-confirm { display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 999px; background: #fff; color: #3f7099; font-family: var(--font-cond), sans-serif; font-size: 24px; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; box-shadow: 0 0 0 5px rgba(106, 159, 198, 0.35), 0 18px 50px -12px rgba(106, 159, 198, 0.9); }
+
+/* ───────── Application v3 (Dec 17, 2026): squared card, headline inside the card, count + one progress bar,
+   lettered answer boxes, boxed Back button. Same look embedded on the homepage and on /apply. ───────── */
+.apply-lp.apply-v3 .apply-card { border: 1px solid rgba(143, 189, 223, 0.45); border-radius: 10px; padding: 26px 20px 22px; background: linear-gradient(180deg, #14181f, #0f1217); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 0 60px -22px rgba(106, 159, 198, 0.75); text-align: left; }
+.apply-v3 .form-head { text-align: center; margin-bottom: 28px; }
+.apply-lp.apply-v3 .form-title { margin: 0 0 10px; font-family: var(--font-cond), var(--font-display), sans-serif; font-weight: 400; font-size: clamp(26px, 7.6vw, 34px); line-height: 1.08; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
+.apply-lp.apply-v3 .form-title em { font: inherit; letter-spacing: inherit; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #8fbddf; }
+.apply-v3 .form-sub { margin: 0 0 10px; color: var(--text-3); font-size: 12.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.6; }
+.apply-v3 .form-count { margin: 0 0 14px; color: var(--text-3); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
+.apply-v3 .form-bar { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.apply-v3 .form-bar span { display: block; height: 100%; background: #8fbddf; border-radius: 3px; transition: width 0.35s ease; }
+.apply-lp.apply-v3 .q { font-family: var(--font-sans), sans-serif; font-size: 17.5px; font-weight: 700; line-height: 1.45; letter-spacing: 0; margin-bottom: 18px; }
+.apply-v3 .choices { counter-reset: opt; gap: 10px; }
+.apply-lp.apply-v3 .choice { counter-increment: opt; display: flex; align-items: center; gap: 14px; text-align: left; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.14); background: #0d0f13; padding: 16px 16px; min-height: 0; font-size: 16px; font-weight: 500; line-height: 1.4; box-shadow: none; }
+.apply-lp.apply-v3 .choice::before { content: counter(opt, upper-alpha); flex: none; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; background: #6a9fc6; color: #08101a; font-size: 12.5px; font-weight: 800; }
+.apply-lp.apply-v3 .choice.on { border-color: #8fbddf; background: rgba(106, 159, 198, 0.12); box-shadow: none; }
+.apply-v3 .choice .choice-title { font-size: 16px; font-weight: 600; }
+.apply-v3 .choice .choice-detail { font-size: 14px; }
+.apply-v3 .choice .tick { order: 3; margin-left: auto; }
+.apply-lp.apply-v3 .field input, .apply-lp.apply-v3 .field textarea, .apply-lp.apply-v3 textarea, .apply-lp.apply-v3 .other-box input { border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.14); background: #0b0d10; }
+.apply-v3 .field label { font-size: 14.5px; }
+.apply-v3 .form-actions { display: flex; gap: 12px; align-items: stretch; margin-top: 22px; }
+.apply-lp.apply-v3 .back { flex: none; min-height: 52px; padding: 0 20px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 4px; background: #0d0f13; color: #fff; font-family: var(--font-cond), sans-serif; font-size: 17px; letter-spacing: 0.1em; text-transform: uppercase; }
+.apply-lp.apply-v3 .back:hover { border-color: #8fbddf; color: #8fbddf; }
+.apply-lp.apply-v3 .submit { flex: 1; width: auto; margin-top: 0; min-height: 52px; border-radius: 4px; font-family: var(--font-cond), sans-serif; font-weight: 400; font-size: 20px; letter-spacing: 0.1em; text-transform: uppercase; background: linear-gradient(180deg, #8fbddf, #6a9fc6); box-shadow: 0 14px 40px -16px rgba(106, 159, 198, 0.9); }
+.apply-v3 .privacy { text-align: center; }
+.apply-solo.apply-v3 { padding-top: 28px; }
