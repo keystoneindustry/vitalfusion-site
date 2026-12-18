@@ -1030,3 +1030,7 @@ body:has(.apply-lp):not(:has(.home)) {
 .apply-lp.apply-v3 .submit { flex: 1; width: auto; margin-top: 0; min-height: 52px; border-radius: 4px; font-family: var(--font-cond), sans-serif; font-weight: 400; font-size: 20px; letter-spacing: 0.1em; text-transform: uppercase; background: linear-gradient(180deg, #8fbddf, #6a9fc6); box-shadow: 0 14px 40px -16px rgba(106, 159, 198, 0.9); }
 .apply-v3 .privacy { text-align: center; }
 .apply-solo.apply-v3 { padding-top: 28px; }
+
+/* Video funnel on the shared /apply address (Blueprint links only): same bare top bar as the other funnel pages. */
+html.funnel-mode .nav .nav-links { display: none; }
+html.funnel-mode .nav .logo { pointer-events: none; }

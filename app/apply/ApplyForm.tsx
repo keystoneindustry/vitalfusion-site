@@ -64,14 +64,24 @@ export default function ApplyForm({
   initialAge = "",
   resumeId = "",
   embedded = false,
+  funnel = false,
 }: {
   source: string;
   initialAge?: string;
   resumeId?: string;
   /** On the homepage: no page header, and the outer tag is a <div> instead of <main>. */
   embedded?: boolean;
+  /** The video funnel (Blueprint PDF + Blueprint emails only): after sending they go on to book a call. */
+  funnel?: boolean;
 }) {
   const Wrap = embedded ? "div" : "main";
+  const inFunnel = videoFunnelOn && funnel && !embedded;
+  // In the video funnel the top bar shows the name only, with nothing to tap (see .funnel-mode in globals.css).
+  useEffect(() => {
+    if (!inFunnel) return;
+    document.documentElement.classList.add("funnel-mode");
+    return () => document.documentElement.classList.remove("funnel-mode");
+  }, [inFunnel]);
   const [a, setA] = useState<Answers>(initialAge ? { ...EMPTY, ageRange: initialAge } : EMPTY);
   const [step, setStep] = useState(0);
   const [draftId, setDraftId] = useState("");
@@ -202,7 +212,7 @@ export default function ApplyForm({
       const r = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...a, draftId: draftId || undefined, company, source: src, attr: readAttribution(), funnel: videoFunnelOn && !embedded }),
+        body: JSON.stringify({ ...a, draftId: draftId || undefined, company, source: src, attr: readAttribution(), funnel: inFunnel }),
       });
       const json = await r.json().catch(() => ({}));
       if (r.ok) {
@@ -212,9 +222,9 @@ export default function ApplyForm({
         } catch {}
         // Straight on to booking the strategy call (their name and email are filled in for them there).
         // Someone who said "No" to investing sees the plain "application received" message instead.
-        // Only the stand-alone application (/apply, the video funnel) does this; the one on the homepage
-        // keeps its plain "application received" ending.
-        if (videoFunnelOn && !embedded && a.invest !== "no") {
+        // Only the video funnel's application does this; every other application (homepage, plain /apply)
+        // keeps the "application received" ending.
+        if (inFunnel && a.invest !== "no") {
           try {
             sessionStorage.setItem("vf-book", JSON.stringify({ name: a.fullName.trim(), email: a.email.trim() }));
           } catch {}

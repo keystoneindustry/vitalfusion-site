@@ -29,15 +29,20 @@ is not a developer; explain changes plainly and keep the site simple.
   buttons that say "See how 1:1 coaching works" (`/coachingprogram?source=<name>`; its buttons pass the source on to /apply).
   Page `app/coachingprogram/page.tsx`; top text in `content/site.ts` → `coachingProgram`, the rest uses the old copy blocks
   (pain, pillars, how, results, whatYouGet, about, fit, closing). No app demo (Tyler no longer uses that app).
-- TWO SEPARATE FUNNELS (Tyler, Dec 17, 2026). (1) Main site: the homepage with the application embedded in it; it ends with
-  the plain "Application received" message (no booking page). (2) Video funnel: `/coachingprogram` (video page) →
-  `/apply` (stand-alone application, `apply-v3` look) → `/book` → `/call-booked`. On those four paths the header shows only the
-  logo and name with nothing to tap (`FUNNEL_PATHS` in `app/components/SiteChrome.tsx`), and no page in the video funnel links to
-  the homepage. Both send Tyler the same application email. Same questions in both (one list in `lib/application.ts`).
+- TWO SEPARATE FUNNELS (Tyler, Dec 17, 2026). The booking funnel is EXCLUSIVE to the Blueprint: the Blueprint PDF's apply
+  button and the Blueprint follow-up emails. Nothing else leads to the booking page.
+  (1) Regular application: the homepage form, plain `/apply` (Nutrition Plan Calculator button, "finish your application"
+  emails `/apply?resume=`, any other link). Ends with the plain "Application received" message. Normal header.
+  (2) Video funnel: Blueprint emails → `/coachingprogram` (video page) → `/coachingprogram/apply` (its own application address,
+  `ApplyForm funnel`) → `/book` → `/call-booked`; and the Blueprint PDF button `/apply?source=blueprint` (any /apply link whose
+  source starts with "blueprint" is treated as the funnel, `app/apply/page.tsx`) → `/book` → `/call-booked`. In the funnel the
+  header shows only the logo and name with nothing to tap (`FUNNEL_PATHS` in `app/components/SiteChrome.tsx`, plus the
+  `funnel-mode` class the form sets on /apply), and no funnel page links to the homepage. Both send Tyler the same application
+  email. Same questions and same look in both (one list in `lib/application.ts`).
 - The video funnel's booking part went live Dec 17, 2026 (`videoFunnelLive: true` in content/site.ts; `lib/video-funnel.ts`).
   Setting it to false takes /book, /call-booked, the redirect after /apply and the bare header off the live site again.
-- "Book your call" reminders (Dec 17, 2026; video funnel only): when a stand-alone
-  /apply application is sent with the funnel on and the invest answer isn't "No", `/api/apply` sends `strategy_call.invited`
+- "Book your call" reminders (Dec 17, 2026; video funnel only): when a video-funnel
+  application is sent with the funnel on and the invest answer isn't "No", `/api/apply` sends `strategy_call.invited`
   {first_name} to Resend (Automation "Book your call (1 hour, then 1 day)", id 01a286cc-4cfe-7022-a26c-b9e97ae92862, enabled: waits
   1 hour → template "Book call 1" (`book-call-1`), waits 1 day → "Book call 2" (`book-call-2`); duplicate guard contact property
   `strategy_call_sequence = started`; copies + generator in `docs/email-templates/book-call/`; buttons go straight to the Cal.com
@@ -45,7 +50,7 @@ is not a developer; explain changes plainly and keep the site simple.
   `/api/cal/booked?key=<CAL_WEBHOOK_TOKEN env, set in Vercel>` (a Cal.com webhook Tyler adds in Cal.com → Settings → Developer →
   Webhooks, trigger "Booking created", so bookings made any other way count too). For those applicants the instant "we got your
   application" email also says to book, with a button to the Cal.com link (`confirmationEmail.funnel*`, `applicantEmail(app, { bookUrl })`).
-- Booking funnel (Dec 17, 2026): after the stand-alone application (/apply, not the homepage one) is sent, anyone who didn't answer "No" to the invest question goes to the
+- Booking funnel (Dec 17, 2026): after a video-funnel application (`ApplyForm funnel`: /coachingprogram/apply, or /apply with a blueprint source) is sent, anyone who didn't answer "No" to the invest question goes to the
   hidden (noindex) page `/book` ("Congrats, you qualify." + what the call covers + Tyler's Cal.com calendar embedded on the page,
   `app/book/BookCall.tsx`; their name and email are passed along in sessionStorage `vf-book` and filled in on the calendar). When
   they book, Cal's embed event sends them to the hidden page `/call-booked` ("You're almost there": 4 steps, then client results. 1 Tyler's 77-second vertical video (`public/video/before-call.mp4`, 720×1280, with poster `before-call.jpg`; path in `callBooked.video.src`) + a "Confirm your call" button that opens their

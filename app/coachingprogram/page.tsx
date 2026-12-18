@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 function Cta({ label, note }: { label: string; note?: string }) {
   return (
     <div className="cta">
-      <ApplyLink className="btn-cta">
+      <ApplyLink className="btn-cta" base="/coachingprogram/apply">
         {label} <span aria-hidden>→</span>
       </ApplyLink>
       {note && <p className="cta-note">{note}</p>}

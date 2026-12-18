@@ -7,7 +7,7 @@ import { videoFunnelOn } from "@/lib/video-funnel";
 
 // The video funnel (video page → application → book a call → call booked) is kept separate from the main
 // site: on these pages the header shows the logo and name only, with nothing to tap and no way to the homepage.
-const FUNNEL_PATHS = ["/coachingprogram", "/apply", "/book", "/call-booked"];
+const FUNNEL_PATHS = ["/coachingprogram", "/book", "/call-booked"]; // /coachingprogram covers /coachingprogram/apply
 
 export function SiteHeader() {
   const path = usePathname() || "";

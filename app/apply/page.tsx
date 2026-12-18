@@ -22,5 +22,8 @@ export default async function ApplyPage({
   const ageParam = Array.isArray(age) ? age[0] : age;
   const initialAge = (AGE_RANGES as readonly string[]).includes(ageParam ?? "") ? ageParam! : "";
   const resumeId = (Array.isArray(resume) ? resume[0] : resume) ?? "";
-  return <ApplyForm source={sourceLabel(tag)} initialAge={initialAge} resumeId={/^[0-9a-f-]{36}$/i.test(resumeId) ? resumeId : ""} />;
+  // Links from the Blueprint (its PDF's apply button is /apply?source=blueprint) are part of the video funnel:
+  // those applicants go on to book a call. Everyone else gets the regular "application received" ending.
+  const funnel = /^blueprint/i.test(tag ?? "");
+  return <ApplyForm source={sourceLabel(tag)} initialAge={initialAge} funnel={funnel} resumeId={/^[0-9a-f-]{36}$/i.test(resumeId) ? resumeId : ""} />;
 }
