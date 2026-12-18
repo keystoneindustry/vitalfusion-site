@@ -257,8 +257,8 @@ export const site = {
   },
 
   // The video funnel's booking part (/apply → /book → /call-booked, and the bare header on those pages).
-  // false = not on the live site yet (test links still show it). Set to true to publish it.
-  videoFunnelLive: false,
+  // true = live (published Dec 17, 2026). false would take it off the live site again (test links still show it).
+  videoFunnelLive: true,
 
   // Hidden page at /book: right after the application is sent (unless they answered "No" to the invest
   // question), they land here and book their strategy call. The calendar is the Cal.com link below.
@@ -287,7 +287,7 @@ export const site = {
     sub: "Important: complete the steps below before your call",
     // Step 1. Put the video file in public/video/ and its path here (e.g. "/video/before-call.mp4").
     // While this is "", a black box that says "Video will go here" shows instead.
-    video: { title: "Watch this video before continuing", src: "", poster: "", placeholder: "Video will go here" },
+    video: { title: "Watch this video before continuing", src: "/video/before-call.mp4", poster: "/video/before-call.jpg", placeholder: "Video will go here" },
     // Under the video: a button that opens their Messages app with this text ready to send to this number.
     confirmText: {
       line: "Tap the button below. It sends me a text to confirm your call.",

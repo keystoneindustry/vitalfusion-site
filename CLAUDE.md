@@ -34,11 +34,9 @@ is not a developer; explain changes plainly and keep the site simple.
   `/apply` (stand-alone application, `apply-v3` look) → `/book` → `/call-booked`. On those four paths the header shows only the
   logo and name with nothing to tap (`FUNNEL_PATHS` in `app/components/SiteChrome.tsx`), and no page in the video funnel links to
   the homepage. Both send Tyler the same application email. Same questions in both (one list in `lib/application.ts`).
-- NOT LIVE YET: the video funnel's booking part. `videoFunnelLive: false` in content/site.ts keeps it off the live site
-  (`lib/video-funnel.ts`; test links and local builds have it on through NEXT_PUBLIC_FUNNEL_PREVIEW in next.config.mjs): on the
-  live site /book and /call-booked are "not found", /apply ends with "Application received", and the header keeps its links.
-  To publish it when Tyler says so: set `videoFunnelLive: true` and push.
-- "Book your call" reminders (Dec 17, 2026; video funnel only; code on branch `book-funnel`, NOT on main yet): when a stand-alone
+- The video funnel's booking part went live Dec 17, 2026 (`videoFunnelLive: true` in content/site.ts; `lib/video-funnel.ts`).
+  Setting it to false takes /book, /call-booked, the redirect after /apply and the bare header off the live site again.
+- "Book your call" reminders (Dec 17, 2026; video funnel only): when a stand-alone
   /apply application is sent with the funnel on and the invest answer isn't "No", `/api/apply` sends `strategy_call.invited`
   {first_name} to Resend (Automation "Book your call (1 hour, then 1 day)", id 01a286cc-4cfe-7022-a26c-b9e97ae92862, enabled: waits
   1 hour → template "Book call 1" (`book-call-1`), waits 1 day → "Book call 2" (`book-call-2`); duplicate guard contact property
@@ -50,8 +48,7 @@ is not a developer; explain changes plainly and keep the site simple.
 - Booking funnel (Dec 17, 2026): after the stand-alone application (/apply, not the homepage one) is sent, anyone who didn't answer "No" to the invest question goes to the
   hidden (noindex) page `/book` ("Congrats, you qualify." + what the call covers + Tyler's Cal.com calendar embedded on the page,
   `app/book/BookCall.tsx`; their name and email are passed along in sessionStorage `vf-book` and filled in on the calendar). When
-  they book, Cal's embed event sends them to the hidden page `/call-booked` ("You're almost there": 4 steps, then client results. 1 video (a black
-  "Video will go here" box until a file path is set in `callBooked.video.src`) + a "Confirm your call" button that opens their
+  they book, Cal's embed event sends them to the hidden page `/call-booked` ("You're almost there": 4 steps, then client results. 1 Tyler's 77-second vertical video (`public/video/before-call.mp4`, 720×1280, with poster `before-call.jpg`; path in `callBooked.video.src`) + a "Confirm your call" button that opens their
   Messages app with "Hi, I'm locking in my call." ready to send to Tyler's number (`callBooked.confirmText`, an sms: link), 2 add the call to your calendar (Tyler's screenshot
   `public/images/funnel/calendar-yes.jpg`), 3 common questions (tap to open, `callBooked.faq`), 4 get ready). "No" answers see the plain "Application received"
   message. Copy + the Cal link: `content/site.ts` → `bookCall`, `callBooked`. Styles: "Booking funnel" blocks at the end of globals.css; look modelled on a funnel Tyler liked
