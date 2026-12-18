@@ -29,7 +29,12 @@ is not a developer; explain changes plainly and keep the site simple.
   buttons that say "See how 1:1 coaching works" (`/coachingprogram?source=<name>`; its buttons pass the source on to /apply).
   Page `app/coachingprogram/page.tsx`; top text in `content/site.ts` → `coachingProgram`, the rest uses the old copy blocks
   (pain, pillars, how, results, whatYouGet, about, fit, closing). No app demo (Tyler no longer uses that app).
-- Booking funnel (Dec 17, 2026): after the application is sent, anyone who didn't answer "No" to the invest question goes to the
+- TWO SEPARATE FUNNELS (Tyler, Dec 17, 2026). (1) Main site: the homepage with the application embedded in it; it keeps the
+  Dec 16 look and ends with the plain "Application received" message. (2) Video funnel: `/coachingprogram` (video page) →
+  `/apply` (stand-alone application, `apply-v3` look) → `/book` → `/call-booked`. On those four paths the header shows only the
+  logo and name with nothing to tap (`FUNNEL_PATHS` in `app/components/SiteChrome.tsx`), and no page in the video funnel links to
+  the homepage. Both send Tyler the same application email. Same questions in both (one list in `lib/application.ts`).
+- Booking funnel (Dec 17, 2026): after the stand-alone application (/apply, not the homepage one) is sent, anyone who didn't answer "No" to the invest question goes to the
   hidden (noindex) page `/book` ("Congrats, you qualify." + what the call covers + Tyler's Cal.com calendar embedded on the page,
   `app/book/BookCall.tsx`; their name and email are passed along in sessionStorage `vf-book` and filled in on the calendar). When
   they book, Cal's embed event sends them to the hidden page `/call-booked` ("You're almost there": 4 steps, then client results. 1 video (a black
@@ -139,7 +144,7 @@ is not a developer; explain changes plainly and keep the site simple.
 - Application look (Dec 17, 2026, class `apply-v3`, "Application v3" block at the end of globals.css; modelled on a funnel Tyler
   liked, in his colours): one squared card with the headline inside it ("APPLY HERE for 1:1 coaching" in Bebas Neue), a small
   capital subline, "5 / 8" count and one progress bar; answers are boxes with A/B/C letter badges (CSS counter); squared fields;
-  boxed Back button at the bottom left next to a squared Continue / Submit button. Same on the homepage (embedded) and /apply.
+  boxed Back button at the bottom left next to a squared Continue / Submit button. Only on /apply; the homepage form keeps the Dec 16 look.
 - Application questions live only in `lib/application.ts`; the form, validation and
   email all read from it.
 - Run `npm test` after touching `lib/`. Run `npm run build` before pushing.

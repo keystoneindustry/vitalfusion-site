@@ -1,19 +1,36 @@
+"use client";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
 
+// The video funnel (video page → application → book a call → call booked) is kept separate from the main
+// site: on these pages the header shows the logo and name only, with nothing to tap and no way to the homepage.
+const FUNNEL_PATHS = ["/coachingprogram", "/apply", "/book", "/call-booked"];
+
 export function SiteHeader() {
+  const path = usePathname() || "";
+  const funnel = FUNNEL_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+  const brand = (
+    <>
+      <img src={site.logo} alt="" width={34} height={34} className="logo-img" />
+      <span className="logo-text">{site.brand}</span>
+    </>
+  );
   return (
     <header className="nav">
       <div className="nav-inner">
-        <Link href="/" className="logo">
-          <img src={site.logo} alt="" width={34} height={34} className="logo-img" />
-          <span className="logo-text">{site.brand}</span>
-        </Link>
-        <nav className="nav-links">
-          <Link href="/#about" className="hide-sm">About</Link>
-          <Link href="/#apply" className="hide-sm">Apply</Link>
-        </nav>
+        {funnel ? (
+          <span className="logo">{brand}</span>
+        ) : (
+          <>
+            <Link href="/" className="logo">{brand}</Link>
+            <nav className="nav-links">
+              <Link href="/#about" className="hide-sm">About</Link>
+              <Link href="/#apply" className="hide-sm">Apply</Link>
+            </nav>
+          </>
+        )}
       </div>
     </header>
   );

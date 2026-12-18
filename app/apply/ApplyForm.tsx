@@ -2,7 +2,6 @@
 
 import { readAttribution } from "@/app/components/Attribution";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
 import {
   AGE_RANGES,
   FITNESS_LEVELS,
@@ -212,7 +211,9 @@ export default function ApplyForm({
         } catch {}
         // Straight on to booking the strategy call (their name and email are filled in for them there).
         // Someone who said "No" to investing sees the plain "application received" message instead.
-        if (a.invest !== "no") {
+        // Only the stand-alone application (/apply, the video funnel) does this; the one on the homepage
+        // keeps its plain "application received" ending.
+        if (!embedded && a.invest !== "no") {
           try {
             sessionStorage.setItem("vf-book", JSON.stringify({ name: a.fullName.trim(), email: a.email.trim() }));
           } catch {}
@@ -244,7 +245,6 @@ export default function ApplyForm({
           </p>
           <p className="thanks thanks-email">Check your email for additional information.</p>
         </div>
-        {!embedded && <Link href="/" className="btn-ghost">← Back to Home</Link>}
       </Wrap>
     );
   }
@@ -260,20 +260,39 @@ export default function ApplyForm({
   );
 
   return (
-    <Wrap className={embedded ? "apply-lp apply-embed apply-v3" : "wrap apply lp apply-lp apply-solo apply-v3"}>
+    <Wrap className={embedded ? "apply-lp apply-embed" : "wrap apply lp apply-lp apply-solo apply-v3"}>
       <div ref={topRef} className="apply-top" />
 
       <div className="apply-card card-lp">
-      <div className="form-head">
-        {embedded ? (
-          <p className="form-title"><em>Apply here</em> for 1:1 coaching</p>
-        ) : (
+      {embedded ? (
+        // Homepage: the Dec 16 look (title, one segment per question, Back at the top).
+        <>
+          <div className="embed-head">
+            <p className="embed-title">Apply for <em>1:1 coaching</em></p>
+          </div>
+          <div className="progress-segs" aria-hidden>
+            {STEPS.map((_, i) => (
+              <span key={i} className={i < step ? "done" : i === step ? "now" : ""} />
+            ))}
+          </div>
+          <div className="progress-row">
+            {step > 0 ? (
+              <button type="button" className="back" onClick={() => goTo(step - 1)}>← Back</button>
+            ) : (
+              <span />
+            )}
+            <span className="progress-label">Question {step + 1} of {STEPS.length}</span>
+          </div>
+        </>
+      ) : (
+        // /apply (the video funnel): headline inside the card, count and one progress bar.
+        <div className="form-head">
           <h1 className="form-title"><em>Apply here</em> for 1:1 coaching</h1>
-        )}
-        <p className="form-sub">Online 1:1 physique coaching · Takes 60 seconds</p>
-        <p className="form-count">{step + 1} / {STEPS.length}</p>
-        <div className="form-bar" aria-hidden><span style={{ width: `${pct}%` }} /></div>
-      </div>
+          <p className="form-sub">Online 1:1 physique coaching · Takes 60 seconds</p>
+          <p className="form-count">{step + 1} / {STEPS.length}</p>
+          <div className="form-bar" aria-hidden><span style={{ width: `${pct}%` }} /></div>
+        </div>
+      )}
 
       <form onSubmit={submit} noValidate className="step-form">
         <div className="step" key={step}>
@@ -436,7 +455,7 @@ export default function ApplyForm({
                   <button
                     type="button"
                     key={o.value}
-                    className={`choice long ${a.invest === o.value ? "on" : ""}`}
+                    className={`choice ${embedded ? "" : "long"} ${a.invest === o.value ? "on" : ""}`}
                     aria-pressed={a.invest === o.value}
                     onClick={() => pick("invest", o.value)}
                   >
@@ -467,14 +486,22 @@ export default function ApplyForm({
 
         {formError && <p className="err form-err" role="alert">{formError}</p>}
 
-        <div className="form-actions">
-          {step > 0 && <button type="button" className="back" onClick={() => goTo(step - 1)}>Back</button>}
-          {step !== 1 && step !== 2 && step !== 6 && (
+        {embedded ? (
+          step !== 1 && step !== 2 && step !== 6 && (
             <button type="submit" className="btn-cta submit" disabled={status === "sending" || status === "saving"}>
-              {step === LAST ? (status === "sending" ? "Submitting…" : "Submit Application") : "Continue"}
+              {step === LAST ? (status === "sending" ? "Submitting…" : "Submit Application") : <>Continue <span aria-hidden>→</span></>}
             </button>
-          )}
-        </div>
+          )
+        ) : (
+          <div className="form-actions">
+            {step > 0 && <button type="button" className="back" onClick={() => goTo(step - 1)}>Back</button>}
+            {step !== 1 && step !== 2 && step !== 6 && (
+              <button type="submit" className="btn-cta submit" disabled={status === "sending" || status === "saving"}>
+                {step === LAST ? (status === "sending" ? "Submitting…" : "Submit Application") : "Continue"}
+              </button>
+            )}
+          </div>
+        )}
         {step === 0 && <p className="privacy">By continuing, you agree to our {terms}.</p>}
         {step === LAST && <p className="privacy">By applying, you agree to our {terms}.</p>}
       </form>
