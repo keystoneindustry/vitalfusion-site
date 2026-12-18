@@ -1035,11 +1035,3 @@ body:has(.apply-lp):not(:has(.home)) {
 html.funnel-mode .nav .nav-links { display: none; }
 html.funnel-mode .nav .logo { pointer-events: none; }
 .home .hero-chips .chips-line2 { display: block; margin-top: 7px; white-space: normal; }
-
-/* Homepage only (Dec 17): the application card uses the homepage's fonts (Manrope headings, normal case),
-   so it matches "Build muscle. Get lean." The video funnel's /apply keeps the tall condensed capitals. */
-.home .apply-embed.apply-v3 .form-title { font-family: var(--font-display), var(--font-sans), sans-serif; font-weight: 800; text-transform: none; letter-spacing: -0.035em; font-size: clamp(19px, 5.7vw, 32px); line-height: 1.15; }
-.home .apply-embed.apply-v3 .form-title em { color: var(--accent-hi, #8fbddf); }
-.home .apply-embed.apply-v3 .q { font-family: var(--font-display), var(--font-sans), sans-serif; font-weight: 800; letter-spacing: -0.02em; }
-.home .apply-embed.apply-v3 .submit { font-family: var(--font-display), var(--font-sans), sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.01em; text-transform: none; }
-.home .apply-embed.apply-v3 .back { font-family: var(--font-display), var(--font-sans), sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0; text-transform: none; }
