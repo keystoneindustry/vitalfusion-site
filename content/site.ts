@@ -280,6 +280,13 @@ export const site = {
     // Step 1. Put the video file in public/video/ and its path here (e.g. "/video/before-call.mp4").
     // While this is "", a black box that says "Video will go here" shows instead.
     video: { title: "Watch this video before continuing", src: "", poster: "", placeholder: "Video will go here" },
+    // Under the video: a button that opens their Messages app with this text ready to send to this number.
+    confirmText: {
+      line: "Tap the button below. It sends me a text to confirm your call.",
+      button: "Confirm your call",
+      phone: "+14438004593",
+      message: "Hi, I'm locking in my call.",
+    },
     // Step 2. The picture is Tyler's own screenshot of the invite.
     calendar: {
       title: "Confirm your appointment in your calendar",

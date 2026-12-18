@@ -33,7 +33,8 @@ is not a developer; explain changes plainly and keep the site simple.
   hidden (noindex) page `/book` ("Congrats, you qualify." + what the call covers + Tyler's Cal.com calendar embedded on the page,
   `app/book/BookCall.tsx`; their name and email are passed along in sessionStorage `vf-book` and filled in on the calendar). When
   they book, Cal's embed event sends them to the hidden page `/call-booked` ("You're almost there": 4 steps, then client results. 1 video (a black
-  "Video will go here" box until a file path is set in `callBooked.video.src`), 2 add the call to your calendar (Tyler's screenshot
+  "Video will go here" box until a file path is set in `callBooked.video.src`) + a "Confirm your call" button that opens their
+  Messages app with "Hi, I'm locking in my call." ready to send to Tyler's number (`callBooked.confirmText`, an sms: link), 2 add the call to your calendar (Tyler's screenshot
   `public/images/funnel/calendar-yes.jpg`), 3 common questions (tap to open, `callBooked.faq`), 4 get ready). "No" answers see the plain "Application received"
   message. Copy + the Cal link: `content/site.ts` → `bookCall`, `callBooked`. Styles: "Booking funnel" blocks at the end of globals.css; look modelled on a funnel Tyler liked
   (tall condensed capitals in Bebas Neue `--font-cond`, slanted blue headline line, solid "Step n of 4" pills, lines between steps,

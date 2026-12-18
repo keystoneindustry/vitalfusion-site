@@ -1001,3 +1001,5 @@ body:has(.apply-lp):not(:has(.home)) {
 .funnel .funnel-faq details p { font-size: 15px; }
 .funnel .funnel-ticks li { font-size: 16px; padding: 9px 0; gap: 14px; }
 .funnel .funnel-h2 { font-size: clamp(26px, 7vw, 34px); margin-top: 48px; }
+.funnel-confirm-line { margin: 22px auto 14px; max-width: 22em; font-size: 14.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.45; color: var(--text); }
+.funnel-confirm { display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 999px; background: #fff; color: #3f7099; font-family: var(--font-cond), sans-serif; font-size: 24px; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; box-shadow: 0 0 0 5px rgba(106, 159, 198, 0.35), 0 18px 50px -12px rgba(106, 159, 198, 0.9); }

@@ -46,6 +46,9 @@ export default function CallBookedPage() {
           ) : (
             <div className="funnel-video placeholder"><span>{c.video.placeholder}</span></div>
           )}
+          <p className="funnel-confirm-line">{c.confirmText.line}</p>
+          {/* "?&body=" is the form that opens the message ready to send on both iPhone and Android. */}
+          <a className="funnel-confirm" href={`sms:${c.confirmText.phone}?&body=${encodeURIComponent(c.confirmText.message)}`}>{c.confirmText.button}</a>
         </Step>
 
         <Step n={2} title={c.calendar.title}>
