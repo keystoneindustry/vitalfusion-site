@@ -34,7 +34,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
             <span className="line">{hero.headline[0]}</span>{" "}
             <span className="line"><span className="accent">{hero.headline[1]}</span>{last ? (/^[,.!?]/.test(last) ? "" : " ") + last : ""}</span>
           </h1>
-          <p className="hero-chips">{hero.chips.join("  ·  ")}</p>
+          <p className="hero-chips">
+            {hero.chips.join("  ·  ")}
+            {hero.chipsLine2 && <span className="chips-line2">{hero.chipsLine2}</span>}
+          </p>
           <ApplyGate button={hero.startButton} note={hero.startNote}>
             <ApplyForm source={sourceLabel(tag)} embedded />
           </ApplyGate>

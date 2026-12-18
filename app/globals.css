@@ -1034,3 +1034,4 @@ body:has(.apply-lp):not(:has(.home)) {
 /* Video funnel on the shared /apply address (Blueprint links only): same bare top bar as the other funnel pages. */
 html.funnel-mode .nav .nav-links { display: none; }
 html.funnel-mode .nav .logo { pointer-events: none; }
+.home .hero-chips .chips-line2 { display: block; margin-top: 7px; white-space: normal; }

@@ -22,6 +22,8 @@ export const site = {
     line: "1:1 physique coaching",
     // Three short chips under the application.
     chips: ["Custom training", "Custom nutrition", "Weekly check-ins"],
+    // A second line right under those three.
+    chipsLine2: "24/7 messaging with me",
     // The intro: this button shows first, and tapping it opens the application in the same spot.
     startButton: "Apply now",
     startNote: "Takes about 60 seconds. I review every application myself.",
