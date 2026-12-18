@@ -943,3 +943,33 @@ body:has(.apply-lp):not(:has(.home)) {
 .funnel-faq summary span { flex: none; color: #8fbddf; font-size: 24px; font-weight: 500; line-height: 1; transition: transform 0.2s; }
 .funnel-faq details[open] summary span { transform: rotate(45deg); }
 .funnel-faq details p { margin: 0; padding: 0 18px 18px; color: var(--text-2); font-size: 16px; line-height: 1.6; }
+
+/* Booking funnel, Dec 17 restyle: tall condensed capitals, a slanted blue headline line, solid step pills,
+   lines between steps, an outlined "choose a time" button (modelled on a funnel Tyler liked; his colours). */
+.funnel .funnel-title { font-family: var(--font-cond), var(--font-display), sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.98; font-size: clamp(40px, 12vw, 64px); margin: 6px 0 28px; }
+.funnel .funnel-title span { display: block; }
+.funnel .funnel-title .accent { color: #8fbddf; font-style: italic; transform: skewX(-6deg); font-size: 1.12em; margin-bottom: 6px; text-shadow: 0 0 40px rgba(106, 159, 198, 0.55); }
+.funnel-lead { margin: -8px 0 4px; font-size: 17px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.45; color: var(--text); }
+.funnel-lead b { color: #8fbddf; }
+.funnel .funnel-card { text-align: center; border-radius: 18px; padding: 30px 24px 30px; }
+.funnel .funnel-card h2 { font-family: var(--font-cond), sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.03em; font-size: 30px; margin: 0 0 6px; }
+.funnel-card-sub { margin: 0 0 22px; color: var(--text-3); font-size: 18px; }
+.funnel .funnel-card ul { text-align: left; }
+.funnel .funnel-card li { padding: 15px 0; font-size: 18px; }
+.funnel .funnel-card li:last-child { border-bottom: 1px solid rgba(143, 189, 223, 0.12); }
+.funnel .funnel-note { margin: 22px 0 24px; text-align: center; font-size: 16px; line-height: 1.6; }
+.funnel-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 0 38px; border: 2px solid #8fbddf; border-radius: 999px; color: #8fbddf; font-weight: 800; font-size: 17px; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; transition: background 0.2s, color 0.2s; }
+.funnel-btn:hover { background: #8fbddf; color: #08101a; }
+.funnel-anchor { height: 40px; scroll-margin-top: 70px; }
+.funnel .funnel-step { margin-top: 48px; padding-top: 48px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.funnel .funnel-lead + .funnel-step { border-top: 0; padding-top: 0; margin-top: 26px; }
+.funnel .step-pill { margin: 0 0 22px; padding: 11px 26px; background: linear-gradient(180deg, #7fb0d6, #5a8bb3); color: #08101a; font-size: 15px; font-weight: 800; letter-spacing: 0.1em; }
+.funnel .funnel-step h2 { font-family: var(--font-sans), sans-serif; font-size: clamp(19px, 5.4vw, 24px); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.35; margin: 0 0 14px; }
+.funnel .funnel-step-text { text-align: left; max-width: none; font-size: 18px; }
+.funnel .funnel-step-text em { background: none; color: var(--text); font-weight: 800; }
+.funnel .funnel-shot figcaption { font-size: 15.5px; }
+.funnel .funnel-faq details { border-radius: 14px; border-color: rgba(255, 255, 255, 0.14); }
+.funnel .funnel-faq summary { padding: 22px 20px; font-size: 18px; }
+.funnel .funnel-ticks { max-width: none; }
+.funnel .funnel-ticks li { font-size: 18.5px; padding: 11px 0; gap: 16px; }
+.funnel .funnel-h2 { font-family: var(--font-cond), sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.03em; font-size: clamp(34px, 9vw, 46px); }

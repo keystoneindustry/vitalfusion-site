@@ -24,6 +24,9 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 export default function CallBookedPage() {
   const c = site.callBooked;
   const { results } = site;
+  const cut = c.sub.indexOf(":");
+  const lead = cut > 0 ? c.sub.slice(0, cut) : "";
+  const rest = cut > 0 ? c.sub.slice(cut + 1) : "";
   const clientResults = [
     { name: results.featured.name, headline: results.featured.headline, image: results.featured.image, quote: results.featured.quote },
     ...results.cards.map((r) => ({ name: "", ...r })),
@@ -32,9 +35,10 @@ export default function CallBookedPage() {
   return (
     <main className="home funnel">
       <div className="funnel-inner">
-        <p className="hero-eyebrow"><span aria-hidden />{c.eyebrow}</p>
-        <h1 className="funnel-title"><Rich text={c.headline} /></h1>
-        <p className="funnel-sub">{c.sub}</p>
+        <h1 className="funnel-title"><span>{c.headline}</span></h1>
+        <p className="funnel-lead">
+          {lead ? <><b>{lead}</b>:{rest}</> : c.sub}
+        </p>
 
         <Step n={1} title={c.video.title}>
           {c.video.src ? (

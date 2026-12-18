@@ -35,7 +35,9 @@ is not a developer; explain changes plainly and keep the site simple.
   they book, Cal's embed event sends them to the hidden page `/call-booked` ("You're almost there": 4 steps, then client results. 1 video (a black
   "Video will go here" box until a file path is set in `callBooked.video.src`), 2 add the call to your calendar (Tyler's screenshot
   `public/images/funnel/calendar-yes.jpg`), 3 common questions (tap to open, `callBooked.faq`), 4 get ready). "No" answers see the plain "Application received"
-  message. Copy + the Cal link: `content/site.ts` → `bookCall`, `callBooked`. Styles: "Booking funnel" block in globals.css.
+  message. Copy + the Cal link: `content/site.ts` → `bookCall`, `callBooked`. Styles: "Booking funnel" blocks at the end of globals.css; look modelled on a funnel Tyler liked
+  (tall condensed capitals in Bebas Neue `--font-cond`, slanted blue headline line, solid "Step n of 4" pills, lines between steps,
+  outlined "Choose a time" button) in his own colours. No "limited slots" or "mandatory" wording.
 - `/welcome` is a hidden (noindex, not in nav) page a new client lands on right after paying: Tyler pastes
   `https://vitalfusioncoaching.com/welcome` into the checkout's after-payment redirect. Only a tick, "Payment confirmed",
   "You're in. Welcome to the team." and one short paragraph, nothing else (Tyler is on the call with them when they pay). Copy in `content/site.ts` → `welcome`; page `app/welcome/page.tsx`.

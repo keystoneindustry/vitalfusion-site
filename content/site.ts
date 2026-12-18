@@ -257,38 +257,39 @@ export const site = {
   bookCall: {
     // The part of the Cal.com link after cal.com/
     calLink: "tyler-kendrick-rb0c8a/strategy-session",
-    eyebrow: "Application received",
-    headline: "Congrats, *you qualify.*",
+    // Two lines: the first is the blue slanted one, the second is white.
+    headline: "Congrats, you qualify!",
     sub: "Book your free strategy session",
-    coversTitle: "Here's what the call covers",
+    cardTitle: "But before you book...",
+    coversTitle: "Here's what the strategy call covers",
     covers: [
       "Your goals, and what you want your physique to look like",
       "What's been getting in your way",
       "A plan going forward, and whether 1:1 coaching is the right fit",
     ],
-    note: "The call is free, takes 30 minutes and happens on Google Meet.",
+    note: "The call is free and lasts about 30 minutes on Google Meet. I'm excited to help you hit your goals.",
     button: "Choose a time",
     calendarTitle: "Pick a day and time",
   },
 
   // Hidden page at /call-booked: shown right after they book the call. Four steps, then client results.
   callBooked: {
-    eyebrow: "Call booked",
-    headline: "You're *almost there.*",
-    sub: "Complete these 4 steps before our call.",
+    headline: "You're almost there...",
+    // The first word(s) before the colon show in blue.
+    sub: "Important: complete the steps below before your call",
     // Step 1. Put the video file in public/video/ and its path here (e.g. "/video/before-call.mp4").
     // While this is "", a black box that says "Video will go here" shows instead.
-    video: { title: "Watch this video first", src: "", poster: "", placeholder: "Video will go here" },
+    video: { title: "Watch this video before continuing", src: "", poster: "", placeholder: "Video will go here" },
     // Step 2. The picture is Tyler's own screenshot of the invite.
     calendar: {
-      title: "Add the call to your calendar",
+      title: "Confirm your appointment in your calendar",
       text: "Open the calendar invite in your email and tap *Yes*. That confirms your spot and puts the call on your calendar.",
       image: "/images/funnel/calendar-yes.jpg",
       caption: "Tap “Yes” on the invite. Your Google Meet link is in the same email.",
     },
     // Step 3. Tap a question to open it.
     faq: {
-      title: "Read these common questions",
+      title: "Review these common questions before continuing",
       items: [
         { q: "I've tried programs before and fell off. Why would this be different?", a: "Most programs hand you a plan and leave. Here I check in with you every week and change the plan when life changes, so one bad week doesn't turn into quitting." },
         { q: "Do I have to give up the foods I like?", a: "No. There's no extreme dieting. Your nutrition is built around foods you already like, with a plan for eating out and weekends." },
@@ -300,7 +301,7 @@ export const site = {
     },
     // Step 4.
     prepare: {
-      title: "Get ready for your call",
+      title: "Prepare for your strategy call",
       list: ["Confirm the booking email", "Take the call in a quiet place, on a laptop if you can", "Come with your questions and a clear idea of your goal"],
     },
     resultsTitle: "Real client results",

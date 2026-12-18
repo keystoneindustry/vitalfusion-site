@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
-import Rich from "../components/Rich";
 import BookCall from "./BookCall";
 
 // Hidden page (not in the menu, not listed in search engines): where someone lands right after sending
@@ -16,22 +15,23 @@ export default function BookPage() {
   return (
     <main className="home funnel">
       <div className="funnel-inner">
-        <p className="hero-eyebrow"><span aria-hidden />{b.eyebrow}</p>
-        <h1 className="funnel-title"><Rich text={b.headline} /></h1>
-        <p className="funnel-sub">{b.sub}</p>
+        <h1 className="funnel-title">
+          <span className="accent">{b.headline}</span>
+          <span>{b.sub}</span>
+        </h1>
 
         <div className="funnel-card">
-          <h2>{b.coversTitle}</h2>
+          <h2>{b.cardTitle}</h2>
+          <p className="funnel-card-sub">{b.coversTitle}</p>
           <ul>
             {b.covers.map((c) => (
               <li key={c}><span aria-hidden>→</span>{c}</li>
             ))}
           </ul>
           <p className="funnel-note">{b.note}</p>
-          <a href="#calendar" className="btn-cta">{b.button} <span aria-hidden>↓</span></a>
+          <a href="#calendar" className="funnel-btn">{b.button} <span aria-hidden>↓</span></a>
         </div>
-
-        <h2 className="funnel-h2" id="calendar">{b.calendarTitle}</h2>
+        <div id="calendar" className="funnel-anchor" />
       </div>
       <div className="book-wide">
         <BookCall />
