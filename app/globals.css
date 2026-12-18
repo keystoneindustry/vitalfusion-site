@@ -1035,3 +1035,11 @@ body:has(.apply-lp):not(:has(.home)) {
 html.funnel-mode .nav .nav-links { display: none; }
 html.funnel-mode .nav .logo { pointer-events: none; }
 .home .hero-chips .chips-line2 { display: block; margin-top: 7px; white-space: normal; }
+
+/* Homepage headings + big button in the application's font (Dec 17, Tyler): tall condensed capitals (Bebas Neue),
+   accent words stay blue. Body text stays Inter. */
+.home .hero-title, .home .sec-title { font-family: var(--font-cond), var(--font-display), sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.98; }
+.home .hero-apply .hero-title { font-size: clamp(54px, 16vw, 104px); letter-spacing: 0.01em; line-height: 0.95; }
+.home .sec-title { font-size: clamp(38px, 11vw, 64px); }
+.home .hero-title .accent, .home .sec-title em { font-family: inherit; font-style: normal; letter-spacing: inherit; }
+.home .gate-intro .btn-cta { font-family: var(--font-cond), sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(26px, 7.4vw, 32px); }
