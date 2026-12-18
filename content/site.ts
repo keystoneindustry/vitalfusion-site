@@ -252,6 +252,46 @@ export const site = {
     intro: "This is the part most people never get to. You stopped thinking about it and committed. I'm excited to work with you.",
   },
 
+  // Hidden page at /book: right after the application is sent (unless they answered "No" to the invest
+  // question), they land here and book their strategy call. The calendar is the Cal.com link below.
+  bookCall: {
+    // The part of the Cal.com link after cal.com/
+    calLink: "tyler-kendrick-rb0c8a/strategy-session",
+    eyebrow: "Application received",
+    headline: "Congrats, *you qualify.*",
+    sub: "Book your free strategy session",
+    coversTitle: "Here's what the call covers",
+    covers: [
+      "Your goals, and what you want your physique to look like",
+      "What's been getting in your way",
+      "A plan going forward, and whether 1:1 coaching is the right fit",
+    ],
+    note: "The call is free, takes 30 minutes and happens on Google Meet.",
+    button: "Choose a time",
+    calendarTitle: "Pick a day and time",
+  },
+
+  // Hidden page at /call-booked: shown right after they book the call.
+  // Steps with kind "video" only show once a YouTube link is pasted into videoUrl.
+  callBooked: {
+    eyebrow: "Call booked",
+    headline: "You're *booked.*",
+    sub: "Do these before our call so we can make the most of the 30 minutes.",
+    videoUrl: "",
+    steps: [
+      { kind: "text", title: "Confirm the calendar invite", text: "Open the booking email from Cal.com and tap Yes on the invite, so the call is on your calendar. Your Google Meet link is in that same email.", list: null },
+      { kind: "video", title: "Watch this before our call", text: "", list: null },
+      {
+        kind: "text",
+        title: "Get ready for the call",
+        text: "",
+        list: ["Take the call in a quiet spot, on a laptop if you can", "Have a clear idea of the goal you want to hit", "Bring any questions you have about coaching"],
+      },
+    ] as { kind: "text" | "video"; title: string; text: string; list: string[] | null }[],
+    resultsTitle: "Real client results",
+    disclaimer: "Results vary and depend on your starting point, effort and consistency.",
+  },
+
   nextSteps: {
     eyebrow: "Application received",
     headline: "You took the first step.",

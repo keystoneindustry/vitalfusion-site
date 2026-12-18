@@ -29,6 +29,12 @@ is not a developer; explain changes plainly and keep the site simple.
   buttons that say "See how 1:1 coaching works" (`/coachingprogram?source=<name>`; its buttons pass the source on to /apply).
   Page `app/coachingprogram/page.tsx`; top text in `content/site.ts` → `coachingProgram`, the rest uses the old copy blocks
   (pain, pillars, how, results, whatYouGet, about, fit, closing). No app demo (Tyler no longer uses that app).
+- Booking funnel (Dec 17, 2026): after the application is sent, anyone who didn't answer "No" to the invest question goes to the
+  hidden (noindex) page `/book` ("Congrats, you qualify." + what the call covers + Tyler's Cal.com calendar embedded on the page,
+  `app/book/BookCall.tsx`; their name and email are passed along in sessionStorage `vf-book` and filled in on the calendar). When
+  they book, Cal's embed event sends them to the hidden page `/call-booked` (confirm the invite, optional video once a YouTube
+  link is pasted into `callBooked.videoUrl`, how to get ready, client results). "No" answers see the plain "Application received"
+  message. Copy + the Cal link: `content/site.ts` → `bookCall`, `callBooked`. Styles: "Booking funnel" block in globals.css.
 - `/welcome` is a hidden (noindex, not in nav) page a new client lands on right after paying: Tyler pastes
   `https://vitalfusioncoaching.com/welcome` into the checkout's after-payment redirect. Only a tick, "Payment confirmed",
   "You're in. Welcome to the team." and one short paragraph, nothing else (Tyler is on the call with them when they pay). Copy in `content/site.ts` → `welcome`; page `app/welcome/page.tsx`.

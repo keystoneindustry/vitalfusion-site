@@ -210,6 +210,15 @@ export default function ApplyForm({
         try {
           sessionStorage.removeItem(SAVE_KEY);
         } catch {}
+        // Straight on to booking the strategy call (their name and email are filled in for them there).
+        // Someone who said "No" to investing sees the plain "application received" message instead.
+        if (a.invest !== "no") {
+          try {
+            sessionStorage.setItem("vf-book", JSON.stringify({ name: a.fullName.trim(), email: a.email.trim() }));
+          } catch {}
+          window.location.assign("/book");
+          return;
+        }
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
