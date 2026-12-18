@@ -100,7 +100,7 @@ export const QUESTIONS = {
   goal: "What's your main goal?",
   obstacles: "What's gotten in the way before?",
   whyNow: "What would hitting this goal change for you?",
-  invest: "If 1:1 coaching is the right fit and we're aligned, are you willing to invest in your health right now?",
+  invest: "If we both feel it's a good fit, are you open to investing in coaching that gets you results?",
   phone: "Last step! What's the best number to reach you?",
 } as const;
 
