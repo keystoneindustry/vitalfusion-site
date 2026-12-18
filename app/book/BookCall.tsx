@@ -52,6 +52,12 @@ export default function BookCall() {
     cal("ui", { theme: "dark", hideEventTypeDetails: true, layout: "month_view", cssVarsPerTheme: { dark: { "cal-brand": "#8fbddf" }, light: { "cal-brand": "#5a8bb3" } } });
     const booked = () => {
       try { sessionStorage.removeItem(BOOK_KEY); } catch {}
+      // Stops their "book your call" reminder emails (Cal.com also tells the site, as a backup).
+      if (who.email) {
+        try {
+          void fetch("/api/call-booked", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: who.email }), keepalive: true });
+        } catch {}
+      }
       window.location.assign("/call-booked");
     };
     cal("on", { action: "bookingSuccessfulV2", callback: booked });

@@ -202,7 +202,7 @@ export default function ApplyForm({
       const r = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...a, draftId: draftId || undefined, company, source: src, attr: readAttribution() }),
+        body: JSON.stringify({ ...a, draftId: draftId || undefined, company, source: src, attr: readAttribution(), funnel: videoFunnelOn && !embedded }),
       });
       const json = await r.json().catch(() => ({}));
       if (r.ok) {

@@ -6,6 +6,8 @@ import { saveApplication } from "@/lib/store";
 import { sendResendEvent } from "@/lib/resend-events";
 import { recordFunnelLead, withAttribution } from "@/lib/funnel";
 import { sourceLabel } from "@/lib/application";
+import { videoFunnelOn } from "@/lib/video-funnel";
+import { site } from "@/content/site";
 
 export const runtime = "nodejs";
 
@@ -28,6 +30,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please fix the highlighted fields.", errors: result.errors }, { status: 422 });
   }
   const app = result.data;
+  // Video funnel (the stand-alone /apply form, once it's switched on): they go on to book a call unless they said "No" to investing.
+  const toBooking = videoFunnelOn && (body as Record<string, unknown>).funnel === true && app.invest !== "no";
+  const bookUrl = `https://cal.com/${site.bookCall.calLink}`;
 
   const notifyTo = process.env.NOTIFY_EMAIL;
   if (!notifyTo) {
@@ -71,7 +76,7 @@ export async function POST(req: Request) {
     // *.vercel.app address is behind Vercel's login (Deployment Protection).
     const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL;
     const siteUrl = process.env.SITE_URL || (prod ? `https://${prod}` : new URL(req.url).origin);
-    await sendEmail({ to: app.email, replyTo: process.env.NOTIFY_EMAIL, ...applicantEmail(app, { siteUrl }) }).catch((e) =>
+    await sendEmail({ to: app.email, replyTo: process.env.NOTIFY_EMAIL, ...applicantEmail(app, { siteUrl, ...(toBooking ? { bookUrl } : {}) }) }).catch((e) =>
       console.error("Applicant confirmation failed:", e),
     );
   }
@@ -90,6 +95,14 @@ export async function POST(req: Request) {
 
   // Stops the macro-quiz follow-up emails (and the "finish your application" emails) for anyone who applies.
   await sendResendEvent("coaching.applied", app.email).catch((e) => console.error("Applied event failed:", e));
+
+  // Starts the "book your call" reminders (1 hour, then 1 day). `strategy_call.booked` stops them
+  // (sent by /api/call-booked from the booking page and by /api/cal/booked from Cal.com).
+  if (toBooking) {
+    await sendResendEvent("strategy_call.invited", app.email, { first_name: app.fullName.split(/\s+/)[0] }).catch((e) =>
+      console.error("Call invited event failed:", e),
+    );
+  }
 
   return NextResponse.json({ ok: true });
 }

@@ -123,12 +123,16 @@ export function youTubeId(url: string): string | null {
 /** "We got your application" email to the applicant, linking to /next-steps. */
 export function applicantEmail(
   a: Application,
-  opts: { siteUrl?: string } = {},
+  opts: { siteUrl?: string; bookUrl?: string } = {},
 ): { subject: string; html: string; text: string } {
-  const c = site.confirmationEmail;
+  const base = site.confirmationEmail;
+  // Video funnel applicants (bookUrl given) are told to book their call; everyone else gets "what happens next".
+  const c = opts.bookUrl
+    ? { ...base, body: base.funnelBody, linkIntro: base.funnelLinkIntro, linkButton: base.funnelLinkButton }
+    : base;
   const first = a.fullName.split(/\s+/)[0];
   const siteUrl = (opts.siteUrl || "https://vitalfusioncoaching.com").replace(/\/$/, "");
-  const nextUrl = `${siteUrl}/next-steps`;
+  const nextUrl = opts.bookUrl || `${siteUrl}/next-steps`;
 
   const text = [
     `Hi ${first},`,

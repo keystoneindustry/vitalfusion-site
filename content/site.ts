@@ -239,6 +239,10 @@ export const site = {
     linkIntro: "While you wait, take a minute to read what happens next:",
     linkButton: "See what happens next →",
     signOff: "Talk soon,",
+    // Video funnel version (they qualified and can book straight away): the button goes to the booking link.
+    funnelBody: "Thanks for applying for coaching with Vital Fusion. You qualified for a free strategy session, so the next step is to pick a time for your call.",
+    funnelLinkIntro: "If you haven't booked yet, grab a time here:",
+    funnelLinkButton: "Book my strategy session →",
   },
 
   // Hidden page linked from the email above (vitalfusioncoaching.com/next-steps).

@@ -38,6 +38,15 @@ is not a developer; explain changes plainly and keep the site simple.
   (`lib/video-funnel.ts`; test links and local builds have it on through NEXT_PUBLIC_FUNNEL_PREVIEW in next.config.mjs): on the
   live site /book and /call-booked are "not found", /apply ends with "Application received", and the header keeps its links.
   To publish it when Tyler says so: set `videoFunnelLive: true` and push.
+- "Book your call" reminders (Dec 17, 2026; video funnel only; code on branch `book-funnel`, NOT on main yet): when a stand-alone
+  /apply application is sent with the funnel on and the invest answer isn't "No", `/api/apply` sends `strategy_call.invited`
+  {first_name} to Resend (Automation "Book your call (1 hour, then 1 day)", id 01a286cc-4cfe-7022-a26c-b9e97ae92862, enabled: waits
+  1 hour → template "Book call 1" (`book-call-1`), waits 1 day → "Book call 2" (`book-call-2`); duplicate guard contact property
+  `strategy_call_sequence = started`; copies + generator in `docs/email-templates/book-call/`; buttons go straight to the Cal.com
+  link). `strategy_call.booked` stops it, sent two ways: `/api/call-booked` (the /book page, the moment they book there) and
+  `/api/cal/booked?key=<CAL_WEBHOOK_TOKEN env, set in Vercel>` (a Cal.com webhook Tyler adds in Cal.com → Settings → Developer →
+  Webhooks, trigger "Booking created", so bookings made any other way count too). For those applicants the instant "we got your
+  application" email also says to book, with a button to the Cal.com link (`confirmationEmail.funnel*`, `applicantEmail(app, { bookUrl })`).
 - Booking funnel (Dec 17, 2026): after the stand-alone application (/apply, not the homepage one) is sent, anyone who didn't answer "No" to the invest question goes to the
   hidden (noindex) page `/book` ("Congrats, you qualify." + what the call covers + Tyler's Cal.com calendar embedded on the page,
   `app/book/BookCall.tsx`; their name and email are passed along in sessionStorage `vf-book` and filled in on the calendar). When
