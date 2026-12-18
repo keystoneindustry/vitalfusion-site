@@ -38,8 +38,9 @@ export const OBSTACLES = [
 
 /** "Are you willing to invest?" asked just before the contact details (Dec 2026). */
 export const INVEST_OPTIONS = [
-  { value: "yes", label: "Yes, I'm ready to invest in myself" },
-  { value: "no", label: "No, not right now" },
+  { value: "yes", label: "Yes" },
+  { value: "no", label: "No" },
+  { value: "maybe", label: "Maybe" },
 ] as const;
 
 export type AgeRange = (typeof AGE_RANGES)[number];

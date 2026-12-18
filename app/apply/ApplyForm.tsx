@@ -443,7 +443,7 @@ export default function ApplyForm({
                   <button
                     type="button"
                     key={o.value}
-                    className={`choice long ${a.invest === o.value ? "on" : ""}`}
+                    className={`choice ${a.invest === o.value ? "on" : ""}`}
                     aria-pressed={a.invest === o.value}
                     onClick={() => pick("invest", o.value)}
                   >

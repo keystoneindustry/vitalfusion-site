@@ -111,7 +111,7 @@ is not a developer; explain changes plainly and keep the site simple.
   (Under 25 / 25-34 / 35-44 / 45-54 / 55+) → fitness level → main goal (tap: lose fat / build muscle / recomp / get back in
   shape, plus optional details) → "What's gotten in the way before?" (multi; "Other" reveals a required text box,
   `otherObstacle`) → "What would hitting this goal change for you?" → "If we both feel it's a good fit, are you open to
-  investing in coaching that gets you results?" (tap: yes / no, `invest`, `INVEST_OPTIONS`; Dec 17, 2026; shown in the coach
+  investing in coaching that gets you results?" (tap: Yes / No / Maybe, `invest`, `INVEST_OPTIONS`; Dec 17, 2026; shown in the coach
   email and sent to the CRM in `details.invest`) → phone + "Instagram or Facebook Handle" (optional; still the `instagram` field:
   a plain handle is saved as "@handle", a name or profile link is kept as typed).
   Partial leads: after screen 1 and every screen after, the form posts to `/api/apply/partial`, which saves the answers

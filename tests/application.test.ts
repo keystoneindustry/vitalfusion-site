@@ -26,7 +26,7 @@ if (r.ok) {
   assert.ok(e.html.includes("Lose fat: Lose 15 lbs"));
   assert.ok(!e.subject.includes("PARTIAL"));
   assert.ok(e.html.includes('href="tel:4438004593"'));
-  assert.ok(e.html.includes("Willing to Invest Now") && e.html.includes("Yes, I&#39;m ready to invest in myself") || e.html.includes("Yes, I'm ready to invest in myself"));
+  assert.ok(e.html.includes("Willing to Invest Now"));
   assert.ok(e.html.includes('href="https://instagram.com/tyler.k"'));
   const fs = await import("node:fs");
   fs.writeFileSync("/tmp/email-preview.html", e.html);
@@ -61,7 +61,8 @@ assert.ok(validateApplication({ ...good, instagram: "" }).ok);
   if (evil.ok) assert.ok(!coachEmail(evil.data).html.includes('href="javascript'), "only real profile links become links");
 }
 assert.ok(!validateApplication({ ...good, invest: "" }).ok, "the invest question is required");
-assert.ok(!validateApplication({ ...good, invest: "maybe" }).ok);
+assert.ok(!validateApplication({ ...good, invest: "later" }).ok);
+assert.ok(validateApplication({ ...good, invest: "maybe" }).ok);
 assert.ok(validateApplication({ ...good, invest: "no" }).ok);
 assert.ok(validateApplication({ ...good, goalDetails: "" }).ok, "goal details are optional");
 assert.ok(!validateApplication({ ...good, goal: "maintain" }).ok);
