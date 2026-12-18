@@ -15,7 +15,7 @@ export default function BookPage() {
   return (
     <main className="home funnel">
       <div className="funnel-inner">
-        <h1 className="funnel-title">
+        <h1 className="funnel-title two-line">
           <span className="accent">{b.headline}</span>
           <span>{b.sub}</span>
         </h1>

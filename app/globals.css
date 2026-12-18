@@ -973,3 +973,7 @@ body:has(.apply-lp):not(:has(.home)) {
 .funnel .funnel-ticks { max-width: none; }
 .funnel .funnel-ticks li { font-size: 18.5px; padding: 11px 0; gap: 16px; }
 .funnel .funnel-h2 { font-family: var(--font-cond), sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.03em; font-size: clamp(34px, 9vw, 46px); }
+/* Booking page headline: each part stays on one line, like the reference. */
+.funnel .funnel-title.two-line { font-size: clamp(22px, 7.1vw, 44px); line-height: 1.08; }
+.funnel .funnel-title.two-line span { white-space: nowrap; }
+.funnel .funnel-title.two-line .accent { font-size: 1.36em; margin-bottom: 2px; }
