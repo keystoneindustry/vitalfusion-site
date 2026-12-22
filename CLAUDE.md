@@ -194,4 +194,4 @@ is not a developer; explain changes plainly and keep the site simple.
   start, then name + phone + email (required) + Instagram/Facebook (optional), with a line agreeing to texts/calls. `/api/challenge`
   emails Tyler ("[Challenge] 🔥 Name signed up", Text them button), emails them a confirmation, saves funnel lead kind `challenge`
   (details: phone, instagram, goal, obstacle, start) and sends `coaching.applied` so freebie follow-ups stop. No follow-up sequence:
-  Tyler reaches out himself. No Meta Pixel (adding one means changing the Privacy Policy, which says no ad tracking).
+  Tyler reaches out himself. No client results on this page (Tyler, Dec 22). No Meta Pixel (adding one means changing the Privacy Policy, which says no ad tracking).

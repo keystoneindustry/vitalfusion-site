@@ -40,8 +40,14 @@ export const challenge = {
 
   calendar: {
     title: "Your *90 days*",
-    legend: { day: "Daily checklist", checkin: "Weekly check-in + updated plan", call: "1:1 call with me" },
-    note: "Your check-in and call days get picked around your schedule.",
+    first: "Monday, January 4",
+    last: "Saturday, April 3",
+    // What happens how often, in between.
+    rows: [
+      { when: "Every day", title: "Your checklist", text: "Tick off your habits in the app. I look at it every day." },
+      { when: "Every week", title: "Check-in + updated plan", text: "You send me your week. I adjust your nutrition for the next one." },
+      { when: "Every 2 weeks", title: "1:1 call with me", text: "We go over your progress and fix what's not working." },
+    ],
   },
 
   steps: {
@@ -59,11 +65,6 @@ export const challenge = {
       "I went from 205 pounds and fluffy to a lean 190, without crash diets and while working a full-time job.",
       "Most people don't need more willpower. They need a plan that fits their life and someone who notices when they slip. For 90 days, that's me.",
     ],
-  },
-
-  results: {
-    title: "Client *results*",
-    note: "From my 1:1 coaching clients. Results vary with your starting point, effort and consistency.",
   },
 
   faq: {

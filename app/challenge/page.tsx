@@ -19,21 +19,11 @@ export const metadata: Metadata = {
   openGraph: { title: "The 90-Day Challenge", description: "90 days of 1:1 coaching to lose fat and get lean.", url: "https://vitalfusioncoaching.com/challenge" },
 };
 
-/** What happens on each of the 90 days (day 1 is a Monday): check-in every 7th day, a call every second week. */
-const DAYS = Array.from({ length: 90 }, (_, i) => {
-  const day = i + 1;
-  return { day, kind: day % 14 === 10 ? "call" : day % 7 === 0 ? "checkin" : "day" };
-});
-
 export default async function ChallengePage({ searchParams }: { searchParams: Promise<{ source?: string | string[] }> }) {
   const { source } = await searchParams;
   const tag = Array.isArray(source) ? source[0] : source;
   const started = hasStarted();
   const now = started ? C.hero.after : C.hero.before;
-  const results = [
-    { name: site.results.featured.name, headline: site.results.featured.headline, image: site.results.featured.image, quote: site.results.featured.quote },
-    ...site.results.cards.map((c) => ({ name: "", ...c })),
-  ];
   const photos = site.story.photos.slice(1); // heavy → now
 
   return (
@@ -73,19 +63,15 @@ export default async function ChallengePage({ searchParams }: { searchParams: Pr
       <section className="ch-sec">
         <div className="ch-wrap ch-narrow reveal">
           <h2 className="sec-title"><Rich text={C.calendar.title} /></h2>
-          <div className="ch-days" role="img" aria-label="90 days: a checklist every day, a check-in every week and a 1:1 call every two weeks">
-            {DAYS.map((d) => <i key={d.day} className={`is-${d.kind}`} />)}
+          <div className="ch-rhythm">
+            {!started && <p className="ch-end"><b>Day 1</b><span>{C.calendar.first}</span></p>}
+            <dl>
+              {C.calendar.rows.map((r) => (
+                <div key={r.when}><dt>{r.when}</dt><dd><b>{r.title}</b>{r.text}</dd></div>
+              ))}
+            </dl>
+            {!started && <p className="ch-end"><b>Day 90</b><span>{C.calendar.last}</span></p>}
           </div>
-          <div className="ch-ends">
-            <span>Day 1{!started && <b>{C.startLabel}</b>}</span>
-            <span>Day 90{!started && <b>{C.endLabel}</b>}</span>
-          </div>
-          <ul className="ch-legend">
-            <li><i className="is-day" />{C.calendar.legend.day}</li>
-            <li><i className="is-checkin" />{C.calendar.legend.checkin}</li>
-            <li><i className="is-call" />{C.calendar.legend.call}</li>
-          </ul>
-          <p className="ch-small">{C.calendar.note}</p>
         </div>
       </section>
 
@@ -111,21 +97,6 @@ export default async function ChallengePage({ searchParams }: { searchParams: Pr
             {C.story.paragraphs.map((t) => <p key={t}>{t}</p>)}
             <p className="ch-by"><b>{site.coachName}</b>{site.story.coachRole}</p>
           </div>
-        </div>
-      </section>
-
-      <section className="ch-sec" id="results">
-        <div className="ch-wrap story reveal">
-          <h2 className="sec-title"><Rich text={C.results.title} /></h2>
-          <div className="slider results-slider" aria-label="Client results">
-            {results.map((r) => (
-              <figure key={r.image} className="slide result-slide">
-                <div className="result-graph"><img src={r.image} alt={`Client weigh-in chart: ${r.headline}`} loading="lazy" /></div>
-                <figcaption><strong>{r.headline}</strong><span>“{r.quote}”</span><em>{r.name || "Coaching client"}</em></figcaption>
-              </figure>
-            ))}
-          </div>
-          <p className="ch-small">{C.results.note}</p>
         </div>
       </section>
 
