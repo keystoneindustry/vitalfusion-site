@@ -10,7 +10,7 @@ import LeadCard from "./LeadCard";
 
 export const metadata = { title: "CRM · Vital Fusion" };
 
-const FILTERS = [{ value: "followup", label: "Follow up today" }, { value: "best", label: "Best leads" }, { value: "all", label: "Everyone" }, ...STATUSES.map((s) => ({ value: s.value as string, label: s.label as string }))];
+const FILTERS = [{ value: "followup", label: "Follow up today" }, { value: "best", label: "Best leads" }, { value: "challenge", label: "90-Day Challenge" }, { value: "all", label: "Everyone" }, ...STATUSES.map((s) => ({ value: s.value as string, label: s.label as string }))];
 
 /** Every lead from the website (applications, calculator, meal plan, grocery list, blueprint) plus ones added by hand. */
 export default async function CrmPage({ searchParams }: { searchParams: Promise<{ show?: string; q?: string }> }) {
@@ -24,12 +24,12 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
   const query = (sp.q ?? "").trim().toLowerCase().slice(0, 80);
 
   const ranked = rankLeads(people, today);
-  let list: Person[] = show === "followup" ? due.map((d) => d.person) : show === "best" ? ranked.map((r) => r.person) : show === "all" ? people : people.filter((p) => p.status === show);
+  let list: Person[] = show === "followup" ? due.map((d) => d.person) : show === "best" ? ranked.map((r) => r.person) : show === "challenge" ? people.filter((p) => p.challenge) : show === "all" ? people : people.filter((p) => p.status === show);
   if (query) list = people.filter((p) => `${p.name} ${p.email ?? ""} ${p.instagram ?? ""}`.toLowerCase().includes(query));
 
   const weekAgo = addDays(today, -7);
   const leads = people.filter((p) => p.status !== "client" && p.status !== "not_fit");
-  const count = (v: string) => (v === "followup" ? due.length : v === "best" ? ranked.filter((r) => r.score.level !== "cool").length : v === "all" ? people.length : people.filter((p) => p.status === v).length);
+  const count = (v: string) => (v === "followup" ? due.length : v === "best" ? ranked.filter((r) => r.score.level !== "cool").length : v === "challenge" ? people.filter((p) => p.challenge).length : v === "all" ? people.length : people.filter((p) => p.status === v).length);
 
   return (
     <>

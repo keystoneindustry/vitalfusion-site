@@ -50,7 +50,7 @@ export default function LeadCard({ p, reason, today, open = false, score = null 
               {score.level === "hot" ? "Hot" : "Warm"} {score.score}
             </span>
           )}
-          {p.applied && p.status !== "client" && <span className="c-tag is-plain">Applied</span>}
+          {p.applied && p.status !== "client" && <span className="c-tag is-plain">{p.challenge ? "Challenge" : "Applied"}</span>}
           <span className={`c-tag s-${p.status}`}>{STATUSES.find((s) => s.value === p.status)?.label}</span>
         </span>
       </summary>

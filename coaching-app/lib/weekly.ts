@@ -7,7 +7,7 @@ import { loadPastStrategyCalls, loadUpcomingCalls } from "./cal";
 import { loadRoster } from "./clients-roster";
 import { mergePosts } from "./content-audit";
 import { loadPeople } from "./crm";
-import { followUps } from "./crm-logic";
+import { followUps, isApplication } from "./crm-logic";
 import { addDays, formatDate, todayIn } from "./dates";
 import { button, card, esc, sendEmail } from "./email";
 import { env } from "./env";
@@ -122,7 +122,7 @@ export async function weeklyData(today: string, origin: string): Promise<WeeklyD
     revenuePrev: sum(inPrev),
     leads: newPeople.length,
     leadsPrev: people.filter((p) => inPrev(day(p.firstSeen))).length,
-    applications: funnel.filter((f) => f.kind === "application" && inWeek(day(f.created_at))).length,
+    applications: funnel.filter((f) => isApplication(f.kind) && inWeek(day(f.created_at))).length,
     calls: { held: stats.held, showed: stats.showed, closed: stats.closed, unmarked: stats.unmarked },
     newClients: roster.clients.filter((c) => inWeek(c.start)).map((c) => c.name),
     bestSource: top ? { name: top[0], leads: top[1] } : null,

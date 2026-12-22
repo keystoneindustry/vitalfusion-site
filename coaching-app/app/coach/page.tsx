@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
 import { loadPeople } from "@/lib/crm";
-import { followUps, leadsByWeek, STATUSES } from "@/lib/crm-logic";
+import { followUps, isApplication, leadsByWeek, STATUSES } from "@/lib/crm-logic";
 import { addDays, daysBetween, formatDate, todayIn } from "@/lib/dates";
 import { listLegalRequests } from "@/lib/legal";
 import { followerHistory, latestSnapshot } from "@/lib/social";
@@ -84,8 +84,8 @@ export default async function HomeBase() {
   const day = (iso: string) => iso.slice(0, 10);
   const leadsThis = funnel.filter((f) => day(f.created_at) > weekAgo).length;
   const leadsPrev = funnel.filter((f) => day(f.created_at) > twoWeeksAgo && day(f.created_at) <= weekAgo).length;
-  const appsThis = funnel.filter((f) => f.kind === "application" && day(f.created_at) > weekAgo).length;
-  const appsPrev = funnel.filter((f) => f.kind === "application" && day(f.created_at) > twoWeeksAgo && day(f.created_at) <= weekAgo).length;
+  const appsThis = funnel.filter((f) => isApplication(f.kind) && day(f.created_at) > weekAgo).length;
+  const appsPrev = funnel.filter((f) => isApplication(f.kind) && day(f.created_at) > twoWeeksAgo && day(f.created_at) <= weekAgo).length;
   const followers = snap?.account.followers;
   const followerChange = typeof followers === "number" && history.length > 1 ? followers - history[0].followers : null;
   const diff = leadsThis - leadsPrev;

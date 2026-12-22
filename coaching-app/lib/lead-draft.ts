@@ -21,7 +21,7 @@ export function leadContext(p: Person, today: string, theySaid: string): string 
   const lines = [
     `Today: ${today}`,
     `First name: ${first}`,
-    `Pipeline status (Tyler's): ${p.status}${p.applied ? " · has APPLIED for coaching" : ""}`,
+    `Pipeline status (Tyler's): ${p.status}${p.challenge ? " · signed up for The 90-Day Challenge (starts January 4, 90 days of 1:1 coaching)" : p.applied ? " · has APPLIED for coaching" : ""}`,
     `Tyler last reached out: ${day(p.lastContactedAt)}`,
     p.followUpOn ? `Follow-up date Tyler set: ${p.followUpOn}` : "",
     p.goal ? `Goal they gave: ${p.goal}` : "",

@@ -18,13 +18,13 @@ export function scoreLead(p: Person, today: string): LeadScore | null {
   };
 
   const kinds = new Set(p.activities.map((a) => a.kind));
-  if (p.applied) add(40, "Applied for coaching");
+  if (p.applied) add(40, kinds.has("application") ? "Applied for coaching" : "Signed up for the challenge");
   else if (kinds.has("application_partial")) add(20, "Started the application");
 
   if (p.rating === "Hot") add(20, "Hot on the calculator");
   else if (p.rating === "Warm") add(8, "Warm on the calculator");
 
-  const freebies = [...kinds].filter((k) => k !== "application" && k !== "application_partial").length;
+  const freebies = [...kinds].filter((k) => k !== "application" && k !== "application_partial" && k !== "challenge").length;
   if (freebies >= 2) add(10, `Grabbed ${freebies} different freebies`);
 
   if (p.status === "call_booked") add(25, "Call booked");

@@ -1,3 +1,4 @@
+import { buildPeople, followUps } from "../lib/crm-logic";
 import assert from "node:assert/strict";
 import { healthProblems, healthRows, type HealthInput } from "../lib/health";
 import { rankLeads, scoreLead } from "../lib/lead-score";
@@ -6,7 +7,7 @@ import type { Person } from "../lib/crm-logic";
 import type { Pay } from "../lib/revenue";
 
 const today = "2026-12-17";
-const person = (o: Partial<Person>): Person => ({ key: "k", crmId: null, email: "a@x.co", name: "A B", phone: null, instagram: null, status: "new", autoClient: false, notes: null, followUpOn: null, lastContactedAt: null, manual: false, firstSeen: "2026-12-16T10:00:00Z", lastSeen: "2026-12-16T10:00:00Z", activities: [{ kind: "calculator", label: "", source: null, at: "2026-12-16T10:00:00Z", detail: null }], sources: [], applied: false, rating: null, goal: null, ad: null, firstSource: null, ...o });
+const person = (o: Partial<Person>): Person => ({ key: "k", crmId: null, email: "a@x.co", name: "A B", phone: null, instagram: null, status: "new", autoClient: false, notes: null, followUpOn: null, lastContactedAt: null, manual: false, firstSeen: "2026-12-16T10:00:00Z", lastSeen: "2026-12-16T10:00:00Z", activities: [{ kind: "calculator", label: "", source: null, at: "2026-12-16T10:00:00Z", detail: null }], sources: [], applied: false, challenge: false, rating: null, goal: null, ad: null, firstSource: null, ...o });
 
 // Lead scoring.
 const applied = scoreLead(person({ applied: true, rating: "Hot", phone: "1", activities: [{ kind: "application", label: "", source: null, at: "2026-12-16T10:00:00Z", detail: null }] }), today)!;
@@ -64,3 +65,13 @@ assert.equal(bad.find((r) => r.name === "Coaches you watch")!.state, "off"); // 
 assert.ok(bad.find((r) => r.name === "Google Drive")!.detail.includes("Wrong secret"));
 
 console.log("portal extras tests passed");
+
+// 90-Day Challenge sign-ups count as someone asking to work with Tyler, and say so in their own words.
+{
+  const [c] = buildPeople([{ id: 1, kind: "challenge", email: "sam@x.co", name: "Sam", source: "Facebook Ad", created_at: "2026-12-16T10:00:00Z", details: { phone: "4105550134", instagram: "@sam", goal: "Lose fat and get lean", obstacle: "Staying consistent", start: "Yes, I'm ready" } }], [], []);
+  assert.ok(c.applied && c.challenge && c.phone === "4105550134" && c.instagram === "@sam");
+  assert.equal(c.activities[0].detail, "stopped by: Staying consistent · ready to start: Yes, I'm ready");
+  assert.match(followUps([c], "2026-12-16")[0].reason, /^Signed up for the challenge today/);
+  assert.ok(scoreLead(c, "2026-12-16")!.reasons.includes("Signed up for the challenge"));
+}
+console.log("challenge lead tests passed");

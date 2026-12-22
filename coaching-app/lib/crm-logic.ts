@@ -45,9 +45,15 @@ const KIND_LABEL: Record<string, string> = {
   meal_plan: "Free meal plan",
   grocery_list: "Grocery list",
   blueprint: "Blueprint",
+  challenge: "Signed up for the 90-Day Challenge",
 };
 export function kindLabel(kind: string): string {
   return KIND_LABEL[kind] ?? kind.replace(/_/g, " ");
+}
+
+/** Someone asking to work with Tyler: the coaching application, or the 90-Day Challenge sign-up. */
+export function isApplication(kind: string): boolean {
+  return kind === "application" || kind === "challenge";
 }
 
 export type Activity = { kind: string; label: string; source: string | null; at: string; detail: string | null };
@@ -72,6 +78,8 @@ export type Person = {
   activities: Activity[];
   sources: string[];
   applied: boolean;
+  /** Signed up for the 90-Day Challenge. */
+  challenge: boolean;
   rating: string | null;
   goal: string | null;
   /** The ad they first came from, when the ad link carried its details (see the website's lib/attribution.ts). */
@@ -84,6 +92,13 @@ export type AdRef = { adId: string | null; ad: string | null; adset: string | nu
 
 function text(v: unknown): string | null {
   return typeof v === "string" && v.trim() ? v.trim() : null;
+}
+
+/** "Staying consistent · Yes, I'm ready": what they told the challenge form. */
+function challengeDetail(d: Record<string, unknown> | null): string | null {
+  const block = text(d?.obstacle);
+  const start = text(d?.start);
+  return [block ? `stopped by: ${block}` : null, start ? `ready to start: ${start}` : null].filter(Boolean).join(" · ") || null;
 }
 
 const GOAL_LABEL: Record<string, string> = { lose: "Lose fat", build: "Build muscle", maintain: "Maintain" };
@@ -107,10 +122,10 @@ export function buildPeople(funnel: FunnelLead[], crm: CrmRow[], clientEmails: I
       label: kindLabel(l.kind),
       source: text(l.source),
       at: l.created_at,
-      detail: text(l.details?.plan) ?? null,
+      detail: l.kind === "challenge" ? challengeDetail(l.details) : (text(l.details?.plan) ?? null),
     }));
     const calc = sorted.find((l) => l.kind === "calculator" && l.details);
-    const application = sorted.find((l) => l.kind === "application");
+    const application = sorted.find((l) => isApplication(l.kind));
     const rawGoal = text(calc?.details?.goal) ?? text(application?.details?.goal);
     const isClient = email ? clients.has(email) : false;
     const stored = c?.status ?? "new";
@@ -138,6 +153,7 @@ export function buildPeople(funnel: FunnelLead[], crm: CrmRow[], clientEmails: I
       activities,
       sources: [...new Set([...sorted.map((l) => text(l.source)), text(c?.source)].filter((s): s is string => Boolean(s)))],
       applied: Boolean(application),
+      challenge: sorted.some((l) => l.kind === "challenge"),
       rating: text(calc?.details?.rating),
       goal: rawGoal ? (GOAL_LABEL[rawGoal] ?? rawGoal) : null,
       ad,
@@ -173,9 +189,9 @@ export function followUps(people: Person[], today: string): FollowUp[] {
     }
     if (waiting) continue;
     if (p.status === "new") {
-      const application = p.activities.find((a) => a.kind === "application");
+      const application = p.activities.find((a) => isApplication(a.kind));
       if (application) {
-        out.push({ person: p, priority: 0, reason: `Applied for coaching ${days(ago(application.at))}, not contacted yet` });
+        out.push({ person: p, priority: 0, reason: `${application.kind === "challenge" ? "Signed up for the challenge" : "Applied for coaching"} ${days(ago(application.at))}, not contacted yet` });
         continue;
       }
       const recent = p.activities.filter((a) => ago(a.at) <= 14);

@@ -470,3 +470,6 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
     (#health): Stripe, Commas, Cal.com, Resend, Google Drive (live ping, 5 s), Claude key, Instagram numbers (stale after
     36 h), coaches you watch (stale after 9 days), Meta ad spend (stale after 2 days), weekly email. Anything "down" or
     "warn" also shows as a yellow line at the top of Home. "Off" is treated as a choice, not a fault.
+- **90-Day Challenge leads** (Dec 22, 2026; website /challenge): `funnel_leads` kind `challenge`. Treated like an application everywhere
+  (`isApplication()` in lib/crm-logic.ts: follow-ups, lead score, Home and weekly counts), tagged "Challenge" on CRM rows, with its own
+  "90-Day Challenge" filter (`/coach/crm?show=challenge`).
