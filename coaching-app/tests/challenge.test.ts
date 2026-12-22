@@ -66,7 +66,7 @@ const during = buildChallenge(requests, notes, [prog("a", { ...all, checkins: { 
 assert.equal(get("a", during).day, 30);
 assert.equal(get("a", during).week, 5);
 assert.equal(get("a", during).stage, "running");
-assert.deepEqual(of("a", challengeNeeds(during, "2027-02-02")), ["Missed two check-ins in a row. Call them.", "Day 30 is today: form, photos and waist"]);
+assert.deepEqual(of("a", challengeNeeds(during, "2027-02-02")), ["Missed two check-ins in a row. Call them.", "Day 30 is today: form and photos"]);
 assert.equal(get("c", during).money.state, "late");
 assert.ok(get("c", during).money.label.includes("$220 late"));
 const last = buildChallenge(requests, notes, progress, pays, "2027-04-03");

@@ -159,7 +159,7 @@ export function buildChallenge(requests: LegalRequest[], notes: RosterNote[], pr
         note: c.note,
         driveUrl: r.drive_folder_url ?? null,
         pdf: signed && Boolean(r.pdf_path),
-        checkpoints: [30, 60, 75, 90].map((d) => ({ label: d === 75 ? "Day 75: talk about what's next" : `Day ${d}: form, photos and waist`, date: addDays(c.start, d - 1) })),
+        checkpoints: [30, 60, 75, 90].map((d) => ({ label: d === 75 ? "Day 75: talk about what's next" : `Day ${d}: form and photos`, date: addDays(c.start, d - 1) })),
       };
     })
     .sort((a, b) => STAGE_ORDER[a.stage] - STAGE_ORDER[b.stage] || a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
@@ -193,7 +193,7 @@ export function challengeNeeds(clients: ChallengeClient[], today: string): Need[
       else if (!step("plan_live")) add(until <= 2, "Build their plan and publish it in Trainerize");
     }
     if (c.day) {
-      for (const d of [30, 60, 90]) if (c.day >= d - 1 && c.day <= d) add(false, `Day ${d} is ${c.day === d ? "today" : "tomorrow"}: form, photos and waist`);
+      for (const d of [30, 60, 90]) if (c.day >= d - 1 && c.day <= d) add(false, `Day ${d} is ${c.day === d ? "today" : "tomorrow"}: form and photos`);
       if (c.day >= 75 && c.day <= 77) add(false, "Time to talk about what's next after day 90");
       const marked = Object.keys(c.checkins).map(Number).sort((a, b) => b - a);
       if (marked.length > 1 && marked[0] === marked[1] + 1 && marked.slice(0, 2).every((w) => c.checkins[w] === "missed")) add(true, "Missed two check-ins in a row. Call them.");
