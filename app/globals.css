@@ -1155,3 +1155,21 @@ html.funnel-mode .nav .logo { pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ch-step { animation: none; } }
 @media (min-width: 860px) and (max-width: 1020px) { .ch-h1-top { font-size: 5.5vw; } }
+
+/* 90-Day Challenge: the page after paying (/challenge/welcome) */
+.ch-welcome { padding: 34px 0 64px; text-align: center; }
+.ch-welcome .ch-kicker { justify-content: center; }
+.home.ch-welcome h1 { margin-bottom: 20px; }
+.ch-w-lead { margin: 0 auto 10px; max-width: 20em; font-size: 20px; font-weight: 700; line-height: 1.4; text-wrap: balance; }
+.ch-w-text { margin: 0 auto 30px; max-width: 26em; color: var(--text-2); font-size: 17px; line-height: 1.55; text-wrap: pretty; }
+.ch-days { display: grid; grid-template-columns: repeat(15, 1fr); gap: 5px; max-width: 420px; margin: 0 auto 14px; }
+.ch-days i { aspect-ratio: 1; border-radius: 4px; border: 1px solid rgba(143, 189, 223, 0.4); background: rgba(106, 159, 198, 0.1); animation: chDay 0.35s ease-out backwards; }
+.ch-days i:first-child { border-color: var(--gold); background: var(--gold); box-shadow: 0 0 16px rgba(255, 231, 171, 0.55); }
+@keyframes chDay { from { opacity: 0; transform: scale(0.5); } }
+.ch-w-grid { margin: 0 0 32px; color: var(--gold); font-weight: 600; font-size: 15.5px; }
+.ch-w-next { margin: 0 auto 28px; max-width: 460px; padding: 22px 20px; border-radius: 16px; border: 1px solid rgba(143, 189, 223, 0.3); background: #11161e; }
+.ch-w-next h2 { margin: 0 0 8px; font-family: var(--font-cond), sans-serif; font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: #8fbddf; }
+.ch-w-next p { margin: 0; color: var(--text-2); font-size: 16.5px; line-height: 1.55; text-wrap: balance; }
+.ch-welcome .ch-by { margin: 0; color: var(--text-3); font-size: 15.5px; }
+.ch-welcome .ch-by b { font-size: 18px; }
+@media (prefers-reduced-motion: reduce) { .ch-days i { animation: none; } }

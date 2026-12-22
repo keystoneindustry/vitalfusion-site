@@ -87,4 +87,16 @@ export const challenge = {
     button: "Text Tyler",
     message: "Hey Tyler, it's {name}. I just signed up for the 90-Day Challenge.",
   },
+
+  // Hidden page at /challenge/welcome: where Commas sends people right after they pay for the challenge.
+  // Paste https://vitalfusioncoaching.com/challenge/welcome into both challenge products' after-payment redirect.
+  welcome: {
+    kicker: "Payment confirmed",
+    headline: "Congrats. *You're in.*",
+    lead: "Most people keep saying they'll start someday. You picked a day.",
+    text: "You don't have to be perfect for this. You just have to keep showing up, and I'll be with you for all 90 days.",
+    grid: "90 days. One box at a time.",
+    next: { title: "Do this now", text: "Check your email and open your 90\u00a0Day Challenge course. Watch the Start Here section first." },
+    signoff: "Let's get to work.",
+  },
 };
