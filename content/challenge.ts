@@ -14,7 +14,6 @@ export const challenge = {
     headline: ["Lose fat.", "Get lean.", "90 days."],
     // What it is and who it's for, before anything else.
     tag: "Online 1:1 coaching",
-    sub: "I build your workouts and your nutrition, check on you every day and adjust your plan every week. You do it from your phone, at the gym or at home.",
     who: "**For men and women** who work full time, want to lose fat, and keep falling off after a few weeks.",
     before: { kicker: "Starts Monday, January 4", spots: "Only 20 spots, because I coach every person 1:1 myself." },
     after: { kicker: "Now running", spots: "It kicked off January 4, but you can still join. Your 90 days start when you do." },
@@ -31,6 +30,7 @@ export const challenge = {
 
   what: {
     title: "What this *is*",
+    lead: "I build your workouts and your nutrition, check on you every day and adjust your plan every week. You do it from your phone, at the gym or at home.",
     yes: {
       title: "What it is",
       items: ["1:1 coaching with me, Tyler", "All online, so you can live anywhere in the US", "Workouts and nutrition made just for you", "Someone checking on you every single day"],
