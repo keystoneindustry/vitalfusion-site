@@ -29,7 +29,7 @@ is not a developer; explain changes plainly and keep the site simple.
   buttons that say "See how 1:1 coaching works" (`/coachingprogram?source=<name>`; its buttons pass the source on to /apply).
   Page `app/coachingprogram/page.tsx`; top text in `content/site.ts` → `coachingProgram`, the rest uses the old copy blocks
   (pain, pillars, how, results, whatYouGet, about, fit, closing). No app demo (Tyler no longer uses that app).
-- TWO SEPARATE FUNNELS (Tyler, Dec 17, 2026). The booking funnel is EXCLUSIVE to the Blueprint: the Blueprint PDF's apply
+- TWO SEPARATE FUNNELS (Tyler, Dec 17, 2026). (Since Dec 22, 2026 the Blueprint EMAILS go to /challenge instead of the video funnel; the PDF button still uses it.) The booking funnel is EXCLUSIVE to the Blueprint: the Blueprint PDF's apply
   button and the Blueprint follow-up emails. Nothing else leads to the booking page.
   (1) Regular application: the homepage form, plain `/apply` (Nutrition Plan Calculator button, "finish your application"
   emails `/apply?resume=`, any other link). Ends with the plain "Application received" message. Normal header.
