@@ -1157,3 +1157,4 @@ html.funnel-mode .nav .logo { pointer-events: none; }
   .home.ch .ch-story .sec-title { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { .ch-step { animation: none; } }
+@media (min-width: 860px) and (max-width: 1020px) { .ch-h1-top { font-size: 5.5vw; } }
