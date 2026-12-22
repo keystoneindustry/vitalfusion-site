@@ -186,3 +186,12 @@ is not a developer; explain changes plainly and keep the site simple.
   so the coach portal's Business tab shows AI costs.
 - The coach's application email (`coachEmail` in `lib/email.ts`, full and partial) has one-tap buttons at the top (Dec 16, 2026):
   Text them (when there's a phone), Open in CRM (`https://app.vitalfusioncoaching.com/coach/crm?q=<email>`, which opens their row) and Instagram.
+- `/challenge` (Dec 22, 2026) is the landing page for The 90-Day Challenge ads: hidden (noindex, not in the menu), bare header
+  (`BARE_PATHS` in SiteChrome). Starts Mon Jan 4, 2027, day 90 = Sat Apr 3; men and women; 20 spots; all 1:1; people can join after
+  the 4th. All text in `content/challenge.ts`, page `app/challenge/`, styles scoped to `.ch` at the end of globals.css. At midnight
+  ET on Jan 4 (`startsAt`) it switches itself to "Now running, you can still join" (no countdown or dates). NO PRICE on the page or
+  in its emails (Tyler's call; the FAQ says he covers it personally). Form (`ChallengeForm.tsx`, rules in `lib/challenge.ts`): goal, what's stopped you, ready to
+  start, then name + phone + email (required) + Instagram/Facebook (optional), with a line agreeing to texts/calls. `/api/challenge`
+  emails Tyler ("[Challenge] 🔥 Name signed up", Text them button), emails them a confirmation, saves funnel lead kind `challenge`
+  (details: phone, instagram, goal, obstacle, start) and sends `coaching.applied` so freebie follow-ups stop. No follow-up sequence:
+  Tyler reaches out himself. No Meta Pixel (adding one means changing the Privacy Policy, which says no ad tracking).

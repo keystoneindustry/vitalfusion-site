@@ -1,0 +1,89 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// ALL TEXT FOR THE 90-DAY CHALLENGE PAGE (vitalfusioncoaching.com/challenge).
+// Change the words between the quotes and the page updates. *Stars* = blue.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const challenge = {
+  name: "The 90-Day Challenge",
+  // Day 1, midnight Eastern. The countdown runs to this moment; after it the page switches to the "after" wording by itself.
+  startsAt: "2027-01-04T05:00:00Z",
+  startLabel: "Monday, January 4",
+  endLabel: "Saturday, April 3",
+
+  hero: {
+    headline: ["Lose fat.", "Get lean.", "90 days."],
+    sub: "Training and nutrition built for you, and me coaching you 1:1 the whole way through. For men and women.",
+    before: { kicker: "Starts Monday, January 4", spots: "Only 20 spots, because I coach every person 1:1 myself." },
+    after: { kicker: "Now running", spots: "It kicked off January 4, but you can still join. Your 90 days start when you do." },
+  },
+
+  form: {
+    title: "*Claim* your spot",
+    sub: "Free to sign up · Takes 30 seconds",
+    contactTitle: "Where can I reach you?",
+    contactHint: "I'll text you myself about the challenge.",
+    button: "Sign me up",
+    consent: "By signing up, you're okay with me texting, calling or emailing you about the challenge. Message rates may apply. Reply STOP anytime.",
+  },
+
+  includes: {
+    title: "What you *get*",
+    items: [
+      { icon: "dumbbell", title: "A training program built for you", text: "Made around your goal, your schedule and where you train, gym or home." },
+      { icon: "plate", title: "A nutrition plan, updated every week", text: "Built around food you like. I adjust it each week based on how your body is responding." },
+      { icon: "calendar", title: "Weekly check-ins", text: "You tell me how the week went. I look at everything and tell you exactly what to do next." },
+      { icon: "phone", title: "1:1 calls every two weeks", text: "You and me, going over your progress and anything that's getting in the way." },
+      { icon: "chat", title: "24/7 texting with me", text: "At a restaurant, stuck on an exercise, having a rough day? Text me. You get me, not a bot." },
+      { icon: "check", title: "Daily accountability", text: "A short daily checklist in your app. I check it every day, so you never quietly fall off." },
+    ],
+  },
+
+  calendar: {
+    title: "Your *90 days*",
+    legend: { day: "Daily checklist", checkin: "Weekly check-in + updated plan", call: "1:1 call with me" },
+    note: "Your check-in and call days get picked around your schedule.",
+  },
+
+  steps: {
+    title: "How it *works*",
+    items: [
+      { title: "Sign up", text: "A few quick questions and your number. No payment, no commitment." },
+      { title: "I reach out personally", text: "I'll text you or message you on Instagram, learn where you're at and walk you through the details." },
+      { title: "You start day 1 with a plan", text: "If it's a good fit, I build your training and nutrition before your first day." },
+    ],
+  },
+
+  story: {
+    title: "I've *done this* myself",
+    paragraphs: [
+      "I went from 205 pounds and fluffy to a lean 190, without crash diets and while working a full-time job.",
+      "Most people don't need more willpower. They need a plan that fits their life and someone who notices when they slip. For 90 days, that's me.",
+    ],
+  },
+
+  results: {
+    title: "Client *results*",
+    note: "From my 1:1 coaching clients. Results vary with your starting point, effort and consistency.",
+  },
+
+  faq: {
+    title: "Quick *questions*",
+    items: [
+      { q: "How much is it?", a: "I go over everything with you personally when I reach out, including the price, so you'll know exactly what it is before you decide. Signing up here is free and doesn't commit you to anything." },
+      { q: "I'm a beginner. Is that okay?", a: "Yes. Your plan starts from where you are now, not where someone else is." },
+      { q: "Do I need a gym?", a: "No. I can build your training for a gym or for home." },
+      { q: "Do I have to give up the foods I like?", a: "No. I work foods you like into your plan. That's a big part of why people stick to it." },
+      { q: "What if I can't start on January 4?", a: "Sign up anyway and tell me. You can start later, and your 90 days begin on your day 1." },
+    ],
+  },
+
+  closing: { title: "Where will you be on *April 3?*", after: "Where will you be in *90 days?*", button: "Claim my spot" },
+
+  done: {
+    title: "You're on the list",
+    text: "I'll text you personally to talk about the challenge. I also sent you an email so you have the details.",
+    fast: "Want to get going now? Text me first.",
+    button: "Text Tyler",
+    message: "Hey Tyler, it's {name}. I just signed up for the 90-Day Challenge.",
+  },
+};

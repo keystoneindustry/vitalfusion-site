@@ -9,9 +9,13 @@ import { videoFunnelOn } from "@/lib/video-funnel";
 // site: on these pages the header shows the logo and name only, with nothing to tap and no way to the homepage.
 const FUNNEL_PATHS = ["/coachingprogram", "/book", "/call-booked"]; // /coachingprogram covers /coachingprogram/apply
 
+// Ad landing pages: same bare header, always on.
+const BARE_PATHS = ["/challenge"];
+
 export function SiteHeader() {
   const path = usePathname() || "";
-  const funnel = videoFunnelOn && FUNNEL_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+  const under = (list: string[]) => list.some((p) => path === p || path.startsWith(`${p}/`));
+  const funnel = under(BARE_PATHS) || (videoFunnelOn && under(FUNNEL_PATHS));
   const brand = (
     <>
       <img src={site.logo} alt="" width={34} height={34} className="logo-img" />

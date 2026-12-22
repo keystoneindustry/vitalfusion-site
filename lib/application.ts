@@ -119,7 +119,7 @@ export function isHandle(social: string): boolean {
 }
 
 /** Instagram or Facebook answer: "@handle" for a handle; a name or profile link is kept as typed. */
-function cleanSocial(v: unknown): string {
+export function cleanSocial(v: unknown): string {
   const typed = str(v).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
   const bare = typed.replace(/^@+/, "");
   if (!bare) return "";
