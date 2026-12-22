@@ -128,8 +128,9 @@ is not a developer; explain changes plainly and keep the site simple.
   recovery, supplements (fish oil 2 g). Tyler wants this PDF plain (no cards, tiles or pills) and no "results vary" line next to the
   meal plan. `/api/blueprint` emails the PDF link, sends `blueprint.signed_up` (Resend Automation "Blueprint follow-up
   (day 2, 4, 7, 10, 14)", stopped by `coaching.applied`, duplicate guard contact property `blueprint_sequence = started`;
-  templates "Blueprint 1–5", copies + generator in `docs/email-templates/blueprint/`, since Dec 17, 2026 the button in all 5 says
-  "See how 1:1 coaching works" and goes to `/coachingprogram?source=blueprint-email` (the video page)), saves a `blueprint` funnel lead (Supabase `record_funnel_lead` + `funnel_leads_kind_check`
+  templates "Blueprint 1–5", copies + generator in `docs/email-templates/blueprint/`, since Dec 22, 2026 all 5 end by inviting them to the
+  90-Day Challenge: button "See the 90-Day Challenge" → `/challenge?source=blueprint-email` (before that: "See how 1:1 coaching works" →
+  `/coachingprogram?source=blueprint-email`, the video page; to go back, restore build.py from before Dec 22 and republish the 5 templates)), saves a `blueprint` funnel lead (Supabase `record_funnel_lead` + `funnel_leads_kind_check`
   must allow 'blueprint') and emails the coach ("New blueprint lead: Name"). No Resend segment.
 - Conversion tracking: every live calculator signup, meal plan request, grocery list request and application is also saved to the coaching app's Supabase
   (project bcwytsuqudwghxctxoef) table `funnel_leads` via the insert-only RPC `record_funnel_lead` (`lib/funnel.ts`,

@@ -5,7 +5,7 @@ import json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://vitalfusioncoaching.com"
-HOME = f"{SITE}/coachingprogram?source=blueprint-email"  # "See how 1:1 coaching works" buttons (all 5 emails) go to the video page
+HOME = f"{SITE}/challenge?source=blueprint-email"  # since Dec 22, 2026 all 5 buttons go to the 90-Day Challenge page (before: /coachingprogram, "See how 1:1 coaching works")
 APPLY = f"{SITE}/apply?source=blueprint-email"  # not used since Dec 17, 2026 (kept in case an Apply button comes back)
 GRAPH = f"{SITE}/images/email/charlie-graph.jpg"
 FONT = "font-family:Arial, Helvetica, sans-serif;font-size:16px;line-height:24px;color:#1f2328;"
@@ -95,7 +95,8 @@ EMAILS = [
         p(f"You need {U(B('one workout.'))}"),
         p("So pick a day in the next 48 hours and put it on your calendar like an appointment you can't miss."),
         p(f"Then hit reply and tell me: {I('what day are you doing Day 1?')} I read every reply."),
-        button("See how 1:1 coaching works"),
+        p(f"And if you don't want to do this alone, I'm running a {B('90-Day Challenge.')} It's online and 1:1. I build your workouts and your nutrition, and I check on you every day."),
+        button("See the 90-Day Challenge"),
     ])),
     ("⏰ You don't have a time problem", "".join([
         HI,
@@ -117,8 +118,8 @@ EMAILS = [
         p("I got shredded while working a full-time job in sales. Long days, work lunches, happy hours.", 6),
         p(f"I made it work because my training was {B('built around my schedule')} instead of fighting it."),
         me(),
-        p(f"{B('That’s what I do for my clients.')} I build the plan around the life you actually have."),
-        button("See how 1:1 coaching works"),
+        p(f"{B('That’s how my 90-Day Challenge works.')} It's online and 1:1, and I build the plan around the life you actually have."),
+        button("See the 90-Day Challenge"),
     ])),
     ("🍽️ The part most guys skip", "".join([
         HI,
@@ -142,10 +143,10 @@ EMAILS = [
         p(I("And you wonder why you look the same.")),
         p("None of that makes you weak.", 6),
         p(f"It means you need {B('a plan for those moments')}, not just a plan for the perfect day."),
-        p("The Shredded in 90 Blueprint is the fast version. Coaching is the version built around your life.", 6),
-        p(f"Charlie lost {B('16 lbs in 8 weeks')} without extreme dieting, still eating the foods he loves. {I('He had a plan for the messy days too.')}"),
+        p("The Shredded in 90 Blueprint is the fast version. My 90-Day Challenge is the version built around your life. It's online and 1:1, and I update your nutrition every week."),
+        p(f"Charlie, one of my 1:1 coaching clients, lost {B('16 lbs in 8 weeks')} without extreme dieting, still eating the foods he loves. {I('He had a plan for the messy days too.')}"),
         graph(),
-        button("See how 1:1 coaching works"),
+        button("See the 90-Day Challenge"),
         small("Individual results vary."),
     ])),
     ("😤 This is where most guys quit", "".join([
@@ -170,7 +171,8 @@ EMAILS = [
         p("My clients don't have more willpower than you.", 6),
         p(f"They have {B('someone checking in every week')} and a plan that changes when life does."),
         p(f"If the scale is stuck or you've missed a few days, {B('hit reply and tell me where you’re at.')} I'll point you in the right direction."),
-        button("See how 1:1 coaching works"),
+        p(f"And if you're tired of starting over, I'm running a {B('90-Day Challenge.')} It's online and 1:1, and I check on you every single day. If you go quiet, you'll hear from me."),
+        button("See the 90-Day Challenge"),
     ])),
     ("📅 Two weeks in. Where are you at?", "".join([
         HI,
@@ -182,7 +184,7 @@ EMAILS = [
         p(B("You already have the plan. What's missing is:"), 8),
         bullets([
             f"{B('A plan built around your schedule:')} your week, your gym and the foods you like",
-            f"{B('Someone checking in every week,')} so a missed day doesn't turn into a missed month",
+            f"{B('Someone checking on you every day,')} so a missed day doesn't turn into a missed month",
             f"{B('Changes when life gets crazy,')} instead of starting over",
         ]),
         p("Think about what staying the same costs you:", 8),
@@ -194,8 +196,8 @@ EMAILS = [
         p(B("The time will pass either way.")),
         p(f"90 days from now you could be {U('leaner, stronger and confident with your shirt off.')}", 6),
         p(f"Or you could be right here, {I('with the same PDF sitting in your downloads.')}"),
-        p(f"{B('If you want help doing this for real, see how coaching works below.')} The application takes about 60 seconds, and I review every one myself."),
-        button("See how 1:1 coaching works"),
+        p(f"{B('If you want help doing this for real, join my 90-Day Challenge.')} It's 90 days of online 1:1 coaching with me. I build your plan, check on you every day and adjust it every week. Signing up takes about 30 seconds, and then I'll text you myself with the details."),
+        button("See the 90-Day Challenge"),
         p("This is the last email I'll send you about the Blueprint. Keep it, use it, and you can always just hit reply."),
     ])),
 ]
