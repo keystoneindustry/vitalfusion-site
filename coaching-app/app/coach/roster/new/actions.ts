@@ -7,7 +7,7 @@ import { addManualClient } from "@/lib/clients-roster";
 import { dayNinety } from "@/lib/challenge";
 import { loadPeople, saveLead } from "@/lib/crm";
 import { isIsoDate, todayIn } from "@/lib/dates";
-import { createClientFolder, driveConfigured } from "@/lib/drive";
+import { createClientFolder, driveConfigured, isOldScript } from "@/lib/drive";
 import { legalRequestEmail, sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { insertLegalRequest, updateLegalRequest } from "@/lib/legal";
@@ -50,14 +50,14 @@ export async function addClientAction(input: NewClientInput, send: boolean, prog
   }
   if (driveConfigured()) {
     try {
-      const folder = await createClientFolder(row.full_name);
+      const folder = await createClientFolder(row.full_name, row.program);
       if (folder) {
         await updateLegalRequest(row.id, { drive_folder_id: folder.id, drive_folder_url: folder.url });
         notes.push("Their Google Drive folder is ready.");
       }
     } catch (err) {
       console.error("Drive folder failed", err);
-      notes.push("Their Google Drive folder couldn't be made just now. It will be made when they sign.");
+      notes.push(isOldScript(err) ? "No Drive folder yet: your Google Drive script needs the new version first. After that, tap “Make their Drive folder” on their row." : "Their Google Drive folder couldn't be made just now. It will be made when they sign.");
     }
   } else {
     notes.push("Google Drive isn't connected yet, so no folder was made.");

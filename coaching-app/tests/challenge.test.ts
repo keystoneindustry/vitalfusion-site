@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { agreementSections } from "../lib/agreement";
-import { buildChallenge, challengeLeads, challengeNeeds, dayNinety, nextStart, parseChallengeSettings, smsLink, whereLabel, type ProgressRow } from "../lib/challenge";
+import { buildChallenge, challengeLeads, challengeNeeds, dayNinety, nextStart, parseChallengeSettings, payLinkFor, payText, smsLink, whereLabel, type ProgressRow } from "../lib/challenge";
+import { legalSignedClientEmail } from "../lib/email";
 import { buildPeople } from "../lib/crm-logic";
 import type { LegalRequest } from "../lib/legal";
 import { packageOf } from "../lib/legal";
@@ -96,5 +97,16 @@ assert.deepEqual(parseChallengeSettings({ price: "$1,200", planTotal: "", planPa
 assert.ok("error" in parseChallengeSettings({ price: "", planTotal: "", planPayments: "", payUrl: "javascript:alert(1)", planUrl: "" }));
 assert.ok("error" in parseChallengeSettings({ price: "abc", planTotal: "", planPayments: "", payUrl: "", planUrl: "" }));
 assert.equal(smsLink("(410) 555-0100", "Hi there"), "sms:4105550100?&body=Hi%20there");
+
+const links = { payUrl: "https://pay.example/full", planUrl: "https://pay.example/plan" };
+assert.equal(payLinkFor({ schedule: null }, links), links.payUrl);
+assert.equal(payLinkFor({ schedule: [] }, links), links.planUrl);
+assert.ok(payText("Ana", links.payUrl).endsWith(links.payUrl));
+
+// The forms' receipt never mentions payment: Tyler sends that link himself.
+for (const challenge of [true, false]) {
+  const mail = legalSignedClientEmail("Ana", { challenge });
+  assert.ok(!/pay/i.test(mail.text) && !/payment|checkout/i.test(mail.html));
+}
 
 console.log("challenge.test.ts passed");

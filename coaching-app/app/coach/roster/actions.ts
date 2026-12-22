@@ -97,7 +97,7 @@ export async function clientDocsAction(id: string, manual: boolean, create = fal
     let folderUrl = row.drive_folder_url ?? null;
     if (!folderId) {
       if (!create) return { ok: false, noFolder: true, error: "No Drive folder linked yet." };
-      const folder = await createClientFolder(row.full_name);
+      const folder = await createClientFolder(row.full_name, "program" in row ? row.program : null);
       if (!folder) return { ok: false, error: "Couldn't make the folder." };
       if (manual) await setManualFolder(id, folder);
       else await updateLegalRequest(id, { drive_folder_id: folder.id, drive_folder_url: folder.url });

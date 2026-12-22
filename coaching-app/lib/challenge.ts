@@ -217,6 +217,9 @@ export function smsLink(phone: string, body: string): string {
   return `sms:${phone.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(body)}`;
 }
 export const formsText = (first: string, link: string) => `Hey ${first}, here are your 90-Day Challenge forms. It's a few health questions and the agreement, about 5 minutes: ${link}`;
+export const payText = (first: string, link: string) => `Hey ${first}, here's the link to pay for the 90-Day Challenge. Use the same email you signed with so I can match it to you: ${link}`;
+/** The Commas checkout for how this person is paying: the payment plan's or the pay-in-full one. "" when none is saved. */
+export const payLinkFor = (c: Pick<ChallengeClient, "schedule">, s: Pick<ChallengeSettings, "payUrl" | "planUrl">): string => (c.schedule ? s.planUrl : s.payUrl);
 export const leadText = (first: string) => `Hey ${first}, it's Tyler from the 90-Day Challenge. Saw you signed up, love it. What made you want to do it now?`;
 
 export type ChallengeSettings = { price: string; planTotal: string; planPayments: string; payUrl: string; planUrl: string };

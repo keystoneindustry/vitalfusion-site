@@ -57,6 +57,8 @@ const now = new Date("2026-12-17T18:00:00Z");
 const good: HealthInput = { now, stripe: "ok", commas: "ok", cal: { connected: true }, resend: { configured: true, at: "2026-12-17T17:30:00Z", note: null }, drive: { configured: true, ok: true }, ai: { configured: true, lastUsed: "2026-12-17T12:00:00Z" }, instagram: { fetchedAt: "2026-12-17T11:52:00Z" }, competitors: { handles: 3, fetchedAt: "2026-12-14T10:38:00Z" }, adSpend: { lastDay: "2026-12-17" }, weeklyEmail: { on: true, lastWeek: "2026-12-14" } };
 assert.equal(healthProblems(healthRows(good)).length, 0);
 assert.equal(healthRows(good).length, 10);
+assert.deepEqual(healthProblems(healthRows({ ...good, drive: { configured: true, ok: true, challenge: false } })).map((r) => [r.name, r.state]), [["Google Drive", "warn"]]); // older script: no challenge folders
+assert.equal(healthProblems(healthRows({ ...good, drive: { configured: true, ok: true, challenge: true } })).length, 0);
 const bad = healthRows({ ...good, commas: "error", drive: { configured: true, ok: false, error: "Wrong secret" }, instagram: { fetchedAt: "2026-12-08T11:43:00Z" }, adSpend: { lastDay: "2026-12-06" }, competitors: { handles: 0, fetchedAt: null }, weeklyEmail: { on: false, lastWeek: null } });
 assert.deepEqual(healthProblems(bad).map((r) => [r.name, r.state]), [["Commas", "down"], ["Google Drive", "down"], ["Instagram numbers", "down"], ["Meta ad spend", "warn"]]);
 assert.ok(bad.find((r) => r.name === "Instagram numbers")!.detail.includes("9 days ago"));

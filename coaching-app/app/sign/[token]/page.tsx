@@ -1,6 +1,5 @@
 import { after } from "next/server";
 import { agreementSections, CONTACT_FIELDS, INTRO, PARQ_QUESTIONS, PARQ_STATEMENT, SIGNATURE_STATEMENT } from "@/lib/agreement";
-import { payLinkFor } from "@/lib/challenge-data";
 import { formatDate } from "@/lib/dates";
 import { getLegalByToken, packageOf, updateLegalRequest } from "@/lib/legal";
 import AgreementFlow from "@/app/onboarding/agreement/AgreementFlow";
@@ -43,19 +42,9 @@ export default async function SignPage({ params }: { params: Promise<{ token: st
   const challenge = r.program === "challenge";
 
   if (r.status === "signed") {
-    const payLink = await payLinkFor(r);
     return (
       <Shell>
         <h1 className="h1" style={{ marginBottom: 14 }}>{challenge ? "Your forms are signed ✅" : "Your agreement is signed ✅"}</h1>
-        {payLink && (
-          <section className="card">
-            <h2 className="h2" style={{ marginTop: 0 }}>One step left: payment</h2>
-            <p style={{ marginTop: 0 }}>Use the same email, {r.contact?.email || r.email}, so I can match it to you. If you already paid, you're all set.</p>
-            <a className="btn" href={payLink} style={{ width: "100%" }}>
-              Go to payment
-            </a>
-          </section>
-        )}
         <section className="card">
           <p style={{ marginTop: 0 }}>
             Thanks, {(r.contact?.fullName || r.full_name).split(" ")[0]}! You signed on {formatDate((r.signed_at ?? "").slice(0, 10))}.

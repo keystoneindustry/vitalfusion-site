@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { dayNinety, formsText, smsLink, whereLabel, type ChallengeClient, type Tick } from "@/lib/challenge";
+import { dayNinety, formsText, payText, smsLink, whereLabel, type ChallengeClient, type Tick } from "@/lib/challenge";
 import LegalRowActions from "../legal/LegalRow";
-import { checkinAction, removeChallengeAction, saveChallengeAction, tickAction } from "./actions";
+import { checkinAction, makeFolderAction, removeChallengeAction, saveChallengeAction, tickAction } from "./actions";
 
 const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n % 1 === 0 ? 0 : 2 }).format(n);
 const short = (iso: string) => new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso.slice(0, 10)}T12:00:00Z`));
@@ -13,9 +13,11 @@ const MONEY_CLASS = { paid: "is-good", part: "", none: "is-due", late: "is-bad" 
 const STATE = { paid: "Paid", due: "Due this week", late: "Late", upcoming: "Coming up" } as const;
 
 /** One challenge client: progress at a glance; open it for setup, money, health answers, check-ins and dates. */
-export default function ChallengeRow({ c, link }: { c: ChallengeClient; link: string }) {
+export default function ChallengeRow({ c, link, payLink, driveOn }: { c: ChallengeClient; link: string; /** Commas checkout for how they pay, "" when none is saved. */ payLink: string; driveOn: boolean }) {
   const [f, setF] = useState({ start: c.start, group: c.group ?? "", note: c.note ?? "" });
   const [msg, setMsg] = useState<string | null>(null);
+  const [folderMsg, setFolderMsg] = useState<string | null>(null);
+  const [payMsg, setPayMsg] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [pending, start] = useTransition();
   const box = useRef<HTMLDetailsElement>(null);
@@ -39,6 +41,11 @@ export default function ChallengeRow({ c, link }: { c: ChallengeClient; link: st
       const r = await fn();
       setMsg(r.ok ? good : r.error);
     });
+  const copyPay = () =>
+    navigator.clipboard.writeText(payLink).then(
+      () => setPayMsg("Copied"),
+      () => setPayMsg(payLink),
+    );
   const tick = (key: Tick, on: boolean) => run(() => tickAction(c.id, key, on));
 
   return (
@@ -125,6 +132,20 @@ export default function ChallengeRow({ c, link }: { c: ChallengeClient; link: st
             </div>
           )}
 
+          {!c.money.started && payLink && (
+            <div className="c-chal-send">
+              {c.phone && (
+                <a className="btn btn-ghost btn-sm" href={smsLink(c.phone, payText(c.first, payLink))}>
+                  Text payment link
+                </a>
+              )}
+              <button type="button" className="btn btn-ghost btn-sm" onClick={copyPay}>
+                Copy payment link
+              </button>
+              {payMsg && <span className="small muted">{payMsg}</span>}
+            </div>
+          )}
+
           {c.health && (
             <div className={`c-health-note${c.health.ok ? " is-ok" : ""}`}>
               <h3>Answered yes to</h3>
@@ -174,18 +195,25 @@ export default function ChallengeRow({ c, link }: { c: ChallengeClient; link: st
               </span>
             )}
           </p>
-          {(c.pdf || c.driveUrl) && (
+          {(c.pdf || c.driveUrl || driveOn) && (
             <p className="c-lead-actions" style={{ margin: "0 0 16px" }}>
               {c.pdf && (
                 <a className="btn btn-ghost btn-sm" href={`/coach/legal/${c.id}/pdf`} target="_blank" rel="noopener noreferrer">
                   Signed forms (PDF)
                 </a>
               )}
-              {c.driveUrl && (
+              {c.driveUrl ? (
                 <a className="btn btn-ghost btn-sm" href={c.driveUrl} target="_blank" rel="noopener noreferrer">
                   Drive folder
                 </a>
+              ) : (
+                driveOn && (
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => start(async () => { const r = await makeFolderAction(c.id); setFolderMsg(r.ok ? null : r.error); })}>
+                    Make their Drive folder
+                  </button>
+                )
               )}
+              {folderMsg && <span className="small muted">{folderMsg}</span>}
             </p>
           )}
 

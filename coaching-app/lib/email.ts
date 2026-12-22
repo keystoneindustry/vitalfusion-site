@@ -248,17 +248,13 @@ export function legalRequestEmail(firstName: string, link: string, challenge = f
   };
 }
 
-/** Receipt for a standalone agreement, PDF attached. `payLink` (90-Day Challenge) adds the checkout as the next step. */
-export function legalSignedClientEmail(firstName: string, opts: { challenge?: boolean; payLink?: string | null } = {}) {
+/** Receipt for a standalone agreement, PDF attached. Never mentions payment: Tyler sends that link himself. */
+export function legalSignedClientEmail(firstName: string, opts: { challenge?: boolean } = {}) {
   const what = opts.challenge ? "Your 90-Day Challenge forms are signed" : "Your coaching agreement is signed";
-  const pay = opts.payLink ? "One step left: your payment. If you already paid, you're all set." : "";
   return {
     subject: opts.challenge ? "Your signed 90-Day Challenge forms" : "Your signed Vital Fusion coaching agreement",
-    html: card(
-      `Thanks, ${firstName}!`,
-      `<p style="margin:0 0 12px">${what}. A copy is attached for your records.</p>${opts.payLink ? `<p style="margin:0">${pay}</p>${button("Go to payment", opts.payLink)}` : ""}<p style="margin:${opts.payLink ? "14px" : "0"} 0 0">– Tyler</p>`,
-    ),
-    text: `Thanks, ${firstName}!\n\n${what}. A copy is attached for your records.\n\n${opts.payLink ? `${pay}\n${opts.payLink}\n\n` : ""}– Tyler`,
+    html: card(`Thanks, ${firstName}!`, `<p style="margin:0 0 12px">${what}. A copy is attached for your records.</p><p style="margin:0">– Tyler</p>`),
+    text: `Thanks, ${firstName}!\n\n${what}. A copy is attached for your records.\n\n– Tyler`,
   };
 }
 

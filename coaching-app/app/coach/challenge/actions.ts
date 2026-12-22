@@ -6,8 +6,10 @@ import { dayNinety, parseChallengeSettings, TICKS, type ChallengeSettings, type 
 import { getProgress, saveProgress } from "@/lib/challenge-data";
 import { saveRosterNote } from "@/lib/clients-roster";
 import { isIsoDate } from "@/lib/dates";
+import { createClientFolder, driveConfigured, isOldScript, savePdfToFolder } from "@/lib/drive";
 import { getLegalRequest, updateLegalRequest, type LegalRequest } from "@/lib/legal";
 import { setSetting } from "@/lib/settings";
+import { downloadFile } from "@/lib/storage";
 
 export type Result = { ok: true } | { ok: false; error: string };
 const FAILED: Result = { ok: false, error: "Couldn't save. Try again." };
@@ -78,6 +80,28 @@ export async function saveChallengeAction(input: { id: string; start: string; gr
   } catch (err) {
     console.error("Challenge save failed", err);
     return FAILED;
+  }
+  fresh();
+  return { ok: true };
+}
+
+/** Makes the Drive folder for someone who doesn't have one yet, and puts their signed forms in it. */
+export async function makeFolderAction(id: string): Promise<Result> {
+  await requireCoach("/coach/challenge");
+  const r = await find(id);
+  if (!r) return { ok: false, error: "Couldn't find that client." };
+  if (!driveConfigured()) return { ok: false, error: "Google Drive isn't connected." };
+  try {
+    if (!r.drive_folder_id) {
+      const folder = await createClientFolder(r.full_name, r.program);
+      if (!folder) return { ok: false, error: "Couldn't make the folder just now. Try again." };
+      const bytes = r.status === "signed" && r.pdf_path ? await downloadFile("agreements", r.pdf_path) : null;
+      if (bytes) await savePdfToFolder(folder.id, `Signed Coaching Agreement - ${r.contact?.fullName || r.full_name}.pdf`, bytes);
+      await updateLegalRequest(r.id, { drive_folder_id: folder.id, drive_folder_url: folder.url });
+    }
+  } catch (err) {
+    console.error("Challenge Drive folder failed", err);
+    return { ok: false, error: isOldScript(err) ? "Your Google Drive script needs the new version first." : "Couldn't make the folder just now. Try again." };
   }
   fresh();
   return { ok: true };

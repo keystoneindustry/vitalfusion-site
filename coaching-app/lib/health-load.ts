@@ -31,7 +31,7 @@ export async function loadHealth(have: { money: RevenueResult; schedule: CallsRe
     commas: have.money.commas,
     cal: { connected: have.schedule.connected, error: have.schedule.error ?? null },
     resend: { configured: resendReadConfigured(), at: resend.at, note: resend.note },
-    drive: { configured: driveConfigured(), ok: drive.ok, error: drive.error },
+    drive: { configured: driveConfigured(), ok: drive.ok, error: drive.error, challenge: drive.challenge },
     ai: { configured: aiConfigured(), lastUsed: aiLast },
     instagram: { fetchedAt: have.snapshotAt },
     competitors: { handles: parseHandles(have.settings?.watch_handles ?? "").length, fetchedAt: competitorAt },

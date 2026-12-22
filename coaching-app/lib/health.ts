@@ -10,7 +10,7 @@ export type HealthInput = {
   commas: "ok" | "off" | "error";
   cal: { connected: boolean; error?: string | null };
   resend: { configured: boolean; at: string | null; note: string | null };
-  drive: { configured: boolean; ok: boolean | null; error?: string | null };
+  drive: { configured: boolean; ok: boolean | null; error?: string | null; challenge?: boolean };
   ai: { configured: boolean; lastUsed: string | null };
   instagram: { fetchedAt: string | null };
   competitors: { handles: number; fetchedAt: string | null };
@@ -40,6 +40,7 @@ export function healthRows(i: HealthInput): HealthRow[] {
 
   if (!i.drive.configured) rows.push({ name: "Google Drive", state: "off", detail: "Not connected, so client folders aren't made.", fix: "Add DRIVE_WEBHOOK_URL and DRIVE_WEBHOOK_SECRET in Vercel." });
   else if (i.drive.ok === false) rows.push({ name: "Google Drive", state: "down", detail: `The Drive script didn't answer properly${i.drive.error ? ` (${i.drive.error})` : ""}.`, fix: "Check the script is deployed for “Anyone” and that its SECRET matches Vercel." });
+  else if (i.drive.ok && i.drive.challenge === false) rows.push({ name: "Google Drive", state: "warn", detail: "Your Drive script is an older version, so 90 Day Challenge clients don't get a folder yet.", fix: "Paste in the new script and deploy a new version." });
   else rows.push({ name: "Google Drive", state: "ok", detail: i.drive.ok ? "Connected. The script answered just now." : "Connected." });
 
   rows.push(!i.ai.configured ? { name: "Claude (audit, message drafts)", state: "off", detail: "No API key, so the content audit and message drafts won't run.", fix: "Add ANTHROPIC_API_KEY in Vercel." } : { name: "Claude (audit, message drafts)", state: "ok", detail: i.ai.lastUsed ? `Key is set. Last used ${age(i.ai.lastUsed, i.now)}.` : "Key is set. Not used from the portal yet." });

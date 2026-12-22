@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
-import { CHALLENGE_FILES, challengeLeads, challengeNeeds, leadText, smsLink, SPOTS, type ChallengeClient } from "@/lib/challenge";
+import { CHALLENGE_FILES, challengeLeads, challengeNeeds, leadText, payLinkFor, smsLink, SPOTS, type ChallengeClient } from "@/lib/challenge";
 import { loadChallenge, loadChallengeSettings } from "@/lib/challenge-data";
 import { loadPeople } from "@/lib/crm";
 import { timeAgo, todayIn } from "@/lib/dates";
+import { driveConfigured } from "@/lib/drive";
 import { appOrigin } from "@/lib/origin";
 import { money } from "@/lib/revenue";
 import { PageHead, Panel, Stat, Stats } from "../ui";
@@ -122,7 +123,7 @@ export default async function ChallengePage() {
                 <span>Status</span>
               </div>
               {g.list.map((c) => (
-                <ChallengeRow key={`${c.id}-${c.start}-${c.group ?? ""}-${c.note ?? ""}`} c={c} link={`${origin}/sign/${c.token}`} />
+                <ChallengeRow key={`${c.id}-${c.start}-${c.group ?? ""}-${c.note ?? ""}`} c={c} link={`${origin}/sign/${c.token}`} payLink={payLinkFor(c, settings)} driveOn={driveConfigured()} />
               ))}
             </div>
           </section>
@@ -130,8 +131,8 @@ export default async function ChallengePage() {
       )}
 
       <div className="c-grid c-grid-32" style={{ marginTop: 18 }}>
-        <Panel title="Price and payment links" id="price" foot="The price fills in when you send forms and goes on the agreement. After someone signs, they get a button straight to the right checkout.">
-          {noLinks && <p className="notice notice-warn" style={{ marginTop: 0 }}>No payment links yet, so people won't see a pay button after they sign.</p>}
+        <Panel title="Price and payment links" id="price" foot="The price fills in when you send forms and goes on the agreement. The payment link never shows on the forms: send it yourself with “Text payment link” on their row.">
+          {noLinks && <p className="notice notice-warn" style={{ marginTop: 0 }}>No payment links yet, so the “Text payment link” button won't show on people's rows.</p>}
           <PriceForm settings={settings} />
         </Panel>
         <Panel title="Challenge files" flush>

@@ -25,10 +25,3 @@ export async function loadChallengeSettings(): Promise<ChallengeSettings> {
   const s = await getSettings();
   return { price: s.challenge_price, planTotal: s.challenge_plan_total, planPayments: s.challenge_plan_payments, payUrl: s.challenge_pay_url, planUrl: s.challenge_plan_url };
 }
-
-/** Where a challenge person pays after signing: the plan's checkout or the pay-in-full one. Null when no link is saved. */
-export async function payLinkFor(r: Pick<LegalRequest, "program" | "plan_total">): Promise<string | null> {
-  if (r.program !== "challenge") return null;
-  const s = await loadChallengeSettings().catch(() => null);
-  return (r.plan_total ? s?.planUrl : s?.payUrl) || null;
-}

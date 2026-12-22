@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import type { ChallengeSettings } from "@/lib/challenge";
 import { saveChallengeSettingsAction } from "./actions";
 
-/** Prices that fill in for each new person, and the Commas checkout links people see right after they sign. */
+/** Prices that fill in for each new person, and the Commas checkout links Tyler sends himself from their row. */
 export default function PriceForm({ settings }: { settings: ChallengeSettings }) {
   const [f, setF] = useState(settings);
   const [msg, setMsg] = useState<string | null>(null);

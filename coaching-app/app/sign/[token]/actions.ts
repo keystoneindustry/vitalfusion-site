@@ -13,7 +13,6 @@ import {
   type Contact,
 } from "@/lib/agreement";
 import { agreementPdf } from "@/lib/agreement-pdf";
-import { payLinkFor } from "@/lib/challenge-data";
 import { firstName } from "@/lib/client-input";
 import { legalSignedClientEmail, legalSignedCoachEmail, sendEmail, type Attachment } from "@/lib/email";
 import { env } from "@/lib/env";
@@ -96,12 +95,12 @@ export async function signLegalAction(token: string, input: Input): Promise<Resu
     await uploadFile("agreements", path, bytes, "application/pdf");
     await updateLegalRequest(r.id, { pdf_path: path });
     attachment = { filename: `Vital Fusion Coaching Agreement - ${contact.fullName}.pdf`, content: bytes };
-    // Their Google Drive folder (Fitness Coaching → Clients → their name): made when the agreement was sent, or now.
+    // Their Google Drive folder (in "Clients", or "Clients 90 Day Challenge" for challengers): made when the agreement was sent, or now.
     if (driveConfigured()) {
       try {
         let folderId = r.drive_folder_id ?? null;
         if (!folderId) {
-          const folder = await createClientFolder(r.full_name);
+          const folder = await createClientFolder(r.full_name, r.program);
           if (folder) {
             folderId = folder.id;
             await updateLegalRequest(r.id, { drive_folder_id: folder.id, drive_folder_url: folder.url });
@@ -117,7 +116,7 @@ export async function signLegalAction(token: string, input: Input): Promise<Resu
   }
 
   const challenge = r.program === "challenge";
-  const receipt = { challenge, payLink: await payLinkFor(r) };
+  const receipt = { challenge };
   const attachments = attachment ? [attachment] : [];
   const coach = env.coachEmails()[0];
   await sendEmail({ to: contact.email, replyTo: coach, ...legalSignedClientEmail(firstName(contact.fullName), receipt), attachments }).catch((err) =>
