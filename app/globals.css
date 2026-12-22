@@ -1055,6 +1055,9 @@ html.funnel-mode .nav .logo { pointer-events: none; }
 .ch-kicker b { color: #fff; font-weight: 800; }
 .ch-kicker span { color: var(--gold); }
 .home.ch h1 { margin: 0 0 14px; font-family: var(--font-cond), var(--font-display), sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(66px, 20vw, 124px); line-height: 0.88; letter-spacing: 0.01em; }
+/* "Lose fat. Get lean." stays on one line at every width; "90 days." is the big line under it. */
+.ch-h1-top { display: block; white-space: nowrap; font-size: clamp(34px, 11.4vw, 72px); line-height: 1; margin-bottom: 6px; }
+.home.ch h1 em { display: block; }
 .ch-sub { margin: 0 auto 20px; max-width: 27em; color: var(--text-2); font-size: 17px; line-height: 1.5; text-wrap: pretty; }
 .ch-count { display: flex; justify-content: center; gap: 8px; margin: 0 0 14px; }
 .ch-count div { flex: 0 1 72px; min-width: 0; padding: 10px 0 8px; border-radius: 12px; background: rgba(255, 231, 171, 0.07); border: 1px solid rgba(255, 231, 171, 0.22); text-align: center; }

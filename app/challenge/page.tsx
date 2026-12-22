@@ -44,7 +44,7 @@ export default async function ChallengePage({ searchParams }: { searchParams: Pr
           <div className="ch-hero-text">
             <p className="ch-kicker"><b>{C.name}</b><span>{now.kicker}</span></p>
             <h1>
-              {C.hero.headline[0]}<br />{C.hero.headline[1]}<br /><em>{C.hero.headline[2]}</em>
+              <span className="ch-h1-top">{C.hero.headline[0]} {C.hero.headline[1]}</span> <em>{C.hero.headline[2]}</em>
             </h1>
             <p className="ch-sub">{C.hero.sub}</p>
             {!started && <Countdown to={C.startsAt} />}
