@@ -1,6 +1,6 @@
 import { db } from "./supabase";
 
-export const SETTING_KEYS = ["welcome_video_url", "kickoff_link", "checkin_link", "default_weighin_days", "default_photo_every_weeks", "checkin_email", "precall_video_url", "goal_revenue", "goal_clients", "goal_leads", "watch_handles", "weekly_email"] as const;
+export const SETTING_KEYS = ["welcome_video_url", "kickoff_link", "checkin_link", "default_weighin_days", "default_photo_every_weeks", "checkin_email", "precall_video_url", "goal_revenue", "goal_clients", "goal_leads", "watch_handles", "weekly_email", "challenge_price", "challenge_plan_total", "challenge_plan_payments", "challenge_pay_url", "challenge_plan_url"] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
 const DEFAULTS: Record<SettingKey, string> = {
@@ -17,6 +17,12 @@ const DEFAULTS: Record<SettingKey, string> = {
   goal_leads: "",
   watch_handles: "",
   weekly_email: "on",
+  // The 90 Day Challenge tab: prices to fill in for new people, and the Commas payment links shown after they sign.
+  challenge_price: "",
+  challenge_plan_total: "",
+  challenge_plan_payments: "",
+  challenge_pay_url: "",
+  challenge_plan_url: "",
 };
 
 export async function getSettings(): Promise<Record<SettingKey, string>> {

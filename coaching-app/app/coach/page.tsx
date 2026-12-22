@@ -6,6 +6,8 @@ import { addDays, daysBetween, formatDate, todayIn } from "@/lib/dates";
 import { listLegalRequests } from "@/lib/legal";
 import { followerHistory, latestSnapshot } from "@/lib/social";
 import { money } from "@/lib/revenue";
+import { challengeNeeds } from "@/lib/challenge";
+import { loadChallenge } from "@/lib/challenge-data";
 import { loadRoster } from "@/lib/clients-roster";
 import { getSettings } from "@/lib/settings";
 import { scoreLead } from "@/lib/lead-score";
@@ -36,7 +38,7 @@ export default async function HomeBase() {
       return fallback;
     });
 
-  const [{ people, funnel }, legal, snap, history, { roster, money: money_ }, schedule, settings] = await Promise.all([
+  const [{ people, funnel }, legal, snap, history, { roster, money: money_ }, schedule, settings, challenge] = await Promise.all([
     safe(loadPeople(), { people: [], funnel: [] }, "leads"),
     safe(listLegalRequests(), [], "legal"),
     safe(latestSnapshot(), null, "social"),
@@ -44,6 +46,7 @@ export default async function HomeBase() {
     loadRoster(),
     loadUpcomingCalls(),
     safe(getSettings(), null, "settings"),
+    safe(loadChallenge().then((c) => c.clients), [], "challenge"),
   ]);
   const revenue = money_.revenue;
   const anyRevenue = money_.stripe === "ok" || money_.commas === "ok";
@@ -54,7 +57,8 @@ export default async function HomeBase() {
   const health = await loadHealth({ money: money_, schedule, snapshotAt: snap?.fetched_at ?? null, settings });
   const problems = healthProblems(health);
   const waiting = legal.filter((l) => l.status === "sent");
-  const stale = waiting.filter((l) => daysBetween(l.last_sent_at.slice(0, 10), today) >= 2);
+  // Challenge people have their own reminders below.
+  const stale = waiting.filter((l) => l.program !== "challenge" && daysBetween(l.last_sent_at.slice(0, 10), today) >= 2);
 
   // Today's list, most important first.
   const todos: Todo[] = [];
@@ -62,14 +66,18 @@ export default async function HomeBase() {
     todos.push({ hot: d.priority === 0, title: `Follow up with ${d.person.name}`, note: d.score >= 28 ? `${d.reason} · score ${d.score}` : d.reason, href: `/coach/crm?show=followup#lead-${d.person.key.replace(/[^a-z0-9]/gi, "-")}` });
   }
   if (due.length > 7) todos.push({ hot: false, title: `${due.length - 7} more to follow up with`, note: "See the full list in your CRM", href: "/coach/crm?show=followup" });
-  for (const x of roster.paymentsDue) {
+  const chal = challengeNeeds(challenge, today);
+  for (const n of chal.slice(0, 5)) todos.push({ hot: n.hot, gold: !n.hot, title: `${n.name} (challenge)`, note: n.text, href: `/coach/challenge#c-${n.id}` });
+  if (chal.length > 5) todos.push({ hot: false, gold: true, title: `${chal.length - 5} more in the 90 Day Challenge`, note: "See the full list on the challenge tab", href: "/coach/challenge" });
+  const regular = (c: { program: string | null }) => c.program !== "challenge";
+  for (const x of roster.paymentsDue.filter((p) => regular(p.client) || p.instalment.state === "due")) {
     const late = x.instalment.state === "late";
-    todos.push({ hot: late, gold: !late, title: `${x.client.name}: ${money(x.instalment.amount)} payment ${late ? "is late" : "due"}`, note: `${late ? "Was due" : "Due"} ${formatDate(x.instalment.due, false)} on their payment plan`, href: "/coach/roster" });
+    todos.push({ hot: late, gold: !late, title: `${x.client.name}: ${money(x.instalment.amount)} payment ${late ? "is late" : "due"}`, note: `${late ? "Was due" : "Due"} ${formatDate(x.instalment.due, false)} on their payment plan`, href: regular(x.client) ? "/coach/roster" : "/coach/challenge" });
   }
   for (const c of roster.clients.filter((c) => c.paymentLate)) {
     todos.push({ hot: true, title: `${c.name}: no monthly payment in 35+ days`, note: c.lastPaid ? `Last paid ${formatDate(c.lastPaid, false)}` : "No payment found", href: "/coach/roster" });
   }
-  for (const c of roster.ending) {
+  for (const c of roster.ending.filter(regular)) {
     todos.push({ hot: false, gold: true, title: `${c.name} finishes in ${c.daysLeft} day${c.daysLeft === 1 ? "" : "s"}`, note: `${c.progress} · talk about renewing`, href: "/coach/roster" });
   }
   for (const l of stale) {
@@ -172,7 +180,7 @@ export default async function HomeBase() {
               </li>
             ))}
             <li>
-              <Link href="/coach/roster#waiting" className="c-row">
+              <Link href={waiting.length > 0 && waiting.every((l) => l.program === "challenge") ? "/coach/challenge" : "/coach/roster#waiting"} className="c-row">
                 <span className="c-row-main">
                   <span>Agreements waiting for a signature</span>
                 </span>

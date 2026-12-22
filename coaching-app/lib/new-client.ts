@@ -137,9 +137,9 @@ export function parseNewClient(i: NewClientInput, today: string): { client?: New
 }
 
 /** The same terms in the shape the agreement text is written from. */
-export function termsOf(c: NewClient): PackageTerms {
+export function termsOf(c: NewClient, program: "challenge" | null = null): PackageTerms {
   const plan = c.plan_total && c.plan_payments && c.plan_first_due ? { total: c.plan_total, payments: c.plan_payments, firstDue: c.plan_first_due, down: c.plan_down, downDue: c.plan_down_due } : null;
-  return { billing: c.billing, coachingWeeks: c.coaching_weeks, startDate: c.start_date, endDate: c.end_date, plan, payMethod: c.pay_method, price: c.price_total };
+  return { billing: c.billing, coachingWeeks: c.coaching_weeks, startDate: c.start_date, endDate: c.end_date, plan, payMethod: c.pay_method, price: c.price_total, program };
 }
 
 /** Plain-words summary of the money side, for the review screen: every payment with its date. */

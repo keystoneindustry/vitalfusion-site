@@ -11,7 +11,7 @@ export async function navBadges(): Promise<Record<string, number>> {
     const viewer = await getViewer();
     if (viewer.status !== "ok" || viewer.viewer.role !== "coach") return {};
     const [{ people }, legal] = await Promise.all([loadPeople(), listLegalRequests()]);
-    return { crm: followUps(people, todayIn()).length, clients: legal.filter((l) => l.status === "sent").length };
+    return { crm: followUps(people, todayIn()).length, challenge: legal.filter((l) => l.status === "sent" && l.program === "challenge").length, clients: legal.filter((l) => l.status === "sent" && l.program !== "challenge").length };
   } catch {
     return {};
   }

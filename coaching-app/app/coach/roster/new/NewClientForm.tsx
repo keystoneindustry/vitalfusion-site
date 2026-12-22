@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { agreementSections, dollars, INTRO, PARQ_QUESTIONS } from "@/lib/agreement";
+import { dayNinety, formsText, smsLink } from "@/lib/challenge";
 import { formatDate } from "@/lib/dates";
 import { parseNewClient, PAY_OPTIONS, paymentLines, termsOf, workedOutEnd, type NewClientErrors, type NewClientInput } from "@/lib/new-client";
 import { addClientAction, type AddResult } from "./actions";
@@ -18,14 +19,34 @@ function Err({ text }: { text?: string }) {
   return text ? <span className="err">{text}</span> : null;
 }
 
-export default function NewClientForm({ today, drive }: { today: string; drive: boolean }) {
-  const [f, setF] = useState<NewClientInput>({ name: "", email: "", phone: "", kind: "package", start: today, length: "6", unit: "months", end: "", pay: "full_direct", price: "", down: "", downDue: today, payments: "6", firstDue: "", note: "" });
+/** Price defaults for The 90-Day Challenge; when given, the length is fixed at 90 days and the forms go to its own tab. */
+type Challenge = { start: string; price: string; planTotal: string; planPayments: string };
+
+export default function NewClientForm({ today, drive, challenge, prefill }: { today: string; drive: boolean; challenge?: Challenge; prefill?: { name: string; email: string; phone: string } }) {
+  const program = challenge ? ("challenge" as const) : null;
+  const back = challenge ? "/coach/challenge" : "/coach/roster";
+  const [f, setF] = useState<NewClientInput>({
+    ...{ name: "", email: "", phone: "", ...prefill },
+    ...(challenge ? { start: challenge.start, length: "13", unit: "weeks" as const, end: dayNinety(challenge.start), price: challenge.price, payments: challenge.planPayments || "3", firstDue: today } : { start: today, length: "6", unit: "months" as const, end: "", price: "", payments: "6", firstDue: "" }),
+    kind: "package",
+    pay: "full_direct",
+    down: "",
+    downDue: today,
+    note: "",
+  });
   const [step, setStep] = useState<1 | 2>(1);
   const [errors, setErrors] = useState<NewClientErrors>({});
   const [send, setSend] = useState(true);
   const [result, setResult] = useState<AddResult | null>(null);
   const [pending, start] = useTransition();
   const set = (patch: Partial<NewClientInput>) => setF((old) => ({ ...old, ...patch }));
+
+  // Challenge: switching between paid in full and a plan swaps in that option's saved price, unless it was typed over.
+  const pickPay = (pay: NewClientInput["pay"]) => {
+    if (!challenge) return set({ pay });
+    const saved = (x: NewClientInput["pay"]) => (x === "plan" || x === "deposit_plan" ? challenge.planTotal || challenge.price : challenge.price);
+    set({ pay, ...(f.price === saved(f.pay) || !f.price ? { price: saved(pay) } : {}) });
+  };
 
   const parsed = useMemo(() => parseNewClient(f, today), [f, today]);
   const autoEnd = workedOutEnd(f.start, f.length, f.unit);
@@ -36,7 +57,7 @@ export default function NewClientForm({ today, drive }: { today: string; drive: 
   const monthlyCount = lines.filter((l) => l.label.startsWith("Payment")).length;
 
   const keyParagraph = parsed.client
-    ? (agreementSections(termsOf(parsed.client), { withParq: true })
+    ? (agreementSections(termsOf(parsed.client, program), { withParq: true })
         .flatMap((x) => x.paragraphs)
         .find((x) => x.startsWith("Coaching package and payment")) ?? "")
     : "";
@@ -46,19 +67,26 @@ export default function NewClientForm({ today, drive }: { today: string; drive: 
       <section className="c-panel">
         <div className="c-panel-body">
           <p className="c-summary" style={{ marginBottom: 8 }}>
-            <b>{result.name}</b> is added.
+            <b>{result.name}</b> is {challenge ? "in the challenge" : "added"}.
           </p>
           {result.notes.map((n) => (
             <p key={n} style={{ margin: "0 0 6px", color: "var(--c-text-2)" }}>
               {n}
             </p>
           ))}
-          <p className="c-foot">They show under “Waiting for signature” on Clients until they sign. Then they move to your client list and the signed PDF is saved for you.</p>
+          {result.link && f.phone.trim() && (
+            <p style={{ margin: "14px 0 0" }}>
+              <a className="btn btn-sm" href={smsLink(f.phone, formsText(result.name.split(" ")[0], result.link))}>
+                Text them the link too
+              </a>
+            </p>
+          )}
+          <p className="c-foot">{challenge ? "They're on your 90 Day Challenge tab now. You'll get an email with the signed PDF when they sign." : "They show under “Waiting for signature” on Clients until they sign. Then they move to your client list and the signed PDF is saved for you."}</p>
           <div className="c-lead-actions" style={{ marginTop: 14 }}>
-            <Link href="/coach/roster" className="btn btn-sm">
-              Go to clients
+            <Link href={back} className="btn btn-ghost btn-sm">
+              {challenge ? "Back to the challenge" : "Go to clients"}
             </Link>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => location.reload()}>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => (challenge ? location.assign("/coach/challenge/new") : location.reload())}>
               Add another
             </button>
           </div>
@@ -77,7 +105,7 @@ export default function NewClientForm({ today, drive }: { today: string; drive: 
 
   const submit = () =>
     start(async () => {
-      const r = await addClientAction(f, send);
+      const r = await addClientAction(f, send || Boolean(challenge), program);
       setResult(r);
       if (!r.ok && r.errors) {
         setErrors(r.errors);
@@ -116,7 +144,7 @@ export default function NewClientForm({ today, drive }: { today: string; drive: 
                   <Err text={errors.email} />
                 </div>
                 <div className="field">
-                  <label htmlFor="nc-phone">Phone (optional)</label>
+                  <label htmlFor="nc-phone">Phone {challenge ? "(to text them)" : "(optional)"}</label>
                   <input id="nc-phone" type="tel" value={f.phone} onChange={(e) => set({ phone: e.target.value })} autoComplete="off" />
                   <Err text={errors.phone} />
                 </div>
@@ -126,9 +154,23 @@ export default function NewClientForm({ today, drive }: { today: string; drive: 
 
           <section className="c-panel">
             <div className="c-panel-head">
-              <h2>Length of coaching</h2>
+              <h2>{challenge ? "Their 90 days" : "Length of coaching"}</h2>
             </div>
             <div className="c-panel-body">
+              {challenge ? (
+                <div className="c-form-3">
+                  <div className="field">
+                    <label htmlFor="nc-start">Day 1</label>
+                    <input id="nc-start" type="date" value={f.start} onChange={(e) => set({ start: e.target.value, end: /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) ? dayNinety(e.target.value) : "" })} />
+                    <Err text={errors.start} />
+                  </div>
+                  <div className="field">
+                    <span className="label">Day 90</span>
+                    <p style={{ margin: "10px 0 0", color: "var(--c-text)" }}>{f.end ? formatDate(f.end) : "–"}</p>
+                  </div>
+                </div>
+              ) : (
+              <>
               <div className="chips" style={{ marginBottom: 14 }}>
                 {LENGTHS.map((l) => (
                   <button key={l.label} type="button" className="chip" aria-pressed={f.kind === "package" && f.length === l.length && f.unit === l.unit} onClick={() => set({ kind: "package", length: l.length, unit: l.unit, end: "" })}>
@@ -168,6 +210,8 @@ export default function NewClientForm({ today, drive }: { today: string; drive: 
                 )}
               </div>
               {f.kind === "monthly" && <p className="c-foot" style={{ margin: 0 }}>No end date and no set price: they pay each month and can cancel before their next billing date.</p>}
+              </>
+              )}
             </div>
           </section>
 
@@ -179,7 +223,7 @@ export default function NewClientForm({ today, drive }: { today: string; drive: 
               <div className="c-panel-body">
                 <div className="c-options">
                   {PAY_OPTIONS.map((o) => (
-                    <button key={o.value} type="button" className="c-option" aria-pressed={f.pay === o.value} onClick={() => set({ pay: o.value })}>
+                    <button key={o.value} type="button" className="c-option" aria-pressed={f.pay === o.value} onClick={() => pickPay(o.value)}>
                       <b>{o.label}</b>
                       <span>{o.hint}</span>
                     </button>
@@ -295,17 +339,17 @@ export default function NewClientForm({ today, drive }: { today: string; drive: 
                     ))}
                   </ul>
                 </div>
-                <label className="c-check" style={{ marginTop: 18 }}>
+                {!challenge && (<label className="c-check" style={{ marginTop: 18 }}>
                   <input type="checkbox" checked={send} onChange={(e) => setSend(e.target.checked)} />
                   <span>
                     Email them the agreement to sign
                     <small>Untick only for someone who already signed another way. They're added to Clients with no agreement.</small>
                   </span>
-                </label>
+                </label>)}
                 {result && !result.ok && <p className="notice notice-error" style={{ marginTop: 14 }}>{result.error}</p>}
                 <div className="c-lead-actions" style={{ marginTop: 16 }}>
                   <button type="button" className="btn" disabled={pending} onClick={submit}>
-                    {pending ? "Adding…" : send ? "Add client and send agreement" : "Add client"}
+                    {challenge ? (pending ? "Sending…" : "Send the forms") : pending ? "Adding…" : send ? "Add client and send agreement" : "Add client"}
                   </button>
                 </div>
                 {send && (
@@ -338,7 +382,7 @@ export default function NewClientForm({ today, drive }: { today: string; drive: 
                     <li key={q}>{q}</li>
                   ))}
                 </ul>
-                {agreementSections(termsOf(parsed.client), { withParq: true }).map((s) => (
+                {agreementSections(termsOf(parsed.client, program), { withParq: true }).map((s) => (
                   <div key={s.id}>
                     <h3>
                       {s.number}. {s.title}

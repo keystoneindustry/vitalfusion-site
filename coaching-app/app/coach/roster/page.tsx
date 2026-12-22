@@ -19,14 +19,15 @@ export default async function RosterPage() {
   await requireCoach("/coach/roster");
   const [{ roster, money: rev }, legal, h] = await Promise.all([loadRoster(), listLegalRequests(), headers()]);
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "app.vitalfusioncoaching.com"}`;
-  const waiting = legal.filter((l) => l.status === "sent");
+  const waiting = legal.filter((l) => l.status === "sent" && l.program !== "challenge");
   const docs = new Map(legal.map((l) => [l.id, { pdf: l.status === "signed" && Boolean(l.pdf_path), drive: l.drive_folder_url ?? null }]));
   const today = todayIn();
   const driveOn = driveConfigured();
   const coming = moneyComing(roster, today);
   const anyComing = coming.owed > 0 || coming.months.some((m) => m.total > 0);
-  const current = roster.clients.filter((c) => c.status !== "ended");
-  const ended = roster.clients.filter((c) => c.status === "ended");
+  const current = roster.clients.filter((c) => c.status !== "ended" && c.program !== "challenge");
+  const ended = roster.clients.filter((c) => c.status === "ended" && c.program !== "challenge");
+  const inChallenge = roster.clients.filter((c) => c.status !== "ended" && c.program === "challenge").length;
   const late = roster.clients.filter((c) => (c.plan?.behind ?? 0) > 0 || c.paymentLate);
   const noMoney = rev.stripe !== "ok" && rev.commas !== "ok";
 
@@ -39,7 +40,7 @@ export default async function RosterPage() {
       </PageHead>
 
       <Stats>
-        <Stat label="Current clients" value={roster.active} note={`${current.filter((c) => c.status === "upcoming").length} more starting soon`} />
+        <Stat label="Current clients" value={roster.active} note={`${roster.clients.filter((c) => c.status === "upcoming").length} more starting soon${inChallenge ? ", challenge included" : ""}`} />
         <Stat label="Ending in 14 days" value={roster.ending.length} warn={roster.ending.length > 0} note={roster.ending.length ? roster.ending.map((c) => c.name.split(" ")[0]).join(", ") : "Nobody"} />
         <Stat label="Payments to chase" value={late.length + roster.paymentsDue.filter((p) => p.instalment.state === "due").length} warn={late.length > 0} note={late.length ? `${late.length} late` : "None late"} />
         <Stat label="Monthly clients pay" value={money(roster.monthlyRecurring)} note="A month, from their latest payments" />
@@ -77,6 +78,11 @@ export default async function RosterPage() {
             })}
           </ul>
         </Panel>
+      )}
+      {inChallenge > 0 && (
+        <p className="notice">
+          {inChallenge} more in the 90 Day Challenge. <Link href="/coach/challenge">Open the challenge tab</Link>
+        </p>
       )}
       {!driveOn && <p className="notice notice-warn">Google Drive isn't connected yet, so client folders aren't being made. Agreements still send and sign as normal.</p>}
 

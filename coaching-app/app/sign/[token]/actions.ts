@@ -13,6 +13,7 @@ import {
   type Contact,
 } from "@/lib/agreement";
 import { agreementPdf } from "@/lib/agreement-pdf";
+import { payLinkFor } from "@/lib/challenge-data";
 import { firstName } from "@/lib/client-input";
 import { legalSignedClientEmail, legalSignedCoachEmail, sendEmail, type Attachment } from "@/lib/email";
 import { env } from "@/lib/env";
@@ -115,14 +116,16 @@ export async function signLegalAction(token: string, input: Input): Promise<Resu
     console.error("Legal PDF failed", err);
   }
 
+  const challenge = r.program === "challenge";
+  const receipt = { challenge, payLink: await payLinkFor(r) };
   const attachments = attachment ? [attachment] : [];
   const coach = env.coachEmails()[0];
-  await sendEmail({ to: contact.email, replyTo: coach, ...legalSignedClientEmail(firstName(contact.fullName)), attachments }).catch((err) =>
+  await sendEmail({ to: contact.email, replyTo: coach, ...legalSignedClientEmail(firstName(contact.fullName), receipt), attachments }).catch((err) =>
     console.error("Legal copy to signer failed", err),
   );
   if (contact.email !== r.email.toLowerCase()) {
     // They typed a different address than the one the link went to: send that inbox a copy too.
-    await sendEmail({ to: r.email, replyTo: coach, ...legalSignedClientEmail(firstName(contact.fullName)), attachments }).catch(() => undefined);
+    await sendEmail({ to: r.email, replyTo: coach, ...legalSignedClientEmail(firstName(contact.fullName), receipt), attachments }).catch(() => undefined);
   }
   if (coach) {
     await sendEmail({
@@ -132,7 +135,8 @@ export async function signLegalAction(token: string, input: Input): Promise<Resu
         clientName: contact.fullName,
         parqYes: PARQ_QUESTIONS.filter((_, i) => answers[i]),
         explanation,
-        link: `${origin}/coach/roster`,
+        link: `${origin}/coach/${challenge ? "challenge" : "roster"}`,
+        challenge,
       }),
       attachments,
     }).catch((err) => console.error("Legal notice to coach failed", err));

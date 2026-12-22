@@ -232,36 +232,42 @@ export function agreementCoachEmail(opts: { clientName: string; parqYes: string[
 }
 
 /** Coach → Legal: asks someone (not an app client) to sign the coaching agreement online. */
-export function legalRequestEmail(firstName: string, link: string) {
+export function legalRequestEmail(firstName: string, link: string, challenge = false) {
+  const what = challenge ? "please answer a few health questions and sign your agreement. Both are in one link, and it takes" : "please read and sign your coaching agreement. It takes";
+  const title = challenge ? `You're almost in, ${firstName}!` : `Welcome, ${firstName}!`;
   return {
-    subject: "Please sign your Vital Fusion coaching agreement",
+    subject: challenge ? "Your 90-Day Challenge forms" : "Please sign your Vital Fusion coaching agreement",
     html: card(
-      `Welcome, ${firstName}!`,
-      `<p style="margin:0 0 12px">Before we get started, please read and sign your coaching agreement. It takes about 5 minutes on your phone or computer.</p>
-       ${button("Read and sign", link)}
+      title,
+      `<p style="margin:0 0 12px">Before we get started, ${what} about 5 minutes on your phone or computer.</p>
+       ${button(challenge ? "Open my forms" : "Read and sign", link)}
        <p style="margin:14px 0 0">You'll get a PDF copy by email as soon as you sign. Any questions, just reply to this email.</p>
        <p style="margin:12px 0 0">– Tyler</p>`,
     ),
-    text: `Welcome, ${firstName}!\n\nBefore we get started, please read and sign your coaching agreement. It takes about 5 minutes:\n${link}\n\nYou'll get a PDF copy by email as soon as you sign. Any questions, just reply to this email.\n\n– Tyler`,
+    text: `${title}\n\nBefore we get started, ${what} about 5 minutes:\n${link}\n\nYou'll get a PDF copy by email as soon as you sign. Any questions, just reply to this email.\n\n– Tyler`,
   };
 }
 
-/** Receipt for a standalone (Legal tab) agreement, PDF attached. */
-export function legalSignedClientEmail(firstName: string) {
+/** Receipt for a standalone agreement, PDF attached. `payLink` (90-Day Challenge) adds the checkout as the next step. */
+export function legalSignedClientEmail(firstName: string, opts: { challenge?: boolean; payLink?: string | null } = {}) {
+  const what = opts.challenge ? "Your 90-Day Challenge forms are signed" : "Your coaching agreement is signed";
+  const pay = opts.payLink ? "One step left: your payment. If you already paid, you're all set." : "";
   return {
-    subject: "Your signed Vital Fusion coaching agreement",
+    subject: opts.challenge ? "Your signed 90-Day Challenge forms" : "Your signed Vital Fusion coaching agreement",
     html: card(
       `Thanks, ${firstName}!`,
-      `<p style="margin:0 0 12px">Your coaching agreement is signed. A copy is attached for your records.</p><p style="margin:0">– Tyler</p>`,
+      `<p style="margin:0 0 12px">${what}. A copy is attached for your records.</p>${opts.payLink ? `<p style="margin:0">${pay}</p>${button("Go to payment", opts.payLink)}` : ""}<p style="margin:${opts.payLink ? "14px" : "0"} 0 0">– Tyler</p>`,
     ),
-    text: `Thanks, ${firstName}!\n\nYour coaching agreement is signed. A copy is attached for your records.\n\n– Tyler`,
+    text: `Thanks, ${firstName}!\n\n${what}. A copy is attached for your records.\n\n${opts.payLink ? `${pay}\n${opts.payLink}\n\n` : ""}– Tyler`,
   };
 }
 
 /** Notice to the coach when a standalone (Legal tab) agreement is signed. */
-export function legalSignedCoachEmail(opts: { clientName: string; parqYes: string[]; explanation: string; link: string }) {
+export function legalSignedCoachEmail(opts: { clientName: string; parqYes: string[]; explanation: string; link: string; challenge?: boolean }) {
+  const forms = opts.challenge ? "90-Day Challenge forms" : "coaching agreement";
+  const where = opts.challenge ? "in your 90 Day Challenge tab" : "under Clients in your coach portal";
   const flagged = opts.parqYes.length > 0;
-  const heading = flagged ? `${opts.clientName} signed and answered YES on the health questions` : `${opts.clientName} signed their coaching agreement`;
+  const heading = flagged ? `${opts.clientName} signed and answered YES on the health questions` : `${opts.clientName} signed their ${forms}`;
   const subject = `[LEGAL] ${flagged ? "⚠️" : "✅"} ${heading}`;
   const flagHtml = flagged
     ? `<div style="margin:0 0 14px;padding:12px 14px;border:1px solid #5a4a26;border-radius:12px;background:#211b0e;color:#ffe2a8">
@@ -272,8 +278,8 @@ export function legalSignedCoachEmail(opts: { clientName: string; parqYes: strin
     : "";
   return {
     subject,
-    html: card(heading, `${flagHtml}<p style="margin:0">The signed agreement is attached and saved under Legal in your coach portal.</p>${button("Open Legal", opts.link)}`),
-    text: `${subject}\n\n${flagged ? `Answered YES to:\n- ${opts.parqYes.join("\n- ")}\nExplanation: ${opts.explanation || "-"}\n\n` : ""}The signed agreement is attached and saved under Legal in your coach portal:\n${opts.link}`,
+    html: card(heading, `${flagHtml}<p style="margin:0">The signed agreement is attached and saved ${where}.</p>${button(opts.challenge ? "Open the challenge" : "Open Clients", opts.link)}`),
+    text: `${subject}\n\n${flagged ? `Answered YES to:\n- ${opts.parqYes.join("\n- ")}\nExplanation: ${opts.explanation || "-"}\n\n` : ""}The signed agreement is attached and saved ${where}:\n${opts.link}`,
   };
 }
 

@@ -473,3 +473,17 @@ Production deploys automatically from the `coaching-app` branch (Vercel producti
 - **90-Day Challenge leads** (Dec 22, 2026; website /challenge): `funnel_leads` kind `challenge`. Treated like an application everywhere
   (`isApplication()` in lib/crm-logic.ts: follow-ups, lead score, Home and weekly counts), tagged "Challenge" on CRM rows, with its own
   "90-Day Challenge" filter (`/coach/crm?show=challenge`).
+- **90 Day Challenge tab (Dec 22, 2026)** `/coach/challenge`: everyone in the challenge lives here, not on Clients (Clients shows a line
+  linking over; "Money coming in" still counts everyone). A challenge client = a `legal_requests` row with `program = 'challenge'`.
+  "Send forms" → `/coach/challenge/new[?lead=<email>]` reuses `NewClientForm` (`challenge` + `prefill` props: fixed 90 days, day 1 =
+  `nextStart()` (Jan 4, then Mondays), saved prices) → `addClientAction(input, send, "challenge")` (server forces 90 days + PAR-Q;
+  moves a "new" CRM lead to "talking"). Same `/sign/[token]` page: PAR-Q + agreement; the only wording change is
+  `PackageTerms.program` → "90 days of online coaching (The 90-Day Challenge)" (AGREEMENT_VERSION 2026-12-22). After signing, the page and
+  the receipt email show "Go to payment" when a Commas link is saved (`payLinkFor`; settings `challenge_price`, `challenge_plan_total`,
+  `challenge_plan_payments`, `challenge_pay_url`, `challenge_plan_url`, edited at the bottom of the tab). Pure logic in
+  `lib/challenge.ts` (`buildChallenge` wraps `buildRoster` for payment matching, `moneyState`, `challengeNeeds` = "Needs you" + Home's
+  Do today, `challengeLeads`; tests `tests/challenge.test.ts`), DB in `lib/challenge-data.ts`, actions in `app/coach/challenge/actions.ts`.
+  Table `challenge_progress` (legal_id pk): Tyler's ticks (in_trainerize, form_done, plan_live, paid_by_hand, health_ok), check-in group
+  (A Sunday, B Wednesday), weekly check-ins 1 to 13 (done / missed). Notes and day-1 changes of signed people go in `client_roster`;
+  before signing, a new day 1 is written to the agreement itself. Rules: no meal photos, no onboarding call, never show the price on the
+  public page or in ads.

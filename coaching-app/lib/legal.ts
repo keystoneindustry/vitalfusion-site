@@ -29,6 +29,8 @@ export type LegalRequest = {
   /** In-house plan: money paid up front before the monthly payments. */
   plan_down?: number | string | null;
   plan_down_due?: string | null;
+  /** 'challenge' = The 90-Day Challenge (its own tab); null = regular coaching. */
+  program?: "challenge" | null;
   /** The client's folder in Google Drive (Fitness Coaching → Clients), once created. */
   drive_folder_id?: string | null;
   drive_folder_url?: string | null;
@@ -55,9 +57,9 @@ export function isToken(s: string): boolean {
   return /^[A-Za-z0-9_-]{20,64}$/.test(s);
 }
 
-export function packageOf(r: Pick<LegalRequest, "billing" | "coaching_weeks" | "start_date" | "end_date" | "plan_total" | "plan_payments" | "plan_first_due" | "plan_down" | "plan_down_due" | "pay_method" | "price_total">): PackageTerms {
+export function packageOf(r: Pick<LegalRequest, "billing" | "coaching_weeks" | "start_date" | "end_date" | "plan_total" | "plan_payments" | "plan_first_due" | "plan_down" | "plan_down_due" | "pay_method" | "price_total" | "program">): PackageTerms {
   const plan = r.plan_total && r.plan_payments && r.plan_first_due ? { total: Number(r.plan_total), payments: r.plan_payments, firstDue: r.plan_first_due, down: r.plan_down ? Number(r.plan_down) : null, downDue: r.plan_down_due ?? null } : null;
-  return { billing: r.billing, coachingWeeks: r.coaching_weeks, startDate: r.start_date, endDate: r.end_date, plan, payMethod: plan ? null : (r.pay_method ?? null), price: r.price_total ? Number(r.price_total) : null };
+  return { billing: r.billing, coachingWeeks: r.coaching_weeks, startDate: r.start_date, endDate: r.end_date, plan, payMethod: plan ? null : (r.pay_method ?? null), price: r.price_total ? Number(r.price_total) : null, program: r.program ?? null };
 }
 
 /** "Payment plan: $1,200.00 in 4 × $300.00, first due Dec 1" for the Legal list. */
@@ -105,6 +107,7 @@ export async function insertLegalRequest(r: {
   plan_down_due?: string | null;
   pay_method?: "direct" | "financed" | null;
   price_total?: number | null;
+  program?: "challenge" | null;
 }): Promise<LegalRequest> {
   const rows = await db<LegalRequest[]>("legal_requests", { method: "POST", prefer: "return=representation", body: { ...r, token: newToken() } });
   return rows[0];

@@ -463,3 +463,45 @@ td > .c-cap { display: inline-block; }
 .c-h-down { color: var(--c-bad); border-color: #5a2a2e; }
 .c-h-off { color: var(--c-muted); }
 @media (min-width: 1100px) { .c-health { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .c-health > li:nth-child(2) { border-top: 0; } .c-health > li:nth-child(odd) { border-right: 1px solid var(--c-line); } }
+
+/* 90 Day Challenge tab */
+.c-pips { display: inline-flex; gap: 5px; vertical-align: middle; }
+.c-pips i { width: 20px; height: 7px; border-radius: 4px; background: var(--c-line-2); }
+.c-pips i.on { background: var(--c-good); }
+.c-chal .c-lead-col.is-bad { color: var(--c-bad); font-weight: 600; }
+.c-chal .c-lead-col.is-good { color: var(--c-good); }
+.c-steplist { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 11px; font-size: 14.5px; }
+.c-steplist li, .c-steplist label { display: flex; gap: 11px; align-items: flex-start; color: var(--c-text-2); }
+.c-steplist label { cursor: pointer; flex: 1; }
+.c-steplist li.on, .c-steplist li.on label { color: var(--c-text); }
+.c-steplist small { display: block; color: var(--c-muted); font-size: 13px; line-height: 1.4; }
+.coach-shell .c-steplist input { appearance: auto; -webkit-appearance: checkbox; width: 19px; height: 19px; min-height: 0; margin: 1px 0 0; padding: 0; flex: none; accent-color: var(--c-good); background: initial; box-shadow: none; }
+.c-box { flex: none; width: 19px; height: 19px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--c-line-2); }
+.on > .c-box { border-color: var(--c-good); background: var(--c-good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0c10' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l5 5L20 7'/%3E%3C/svg%3E") center / 13px no-repeat; }
+.c-chal-send { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 18px; }
+.c-chal-send .legal-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
+.c-chal-send .legal-msg { flex-basis: 100%; margin: 0; }
+.c-health-note { margin: 0 0 18px; padding: 13px 14px; border-radius: 12px; border: 1px solid #5a2a2e; background: #1b1113; font-size: 14px; color: var(--c-text-2); }
+.c-health-note.is-ok { border-color: var(--c-line-2); background: transparent; }
+.c-health-note ul { margin: 0 0 8px; padding-left: 18px; }
+.c-health-note p { margin: 0 0 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.c-weeks { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; max-width: 420px; }
+.c-weeks button { height: 38px; border-radius: 9px; border: 1px solid var(--c-line-2); background: transparent; color: var(--c-muted); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.c-weeks button.now { border-color: var(--c-accent); color: #fff; }
+.c-weeks button.done { background: rgba(98, 211, 148, 0.16); border-color: #1f4a33; color: var(--c-good); font-weight: 650; }
+.c-weeks button.missed { background: rgba(242, 139, 139, 0.12); border-color: #5a2a2e; color: var(--c-bad); font-weight: 650; }
+.c-dates { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.c-dates li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--c-line); color: var(--c-text-2); }
+.c-dates li:first-child { border-top: 0; }
+.c-dates b { color: var(--c-text); font-weight: 600; white-space: nowrap; }
+.c-chal-price { display: grid; gap: 0 16px; }
+@media (min-width: 700px) { .c-chal-price { grid-template-columns: 1fr 2fr; } .c-chal-price.is-plan { grid-template-columns: 1fr 1fr 2fr; } }
+@media (min-width: 1000px) { .c-chal-head, .c-chal > summary { grid-template-columns: minmax(170px, 1.4fr) 140px minmax(150px, 1fr) minmax(120px, 0.8fr) 250px; } }
+.c-chal .c-lead-body { grid-template-columns: minmax(0, 1fr); }
+.coach-shell .c-steplist input, .coach-shell .c-check input { color-scheme: dark; }
+@media (min-width: 1000px) { .c-chal .c-lead-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 899px) {
+  .c-waiting .c-row-main { flex: 1 1 calc(100% - 24px); }
+  .c-waiting .legal-actions { justify-content: flex-start; padding-left: 20px; }
+  .c-waiting .legal-msg { text-align: left; }
+}

@@ -13,7 +13,7 @@ export type Result = { ok: true; message: string } | { ok: false; error: string 
 
 async function sendLink(r: LegalRequest): Promise<void> {
   const origin = await appOrigin();
-  await sendEmail({ to: r.email, replyTo: env.coachEmails()[0], ...legalRequestEmail(firstName(r.full_name), `${origin}/sign/${r.token}`) });
+  await sendEmail({ to: r.email, replyTo: env.coachEmails()[0], ...legalRequestEmail(firstName(r.full_name), `${origin}/sign/${r.token}`, r.program === "challenge") });
 }
 
 export async function resendLegalAction(id: string): Promise<Result> {
@@ -30,6 +30,7 @@ export async function resendLegalAction(id: string): Promise<Result> {
   }
   revalidatePath("/coach/legal");
   revalidatePath("/coach/roster");
+  revalidatePath("/coach/challenge");
   return { ok: true, message: `Sent again to ${r.email}` };
 }
 
@@ -42,5 +43,6 @@ export async function deleteLegalAction(id: string): Promise<Result> {
   await deleteLegalRequest(r.id);
   revalidatePath("/coach/legal");
   revalidatePath("/coach/roster");
+  revalidatePath("/coach/challenge");
   return { ok: true, message: "Removed" };
 }

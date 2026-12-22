@@ -23,6 +23,8 @@ export type RosterInput = {
   signed_at: string | null;
   /** Added by hand on the Clients tab (no signed agreement in the portal). */
   manual?: boolean;
+  /** 'challenge' = in The 90-Day Challenge (listed on its own tab). */
+  program?: "challenge" | null;
 };
 /** Tyler's note on a client plus any changes he made to their term (those win over the agreement's dates). */
 export type RosterNote = { legal_id: string; ended_on: string | null; note: string | null; billing?: "package" | "monthly" | null; coaching_weeks?: number | null; start_date?: string | null; end_date?: string | null; hidden?: boolean | null };
@@ -34,6 +36,7 @@ export type RosterClient = {
   phone: string | null;
   billing: "package" | "monthly";
   weeks: number | null;
+  program: "challenge" | null;
   /** True when Tyler added them by hand; false when they came from a signed agreement. */
   manual: boolean;
   /** True when Tyler changed the term of an agreement-based client. */
@@ -132,6 +135,7 @@ export function buildRoster(signed: RosterInput[], notes: RosterNote[], pays: Pa
       phone: r.phone,
       billing: r.billing,
       weeks: r.coaching_weeks,
+      program: r.program ?? null,
       manual: Boolean(r.manual),
       edited: r.edited,
       start: r.start_date,
