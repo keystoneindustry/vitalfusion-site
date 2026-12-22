@@ -1173,3 +1173,26 @@ html.funnel-mode .nav .logo { pointer-events: none; }
 .ch-welcome .ch-by { margin: 0; color: var(--text-3); font-size: 15.5px; }
 .ch-welcome .ch-by b { font-size: 18px; }
 @media (prefers-reduced-motion: reduce) { .ch-days i { animation: none; } }
+
+/* 90-Day Challenge: what it is and who it's for (Dec 22, 2026) */
+.ch-who { margin: 0 auto 20px; max-width: 24em; font-size: 17.5px; line-height: 1.5; font-weight: 600; text-wrap: balance; }
+.ch-who strong { color: #8fbddf; font-weight: 800; }
+.ch-start { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--gold); }
+.ch-mid-w { max-width: 860px; }
+.ch-yn { display: grid; gap: 14px; }
+.ch-yn > div { padding: 22px 20px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.1); }
+.ch-yn .is-yes { border-color: rgba(143, 189, 223, 0.45); background: #11161e; }
+.ch-yn h3 { margin: 0 0 14px; font-family: var(--font-cond), sans-serif; font-weight: 400; font-size: 28px; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; }
+.ch-yn .is-yes h3 { color: #8fbddf; }
+.ch-yn .is-no h3 { color: var(--text-3); }
+.ch-yn ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ch-yn li { display: flex; gap: 11px; font-size: 16.5px; line-height: 1.45; }
+.ch-yn li svg { flex: none; margin-top: 2px; color: #8fbddf; }
+.ch-yn .is-no li { color: var(--text-2); }
+.ch-yn .is-no li svg { color: var(--text-3); }
+.ch-note { margin: 14px 0 26px; text-align: center; color: var(--text-3); font-size: 14.5px; }
+@media (min-width: 860px) {
+  .ch-who { margin-left: 0; font-size: 19px; }
+  .ch-yn { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .ch-yn > div { padding: 28px 26px; }
+}

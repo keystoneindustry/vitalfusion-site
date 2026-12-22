@@ -194,7 +194,8 @@ is not a developer; explain changes plainly and keep the site simple.
   start, then name + phone + email (required) + Instagram/Facebook (optional), with a line agreeing to texts/calls. `/api/challenge`
   emails Tyler ("[Challenge] 🔥 Name signed up", Text them button), emails them a confirmation, saves funnel lead kind `challenge`
   (details: phone, instagram, goal, obstacle, start) and sends `coaching.applied` so freebie follow-ups stop. No follow-up sequence:
-  Tyler reaches out himself. No client results on this page (Tyler, Dec 22). Meta Pixel (Dec 22, id 1156864137107076, `lib/pixel.ts`) runs on this page ONLY: PageView, plus Lead when a sign-up is sent; never names, contact details or answers; skipped off the live domain and for browsers with Global Privacy Control. The Privacy Policy describes exactly this, so change both together.
+  Tyler reaches out himself. No client results on this page (Tyler, Dec 22). Since the Dec 22 rewrite the top says what it is ("Online 1:1 coaching")
+  and who it's for, followed by two yes/no sections: "What this is" and "Who it's for" (`what`, `who` in content/challenge.ts). Meta Pixel (Dec 22, id 1156864137107076, `lib/pixel.ts`) runs on this page ONLY: PageView, plus Lead when a sign-up is sent; never names, contact details or answers; skipped off the live domain and for browsers with Global Privacy Control. The Privacy Policy describes exactly this, so change both together.
 - `/challenge/welcome` (Dec 22, 2026) is the hidden (noindex) page people land on right after paying for the challenge: "Congrats. You're in.",
   two motivational lines, 90 boxes with day 1 lit, and "check your email for a message from Commas and open your course". Tyler pastes
   `https://vitalfusioncoaching.com/challenge/welcome` into both Commas challenge products' after-payment redirect. Text in

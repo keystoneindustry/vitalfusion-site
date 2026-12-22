@@ -12,7 +12,10 @@ export const challenge = {
 
   hero: {
     headline: ["Lose fat.", "Get lean.", "90 days."],
-    sub: "Training and nutrition built for you, and me coaching you 1:1 the whole way through. For men and women.",
+    // What it is and who it's for, before anything else.
+    tag: "Online 1:1 coaching",
+    sub: "I build your workouts and your nutrition, check on you every day and adjust your plan every week. You do it from your phone, at the gym or at home.",
+    who: "**For men and women** who work full time, want to lose fat, and keep falling off after a few weeks.",
     before: { kicker: "Starts Monday, January 4", spots: "Only 20 spots, because I coach every person 1:1 myself." },
     after: { kicker: "Now running", spots: "It kicked off January 4, but you can still join. Your 90 days start when you do." },
   },
@@ -24,6 +27,37 @@ export const challenge = {
     contactHint: "I'll text you myself about the challenge.",
     button: "Sign me up",
     consent: "By signing up, you're okay with me texting, calling or emailing you about the challenge. Message rates may apply. Reply STOP anytime.",
+  },
+
+  what: {
+    title: "What this *is*",
+    yes: {
+      title: "What it is",
+      items: ["1:1 coaching with me, Tyler", "All online, so you can live anywhere in the US", "Workouts and nutrition made just for you", "Someone checking on you every single day"],
+    },
+    no: {
+      title: "What it isn't",
+      items: ["A contest. You're not competing with anyone.", "A group class", "A crash diet, a detox or a meal delivery", "A PDF or an app you're left alone with"],
+    },
+  },
+
+  who: {
+    title: "Who it's *for*",
+    yes: {
+      title: "This is for you if",
+      items: [
+        "You want to lose fat and get lean",
+        "You start strong, then fall off after a few weeks",
+        "You work full time and need a plan that fits around it",
+        "You're tired of guessing what to eat and how to train",
+        "You're a beginner, or you're getting back into it",
+      ],
+    },
+    no: {
+      title: "It's not for you if",
+      items: ["You want a quick fix", "You just want a plan to follow on your own", "You don't want to log your food or check in every week"],
+    },
+    note: "You need to be 18 or older.",
   },
 
   includes: {
@@ -44,14 +78,14 @@ export const challenge = {
     last: "Saturday, April 3",
     // What happens how often, in between.
     rows: [
-      { when: "Every day", title: "Your checklist", text: "Tick off your habits in the app. I look at it every day." },
+      { when: "Every day", title: "Your checklist", text: "Follow your meals, do your workout or take a walk, and tick it off in the app. I look at it every day." },
       { when: "Every week", title: "Check-in + updated plan", text: "You send me your week. I adjust your nutrition for the next one." },
       { when: "Every 2 weeks", title: "1:1 call with me", text: "We go over your progress and fix what's not working." },
     ],
   },
 
   steps: {
-    title: "How it *works*",
+    title: "How to *join*",
     items: [
       { title: "Sign up", text: "A few quick questions and your number. No payment, no commitment." },
       { title: "I reach out personally", text: "I'll text you or message you on Instagram, learn where you're at and walk you through the details." },
@@ -71,8 +105,10 @@ export const challenge = {
     title: "Quick *questions*",
     items: [
       { q: "How much is it?", a: "I go over everything with you personally when I reach out, including the price, so you'll know exactly what it is before you decide. Signing up here is free and doesn't commit you to anything." },
+      { q: "Is it online or in person?", a: "It's all online. Your workouts, meals and checklist are in an app on your phone, our calls are on video, and you can text me any time." },
+      { q: "How much time does it take?", a: "You tell me how many days you can really train, and I build around that. Most people do 3 or 4 workouts a week. Your weekly check-in takes about 5 minutes." },
+      { q: "What do I need?", a: "Your phone, a food scale and a bathroom scale. You don't need a gym. I can build your workouts for home." },
       { q: "I'm a beginner. Is that okay?", a: "Yes. Your plan starts from where you are now, not where someone else is." },
-      { q: "Do I need a gym?", a: "No. I can build your training for a gym or for home." },
       { q: "Do I have to give up the foods I like?", a: "No. I work foods you like into your plan. That's a big part of why people stick to it." },
       { q: "What if I can't start on January 4?", a: "Sign up anyway and tell me. You can start later, and your 90 days begin on your day 1." },
     ],

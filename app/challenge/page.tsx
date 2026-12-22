@@ -14,10 +14,26 @@ import Countdown from "./Countdown";
 // All text is in content/challenge.ts. On January 4 it switches itself to the "already running, still join" wording.
 export const metadata: Metadata = {
   title: "The 90-Day Challenge | Vital Fusion Coaching",
-  description: "Lose fat and get lean in 90 days of 1:1 coaching. Training and nutrition built for you. Starts January 4.",
+  description: "90 days of online 1:1 coaching for men and women who work full time and want to lose fat. Workouts and nutrition built for you. Starts January 4.",
   robots: { index: false, follow: false },
-  openGraph: { title: "The 90-Day Challenge", description: "90 days of 1:1 coaching to lose fat and get lean.", url: "https://vitalfusioncoaching.com/challenge" },
+  openGraph: { title: "The 90-Day Challenge", description: "90 days of online 1:1 coaching to lose fat and get lean. For men and women who work full time.", url: "https://vitalfusioncoaching.com/challenge" },
 };
+
+type List = { title: string; items: readonly string[] };
+
+/** Two short lists side by side (stacked on phones): what fits, and what doesn't. */
+function YesNo({ yes, no }: { yes: List; no: List }) {
+  return (
+    <div className="ch-yn">
+      {([["is-yes", "check", yes], ["is-no", "x", no]] as const).map(([cls, icon, l]) => (
+        <div key={cls} className={cls}>
+          <h3>{l.title}</h3>
+          <ul>{l.items.map((t) => <li key={t}><Icon name={icon} size={20} /><span>{t}</span></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default async function ChallengePage({ searchParams }: { searchParams: Promise<{ source?: string | string[] }> }) {
   const { source } = await searchParams;
@@ -32,17 +48,35 @@ export default async function ChallengePage({ searchParams }: { searchParams: Pr
       <section className="ch-hero">
         <div className="ch-wrap ch-hero-grid">
           <div className="ch-hero-text">
-            <p className="ch-kicker"><b>{C.name}</b><span>{now.kicker}</span></p>
+            <p className="ch-kicker"><b>{C.name}</b><span>{C.hero.tag}</span></p>
             <h1>
               <span className="ch-h1-top">{C.hero.headline[0]} {C.hero.headline[1]}</span> <em>{C.hero.headline[2]}</em>
             </h1>
             <p className="ch-sub">{C.hero.sub}</p>
+            <p className="ch-who"><Rich text={C.hero.who} /></p>
+            <p className="ch-start">{now.kicker}</p>
             {!started && <Countdown to={C.startsAt} />}
             <p className="ch-spots">{now.spots}</p>
           </div>
           <div id="signup" className="ch-form-slot">
             <ChallengeForm source={tag ? sourceLabel(tag) : C.name} started={started} smsTo={site.callBooked.confirmText.phone} />
           </div>
+        </div>
+      </section>
+
+      <section className="ch-sec">
+        <div className="ch-wrap ch-mid-w reveal">
+          <h2 className="sec-title"><Rich text={C.what.title} /></h2>
+          <YesNo yes={C.what.yes} no={C.what.no} />
+        </div>
+      </section>
+
+      <section className="ch-sec">
+        <div className="ch-wrap ch-mid-w reveal">
+          <h2 className="sec-title"><Rich text={C.who.title} /></h2>
+          <YesNo yes={C.who.yes} no={C.who.no} />
+          <p className="ch-note">{C.who.note}</p>
+          <a href="#signup" className="btn-cta ch-mid">{C.closing.button}</a>
         </div>
       </section>
 
