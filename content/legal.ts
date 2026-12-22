@@ -3,7 +3,7 @@
 // (coaching-app/lib/agreement.ts): no refunds once paid, monthly cancellation by email, Maryland law.
 // Text format: a line starting with "- " is a bullet; **bold** works inside lines.
 
-export const LEGAL_UPDATED = "December 8, 2026";
+export const LEGAL_UPDATED = "December 22, 2026";
 export const LEGAL_CONTACT = "Vital Fusion Coaching LLC, 1802 Charolais Court, Bel Air, MD 21015 · tyler@vitalfusioncoaching.com";
 
 export type LegalSection = { title: string; body: string[] };
@@ -163,7 +163,7 @@ export const TERMS: LegalSection[] = [
 ];
 
 export const PRIVACY_INTRO = [
-  "This Privacy Policy explains how Vital Fusion Coaching LLC (“we,” “us”), 1802 Charolais Court, Bel Air, MD 21015, collects, uses and protects your information when you use vitalfusioncoaching.com, our coaching (delivered through the Trainerize app), our education hub and community on Commas, our free tools and guides, our emails, and our Instagram messages (the “Services”). **We do not sell your personal information, and we do not use it for targeted advertising.**",
+  "This Privacy Policy explains how Vital Fusion Coaching LLC (“we,” “us”), 1802 Charolais Court, Bel Air, MD 21015, collects, uses and protects your information when you use vitalfusioncoaching.com, our coaching (delivered through the Trainerize app), our education hub and community on Commas, our free tools and guides, our emails, and our Instagram messages (the “Services”). **We do not sell your personal information for money, and we never use your health information or your answers for advertising.** We do advertise on Facebook and Instagram, and our 90-Day Challenge page uses the Meta Pixel to measure and improve those ads (see section 2).",
 ];
 
 export const PRIVACY: LegalSection[] = [
@@ -180,7 +180,8 @@ export const PRIVACY: LegalSection[] = [
   {
     title: "2. Information we collect automatically",
     body: [
-      "- **Cookies on our website** only where needed for it to work. We don’t use advertising or tracking cookies. Trainerize and Commas use their own cookies under their own policies.",
+      "- **Cookies on our website** only where needed for it to work. The one exception is our 90-Day Challenge page, described next. Trainerize and Commas use their own cookies under their own policies.",
+      "- **Meta Pixel, on our 90-Day Challenge page only.** It uses cookies to tell Meta (Facebook and Instagram) that a browser opened that page and whether a sign-up was sent, along with basic technical details such as the page address, IP address and browser type. We use this to see which ads work and to show our ads to people more likely to be interested. We don’t send Meta your name, phone number, email or answers. See section 9 for how to opt out.",
       "- **Basic usage information,** such as pages visited, device and browser type, and your activity in Trainerize and Commas (such as when you last logged in or completed a lesson), collected through privacy-friendly analytics and those platforms’ own reports that don’t track you across other websites.",
     ],
   },
@@ -216,6 +217,7 @@ export const PRIVACY: LegalSection[] = [
       "- **Cal.com, Google Calendar and Google Meet** (call scheduling and video calls)",
       "- **Google Workspace** (business email and lead spreadsheets)",
       "- **ManyChat and Instagram** (Instagram messages)",
+      "We also share the Meta Pixel information described in section 2 with **Meta** (Facebook and Instagram ads). Meta may use it under its own privacy policy, including to improve its own services. Under some state laws, this counts as sharing for targeted advertising.",
       "We may also share information when the law requires it, to protect someone’s safety, to enforce our agreements, or as part of selling or transferring our business (the new owner would have to follow this policy).",
     ],
   },
@@ -248,6 +250,7 @@ export const PRIVACY: LegalSection[] = [
       "- **Delete** your information (except records we must keep, such as your signed agreement).",
       "- **Unsubscribe** from marketing emails with the link in any email.",
       "- **Turn off** push notifications in Trainerize, Commas or on your phone.",
+      "- **Opt out of the Meta Pixel** by turning on Global Privacy Control in your browser (our page then doesn’t load it), by blocking cookies, or with the ad settings in your Facebook or Instagram account.",
       "To make a request, email tyler@vitalfusioncoaching.com. We’ll confirm it’s you and respond within 45 days. Depending on where you live, you may have additional privacy rights under your state’s law; we will honor them, and you can appeal a decision by replying to our response.",
     ],
   },

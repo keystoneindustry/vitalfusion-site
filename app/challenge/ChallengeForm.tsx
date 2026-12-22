@@ -5,6 +5,7 @@ import { readAttribution } from "@/app/components/Attribution";
 import Rich from "@/app/components/Rich";
 import { challenge as C } from "@/content/challenge";
 import { CHALLENGE_BLOCKS, CHALLENGE_GOALS, CHALLENGE_START, startQuestion, validateChallengeLead, type ChallengeErrors } from "@/lib/challenge";
+import { loadPixel, trackLead } from "@/lib/pixel";
 
 type Tap = "goal" | "block" | "start";
 const BLANK = { goal: "", block: "", start: "", name: "", phone: "", email: "", social: "", company: "" };
@@ -29,6 +30,7 @@ export default function ChallengeForm({ source, started, smsTo }: { source: stri
   const total = taps.length + 1;
   const tap = taps[step];
 
+  useEffect(() => loadPixel(), []);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   // Keep the card in view and move keyboard / screen-reader focus to the new question (not on first load).
   useEffect(() => {
@@ -71,6 +73,7 @@ export default function ChallengeForm({ source, started, smsTo }: { source: stri
       } else {
         moved.current = true;
         setDone(true);
+        if (!a.company) trackLead();
       }
     } catch {
       setFormError("I couldn't send that. Check your connection and try again.");

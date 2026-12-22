@@ -180,7 +180,7 @@ is not a developer; explain changes plainly and keep the site simple.
   (Meta fills in the braces) is remembered on the device for 90 days (localStorage `vf-ad`, last ad click wins). Every form
   sends it as `attr`; the API routes save it with `withAttribution()` (lib/funnel.ts) into `funnel_leads.details`
   (campaign, adset, ad, ad_id, …) and file the lead under the ad link's source ("Facebook Ad"). The coach portal's Ads report reads it.
-  No Meta Pixel yet.
+  Meta Pixel: only on /challenge (see below).
 - AI cost log (Dec 16, 2026): every Claude call in `lib/ai.ts` (the calculator's sample day) is logged to the coaching app's
   Supabase table `ai_usage` through the insert-only function `record_ai_usage` (FUNNEL_TOKEN, production only, never blocks),
   so the coach portal's Business tab shows AI costs.
@@ -194,4 +194,4 @@ is not a developer; explain changes plainly and keep the site simple.
   start, then name + phone + email (required) + Instagram/Facebook (optional), with a line agreeing to texts/calls. `/api/challenge`
   emails Tyler ("[Challenge] 🔥 Name signed up", Text them button), emails them a confirmation, saves funnel lead kind `challenge`
   (details: phone, instagram, goal, obstacle, start) and sends `coaching.applied` so freebie follow-ups stop. No follow-up sequence:
-  Tyler reaches out himself. No client results on this page (Tyler, Dec 22). No Meta Pixel (adding one means changing the Privacy Policy, which says no ad tracking).
+  Tyler reaches out himself. No client results on this page (Tyler, Dec 22). Meta Pixel (Dec 22, id 1156864137107076, `lib/pixel.ts`) runs on this page ONLY: PageView, plus Lead when a sign-up is sent; never names, contact details or answers; skipped off the live domain and for browsers with Global Privacy Control. The Privacy Policy describes exactly this, so change both together.

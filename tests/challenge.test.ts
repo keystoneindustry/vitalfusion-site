@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { challengeDetails, challengeEmail, coachChallengeEmail, hasStarted, startQuestion, validateChallengeLead } from "../lib/challenge";
+import { pixelAllowed } from "../lib/pixel";
 
 const good = { goal: "lose_fat", block: "consistency", start: "yes", name: "  Sam   Reed ", email: "Sam@Example.com", phone: "(410) 555-0134", social: "samreed", source: "Facebook Ad" };
 const v = validateChallengeLead(good);
@@ -25,4 +26,7 @@ assert.ok(!validateChallengeLead(null).ok);
 assert.equal(hasStarted(new Date("2027-01-03T23:59:00-05:00")), false);
 assert.equal(hasStarted(new Date("2027-01-04T00:00:00-05:00")), true);
 assert.notEqual(startQuestion(true), startQuestion(false));
+// The Meta Pixel runs on the live site only, and never for visitors who opted out.
+assert.ok(pixelAllowed("vitalfusioncoaching.com", false) && pixelAllowed("www.vitalfusioncoaching.com", false));
+assert.ok(!pixelAllowed("vitalfusioncoaching.com", true) && !pixelAllowed("localhost", false) && !pixelAllowed("x.vercel.app", false));
 console.log("challenge tests passed");
