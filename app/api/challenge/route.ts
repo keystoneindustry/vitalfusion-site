@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   // Honeypot: real people never fill the hidden "company" field.
   if (body && typeof body === "object" && (body as Record<string, unknown>).company) return NextResponse.json({ ok: true });
 
-  const v = validateChallengeLead(body);
+  const v = validateChallengeLead(body, true);
   if (!v.ok) return NextResponse.json({ error: "Please fix the highlighted fields.", errors: v.errors }, { status: 422 });
   const saved = withAttribution({ source: v.data.source, details: challengeDetails(v.data) as Record<string, unknown> }, body, sourceLabel);
   const lead = { ...v.data, source: saved.source ?? v.data.source };

@@ -191,10 +191,11 @@ is not a developer; explain changes plainly and keep the site simple.
   (`BARE_PATHS` in SiteChrome). Starts Mon Jan 4, 2027, day 90 = Sat Apr 3; men and women; 20 spots; all 1:1; people can join after
   the 4th. All text in `content/challenge.ts`, page `app/challenge/`, styles scoped to `.ch` at the end of globals.css. At midnight
   ET on Jan 4 (`startsAt`) it switches itself to "Now running, you can still join" (no countdown or dates). NO PRICE on the page or
-  in its emails (Tyler's call; the FAQ says he covers it personally). Form (`ChallengeForm.tsx`, rules in `lib/challenge.ts`): goal, what's stopped you, ready to
-  start, then name + phone + email (required) + Instagram/Facebook (optional), with a line agreeing to texts/calls. `/api/challenge`
+  in its emails (Tyler's call; the FAQ says he covers it personally). Form (`ChallengeForm.tsx`, rules in `lib/challenge.ts`): goal, age range (since Dec 23), what's stopped you, ready to
+  start + okay with paying in one question (Dec 23: "This is paid 1:1 coaching, so it's an investment…", because someone thought it was free; say it's
+  paid, never the amount, and never "free to sign up"), then name + phone + email (required) + Instagram/Facebook (optional), with a line agreeing to texts/calls. `/api/challenge`
   emails Tyler ("[Challenge] 🔥 Name signed up", Text them button), emails them a confirmation, saves funnel lead kind `challenge`
-  (details: phone, instagram, goal, obstacle, start) and sends `coaching.applied` so freebie follow-ups stop. No follow-up sequence:
+  (details: phone, instagram, goal, age, obstacle, start) and sends `coaching.applied` so freebie follow-ups stop. No follow-up sequence:
   Tyler reaches out himself. No client results on this page (Tyler, Dec 22). Since the Dec 22 rewrite the top says what it is ("Online 1:1 coaching")
   and who it's for, followed by two yes/no sections: "What this is" and "Who it's for" (`what`, `who` in content/challenge.ts). Meta Pixel (Dec 22, id 1156864137107076, `lib/pixel.ts`) runs on this page ONLY: PageView, plus Lead when a sign-up is sent; never names, contact details or answers; skipped off the live domain and for browsers with Global Privacy Control. The Privacy Policy describes exactly this, so change both together.
 - `/challenge/welcome` (Dec 22, 2026) is the hidden (noindex) page people land on right after paying for the challenge: "Congrats. You're in.",

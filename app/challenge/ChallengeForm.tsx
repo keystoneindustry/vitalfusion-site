@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { readAttribution } from "@/app/components/Attribution";
 import Rich from "@/app/components/Rich";
 import { challenge as C } from "@/content/challenge";
-import { CHALLENGE_BLOCKS, CHALLENGE_GOALS, CHALLENGE_START, startQuestion, validateChallengeLead, type ChallengeErrors } from "@/lib/challenge";
+import { CHALLENGE_AGES, CHALLENGE_BLOCKS, CHALLENGE_GOALS, CHALLENGE_START, startQuestion, validateChallengeLead, type ChallengeErrors } from "@/lib/challenge";
 import { loadPixel, trackLead } from "@/lib/pixel";
 
-type Tap = "goal" | "block" | "start";
-const BLANK = { goal: "", block: "", start: "", name: "", phone: "", email: "", social: "", company: "" };
+type Tap = "goal" | "age" | "block" | "start";
+const BLANK = { goal: "", age: "", block: "", start: "", name: "", phone: "", email: "", social: "", company: "" };
 
-/** Three taps, then contact details. Tapping an answer moves on by itself. */
+/** Four taps, then contact details. Tapping an answer moves on by itself. */
 export default function ChallengeForm({ source, started, smsTo }: { source: string; started: boolean; smsTo: string }) {
   const [a, setA] = useState(BLANK);
   const [step, setStep] = useState(0);
@@ -22,8 +22,9 @@ export default function ChallengeForm({ source, started, smsTo }: { source: stri
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const moved = useRef(false);
 
-  const taps: { key: Tap; q: string; options: readonly { value: string; label: string }[] }[] = [
+  const taps: { key: Tap; q: string; hint?: string; options: readonly { value: string; label: string }[] }[] = [
     { key: "goal", q: "What's your main goal?", options: CHALLENGE_GOALS },
+    { key: "age", q: "How old are you?", hint: C.form.ageHint, options: CHALLENGE_AGES },
     { key: "block", q: "What's stopped you before?", options: CHALLENGE_BLOCKS },
     { key: "start", q: startQuestion(started), options: CHALLENGE_START },
   ];
@@ -113,6 +114,7 @@ export default function ChallengeForm({ source, started, smsTo }: { source: stri
         {tap ? (
           <div key={tap.key} role="group" aria-labelledby="ch-q" className="ch-step">
             <p className="ch-q" id="ch-q" tabIndex={-1} data-q>{tap.q}</p>
+            {tap.hint && <p className="ch-hint">{tap.hint}</p>}
             <div className="ch-choices">
               {tap.options.map((o) => (
                 <button type="button" key={o.value} className={`ch-choice ${a[tap.key] === o.value ? "on" : ""}`} aria-pressed={a[tap.key] === o.value} onClick={() => choose(tap.key, o.value)}>

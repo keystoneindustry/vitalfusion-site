@@ -21,7 +21,8 @@ export const challenge = {
 
   form: {
     title: "*Claim* your spot",
-    sub: "Free to sign up · Takes 30 seconds",
+    sub: "No payment today · Takes 30 seconds",
+    ageHint: "You need to be 18 or older.",
     contactTitle: "Where can I reach you?",
     contactHint: "I'll text you myself about the challenge.",
     button: "Sign me up",
@@ -33,7 +34,7 @@ export const challenge = {
     lead: "I build your workouts and your nutrition, check on you every day and adjust your plan every week. You do it from your phone, at the gym or at home.",
     yes: {
       title: "What it is",
-      items: ["1:1 coaching with me, Tyler", "All online, so you can live anywhere in the US", "Workouts and nutrition made just for you", "Someone checking on you every single day"],
+      items: ["Paid 1:1 coaching with me, Tyler", "All online, so you can live anywhere in the US", "Workouts and nutrition made just for you", "Someone checking on you every single day"],
     },
     no: {
       title: "What it isn't",
@@ -87,7 +88,7 @@ export const challenge = {
   steps: {
     title: "How to *join*",
     items: [
-      { title: "Sign up", text: "A few quick questions and your number. No payment, no commitment." },
+      { title: "Sign up", text: "A few quick questions and your number. No payment today, no commitment." },
       { title: "I reach out personally", text: "I'll text you or message you on Instagram, learn where you're at and walk you through the details." },
       { title: "You start day 1 with a plan", text: "If it's a good fit, I build your training and nutrition before your first day." },
     ],
@@ -104,7 +105,7 @@ export const challenge = {
   faq: {
     title: "Quick *questions*",
     items: [
-      { q: "How much is it?", a: "I go over everything with you personally when I reach out, including the price, so you'll know exactly what it is before you decide. Signing up here is free and doesn't commit you to anything." },
+      { q: "Is it free?", a: "No. This is paid 1:1 coaching, so it's an investment. When I reach out, I'll go over the price with you personally, so you'll know exactly what it is before you decide. Signing up here doesn't cost anything or commit you to anything." },
       { q: "Is it online or in person?", a: "It's all online. Your workouts, meals and checklist are in an app on your phone, our calls are on video, and you can text me any time." },
       { q: "How much time does it take?", a: "You tell me how many days you can really train, and I build around that. Most people do 3 or 4 workouts a week. Your weekly check-in takes about 5 minutes." },
       { q: "What do I need?", a: "Your phone, a food scale and a bathroom scale. You don't need a gym. I can build your workouts for home." },
