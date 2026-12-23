@@ -82,7 +82,7 @@ export default async function ChallengePage() {
                       {p.goal ? ` · ${p.goal}` : ""}
                       {p.lastContactedAt ? ` · you reached out ${timeAgo(p.lastContactedAt)}` : ""}
                     </span>
-                    <span>{(p.activities.find((a) => a.kind === "challenge")?.detail ?? p.email ?? "").replace("stopped by:", "Stopped by:").replace("ready to start:", "Ready to start:")}</span>
+                    <span>{(p.activities.find((a) => a.kind === "challenge")?.detail ?? p.email ?? "").replace("age:", "Age:").replace("stopped by:", "Stopped by:").replace("ready to start:", "Ready to start:")}</span>
                   </span>
                   <span className="legal-actions">
                     {p.phone && (

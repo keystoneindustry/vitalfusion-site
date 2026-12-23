@@ -94,11 +94,12 @@ function text(v: unknown): string | null {
   return typeof v === "string" && v.trim() ? v.trim() : null;
 }
 
-/** "Staying consistent · Yes, I'm ready": what they told the challenge form. */
+/** "age: 35 to 44 · stopped by: Staying consistent · ready to start: ...": what they told the challenge form. */
 function challengeDetail(d: Record<string, unknown> | null): string | null {
   const block = text(d?.obstacle);
   const start = text(d?.start);
-  return [block ? `stopped by: ${block}` : null, start ? `ready to start: ${start}` : null].filter(Boolean).join(" · ") || null;
+  const age = text(d?.age);
+  return [age ? `age: ${age}` : null, block ? `stopped by: ${block}` : null, start ? `ready to start: ${start}` : null].filter(Boolean).join(" · ") || null;
 }
 
 const GOAL_LABEL: Record<string, string> = { lose: "Lose fat", build: "Build muscle", maintain: "Maintain" };
