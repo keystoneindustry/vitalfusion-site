@@ -8,9 +8,11 @@ import { formatDate } from "./dates";
  * coaching for reasons not caused by the Client, no public photos without written permission, and the Terms/Privacy
  * Policy are part of the agreement. Bump AGREEMENT_VERSION whenever the wording changes.
  * Dec 22, 2026: The 90-Day Challenge uses this same agreement; only the term reads "90 days … (The 90-Day Challenge)".
+ * Dec 24, 2026: challenge agreements also carry the 90-day money-back guarantee (CHALLENGE_GUARANTEE). The same conditions are on
+ * vitalfusioncoaching.com/challenge and in the website Terms, section 7: change all three together.
  * Have a lawyer review this wording before launch.
  */
-export const AGREEMENT_VERSION = "2026-12-22";
+export const AGREEMENT_VERSION = "2026-12-24";
 export const AGREEMENT_TITLE = "Client Onboarding, Informed Consent & Personal Training Agreement";
 export const COACH_SIGNATURE = { name: "Tyler Kendrick", title: "Owner", company: "Vital Fusion Coaching LLC" };
 
@@ -133,6 +135,10 @@ function packageParagraph(p: PackageTerms): string {
   return `The Client is purchasing ${length}, beginning ${start} and ending ${end} (the “Term”). Payment for the Term is due in advance according to the agreed-upon schedule. Failure to maintain payment may result in suspension or termination of services. All payments are non-refundable once paid, including if the Client stops using the services or ends coaching early, unless otherwise stated in writing. If the Client pays in installments, the Client agrees to pay every installment for the full Term. Coaching services end on the end date unless the Client and Coach agree in writing to renew. Any pause, extension or change to the Term must be agreed in writing, including by email, and will be recorded in an updated version of this Agreement.`;
 }
 
+/** The 90-Day Challenge only (Tyler, Dec 24, 2026). */
+export const CHALLENGE_GUARANTEE =
+  "90-day money-back guarantee. This guarantee is an exception to the non-refundable payment terms above. If the Client follows the plan for the full 90 days and sees no results, the Coach will refund everything the Client paid for The 90-Day Challenge, and the Client will owe no remaining payments for it. To qualify, the Client must: (1) follow the training and nutrition plan and complete at least 90% of the daily checklist; (2) send every weekly check-in, with their weight and photos; (3) attend the scheduled 1:1 calls, which can be rescheduled; and (4) email tyler@vitalfusioncoaching.com to ask for the refund within 14 days after day 90. “No results” means that the Client’s average weight, progress photos and strength are all no better than on day 1. The Coach decides this from what the Client logged and sent during the 90 days. Approved refunds are sent to the way the Client paid within 10 business days. This guarantee is a promise to refund, not a promise of a specific result.";
+
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 /**
@@ -183,6 +189,7 @@ function baseSections(p: PackageTerms): AgreementSection[] {
         "The Client agrees to promptly notify the Coach of any pain, discomfort, injury, illness, dizziness, unusual symptoms, or changes in physical condition or medication that may affect safe participation. The Client acknowledges that failure to communicate such information may increase the risk of injury.",
         "The Client understands that Vital Fusion Coaching LLC reserves the right to modify exercise programming at any time based on progress, feedback, safety considerations, or limitations disclosed by the Client. The Client acknowledges that modifications are intended to reduce risk and improve effectiveness.",
         `Coaching package and payment. ${packageParagraph(p)}`,
+        ...(p.program === "challenge" ? [CHALLENGE_GUARANTEE] : []),
         "Privacy and data. The Client’s personal information, health data, photos and progress information will be kept confidential and will not be sold. To provide coaching services, Vital Fusion Coaching LLC uses service providers that store or process this information on its behalf, including app hosting and data storage, email delivery, and artificial-intelligence tools that help prepare plans and check-in feedback for the Coach’s review. These providers may use the information only to provide their services to the Coach. Information may also be disclosed when required by law. The Coach will not publicly share the Client’s photos, name, story or results (for example as a testimonial or before-and-after) without the Client’s separate written permission. When coaching ends, the Client may ask the Coach to delete their information, except records the Coach must keep for legal or business purposes, such as this signed Agreement.",
         "The Client acknowledges that Vital Fusion Coaching LLC may terminate coaching services if the Client fails to follow safety instructions, provides false or misleading information, fails to pay, or engages in conduct that places themselves or the Coach at unreasonable risk; in those cases no refund is owed. If Vital Fusion Coaching LLC ends coaching services for any other reason, it will refund the unused portion of what the Client paid.",
       ],

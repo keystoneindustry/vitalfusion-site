@@ -92,6 +92,13 @@ assert.ok(para(termsOf(c)).includes("purchasing 13 weeks of online coaching, beg
 assert.ok(para(packageOf(requests[0])).includes("90 days of online coaching (The 90-Day Challenge)"));
 assert.ok(para(packageOf(requests[5])).includes("13 weeks of online coaching, beginning"));
 
+// The money-back guarantee is in every challenge agreement and in no other.
+const guarantee = (p: Parameters<typeof agreementSections>[0]) => agreementSections(p).flatMap((s) => s.paragraphs).filter((x) => x.startsWith("90-day money-back guarantee")).length;
+assert.equal(guarantee(termsOf(c, "challenge")), 1);
+assert.equal(guarantee(packageOf(requests[0])), 1);
+assert.equal(guarantee(termsOf(c)), 0);
+assert.equal(guarantee(packageOf(requests[5])), 0);
+
 // Settings and text links.
 assert.deepEqual(parseChallengeSettings({ price: "$1,200", planTotal: "", planPayments: "3", payUrl: "https://pay.example/x", planUrl: "" }), { ok: { price: "1200", planTotal: "", planPayments: "3", payUrl: "https://pay.example/x", planUrl: "" } });
 assert.ok("error" in parseChallengeSettings({ price: "", planTotal: "", planPayments: "", payUrl: "javascript:alert(1)", planUrl: "" }));
