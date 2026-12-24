@@ -1207,3 +1207,27 @@ html.funnel-mode .nav .logo { pointer-events: none; }
 .ny-title em { color: #ffe7ab; }
 .ny-card .ny-foot { margin: 0; color: var(--muted); font-size: 15px; }
 .ny-closing { margin: 18px 0 0; color: #ffe7ab; font-size: 16px; font-weight: 700; }
+
+/* 90-Day Challenge: guarantee + confirmation page (Dec 24, 2026) */
+.ch-hero-guar { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 231, 171, 0.35); background: rgba(255, 231, 171, 0.06); color: #e9e4d6; font-size: 15.5px; line-height: 1.5; }
+.ch-hero-guar strong { color: #ffe7ab; }
+.ch-hero-guar a { color: #ffe7ab; white-space: nowrap; }
+.ch-guar { padding: 30px 22px 26px; border-radius: 18px; border: 1px solid rgba(255, 231, 171, 0.4); background: linear-gradient(180deg, rgba(255, 231, 171, 0.08), rgba(255, 231, 171, 0.02)), #0f1217; }
+#guarantee { scroll-margin-top: 10px; }
+.ch-guar-k { margin: 0 0 8px; text-align: center; color: #ffe7ab; font-size: 14.5px; font-weight: 700; }
+.home.ch .ch-guar .sec-title { margin-bottom: 14px; text-wrap: balance; }
+.home.ch .ch-guar .sec-title em { color: #ffe7ab; background: none; -webkit-text-fill-color: #ffe7ab; }
+.ch-guar-lead { margin: 0 0 24px; text-align: center; font-size: 18px; line-height: 1.55; color: var(--text-2); }
+.ch-guar-lead strong, .ch-guar-def strong { color: var(--text); }
+.ch-guar h3 { margin: 0 0 12px; font-size: 17px; }
+.ch-guar ul { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 11px; }
+.ch-guar li { display: grid; grid-template-columns: 20px 1fr; gap: 11px; font-size: 16px; line-height: 1.5; color: var(--text-2); }
+.ch-guar li svg { margin-top: 2px; color: #ffe7ab; }
+.ch-guar-def { margin: 0; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 16px; line-height: 1.55; color: var(--text-2); }
+.ch-conf { padding: 34px 0 0; text-align: center; }
+.home.ch .ch-conf h1 { margin: 0 0 10px; font-family: var(--font-cond), var(--font-display), sans-serif; font-weight: 400; font-size: clamp(42px, 11.5vw, 64px); line-height: 0.98; text-transform: uppercase; text-wrap: balance; }
+.ch-conf-sub { margin: 0 0 18px; font-size: 18px; color: var(--text-2); }
+.ch-conf-video { display: block; width: min(100%, 320px); aspect-ratio: 9 / 16; margin: 0 auto 22px; border-radius: 16px; border: 1px solid rgba(143, 189, 223, 0.4); background: #000; box-shadow: 0 0 80px -26px rgba(106, 159, 198, 0.8); }
+.ch-conf .btn-cta { width: min(100%, 420px); margin-inline: auto; }
+.ch-conf-note { margin: 14px auto 0; max-width: 34em; color: var(--text-3); font-size: 15px; line-height: 1.55; }
+.ch-conf-end { padding-bottom: 72px; }

@@ -105,24 +105,46 @@ export const challenge = {
   faq: {
     title: "Quick *questions*",
     items: [
-      { q: "Is it free?", a: "No. This is paid 1:1 coaching, so it's an investment. When I reach out, I'll go over the price with you personally, so you'll know exactly what it is before you decide. Signing up here doesn't cost anything or commit you to anything." },
+      { q: "Is it free?", a: "No. This is paid 1:1 coaching, so it's an investment. When I reach out, I'll go over the price with you personally, so you'll know exactly what it is before you decide. Signing up here doesn't cost anything or commit you to anything.", after: "No. This is paid 1:1 coaching, so it's an investment. I'll go over the price with you personally when we talk, so you'll know exactly what it is before you decide. You haven't paid or committed to anything yet." },
       { q: "Is it online or in person?", a: "It's all online. Your workouts, meals and checklist are in an app on your phone, our calls are on video, and you can text me any time." },
       { q: "How much time does it take?", a: "You tell me how many days you can really train, and I build around that. Most people do 3 or 4 workouts a week. Your weekly check-in takes about 5 minutes." },
       { q: "What do I need?", a: "Your phone, a food scale and a bathroom scale. You don't need a gym. I can build your workouts for home." },
       { q: "I'm a beginner. Is that okay?", a: "Yes. Your plan starts from where you are now, not where someone else is." },
       { q: "Do I have to give up the foods I like?", a: "No. I work foods you like into your plan. That's a big part of why people stick to it." },
-      { q: "What if I can't start on January 4?", a: "Sign up anyway and tell me. You can start later, and your 90 days begin on your day 1." },
+      { q: "What if I can't start on January 4?", a: "Sign up anyway and tell me. You can start later, and your 90 days begin on your day 1.", after: "Just tell me when you text me. You can start later, and your 90 days begin on your day 1." },
     ],
   },
 
   closing: { title: "Where will you be on *April 3?*", after: "Where will you be in *90 days?*", button: "Claim my spot" },
 
+  // Money-back guarantee (Tyler, Dec 24, 2026), on /challenge and /challenge/confirmed. The conditions must stay visible next to it
+  // and match the Terms (content/legal.ts, section 7) and the challenge agreement (coaching-app/lib/agreement.ts). Change all three together.
+  guarantee: {
+    hero: "**Money-back guarantee.** Follow the plan for 90 days. No results? You get it all back.",
+    heroLink: "How it works",
+    kicker: "The 90-day guarantee",
+    title: "Get results or get your *money back*",
+    lead: "Do everything I ask for 90 days. If you follow the plan and still don't see results, **I'll give you all of your money back.**",
+    termsTitle: "Your side of the deal",
+    terms: [
+      "Follow your training and nutrition, and complete at least 90% of your daily checklist",
+      "Send every weekly check-in, with your weight and photos",
+      "Show up for our 1:1 calls (we can reschedule if something comes up)",
+      "Email me within 14 days after day 90 if you want your money back",
+    ],
+    definition: "**\"No results\" means** your average weight, your photos and your strength are all no better than on day 1.",
+  },
+
+  // The confirmation page (/challenge/confirmed), right after they send the form.
+  // To swap the video, replace public/video/challenge-next.mp4 and the .jpg next to it (keep the names).
   done: {
     title: "You're on the list",
-    text: "I'll text you personally to talk about the challenge. I also sent you an email so you have the details.",
-    fast: "Want to get going now? Text me first.",
+    watch: "Watch this short video for your next steps.",
+    video: { src: "/video/challenge-next.mp4", poster: "/video/challenge-next.jpg" },
+    fast: "Next step: text me that you signed up.",
     button: "Text Tyler",
     message: "Hey Tyler, it's {name}. I just signed up for the 90-Day Challenge.",
+    note: "Or keep an eye out for a text from me. I also sent you an email with the details.",
   },
 
   // Hidden page at /challenge/welcome: where Commas sends people right after they pay for the challenge.

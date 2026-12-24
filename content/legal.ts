@@ -1,6 +1,6 @@
 // Terms of Service and Privacy Policy for vitalfusioncoaching.com and coaching (Trainerize app + Commas hub).
 // Approved by Tyler Nov 23, 2026; updated Dec 8, 2026 for Trainerize (coaching app) and Commas (education hub, community, payments). Keep in sync with the coaching agreement in the app
-// (coaching-app/lib/agreement.ts): no refunds once paid, monthly cancellation by email, Maryland law.
+// (coaching-app/lib/agreement.ts): no refunds once paid (except the 90-Day Challenge guarantee), monthly cancellation by email, Maryland law.
 // Text format: a line starting with "- " is a bullet; **bold** works inside lines.
 
 export const LEGAL_UPDATED = "December 22, 2026";
@@ -43,7 +43,7 @@ export const TERMS: LegalSection[] = [
   {
     title: "5. Results are not guaranteed",
     body: [
-      "Results depend on your effort, consistency, sleep, nutrition, health and other factors outside our control. We do not promise any specific result, weight loss or timeline. Client results and testimonials we share are real, but they are individual experiences, not typical or guaranteed results.",
+      "Results depend on your effort, consistency, sleep, nutrition, health and other factors outside our control. We do not promise any specific result, weight loss or timeline. Client results and testimonials we share are real, but they are individual experiences, not typical or guaranteed results. The 90-Day Challenge guarantee in section 7 is a promise to refund you if its conditions are met. It is not a promise that you will get a specific result.",
     ],
   },
   {
@@ -53,9 +53,10 @@ export const TERMS: LegalSection[] = [
     ],
   },
   {
-    title: "7. No refunds",
+    title: "7. Refunds",
     body: [
-      "**All payments are final and non-refundable.** This applies to coaching packages, monthly coaching and any digital products, including if you stop using the Services, miss check-ins or calls, or end your coaching early. We do not give partial refunds or credits for unused time. The only exception is in section 10: if we end your coaching for reasons that are not caused by you, we will refund the unused part of what you paid.",
+      "**All payments are final and non-refundable.** This applies to coaching packages, monthly coaching and any digital products, including if you stop using the Services, miss check-ins or calls, or end your coaching early. We do not give partial refunds or credits for unused time. There are only two exceptions: the 90-Day Challenge guarantee below, and section 10 (if we end your coaching for reasons that are not caused by you, we will refund the unused part of what you paid).",
+      "**The 90-Day Challenge guarantee.** This applies only to The 90-Day Challenge. If you follow your plan for the full 90 days and see no results, we will refund everything you paid for the challenge, and you will owe no remaining payments for it. To qualify, you must: (1) follow your training and nutrition plan and complete at least 90% of your daily checklist; (2) send every weekly check-in, with your weight and photos; (3) attend your scheduled 1:1 calls, which can be rescheduled; and (4) email tyler@vitalfusioncoaching.com to ask for the refund within 14 days after your day 90. “No results” means that your average weight, your progress photos and your strength are all no better than on day 1. We decide this from what you logged and sent during the 90 days. Approved refunds are sent to the way you paid within 10 business days.",
       "If you pay for a package in installments, you agree to pay every installment for the full package, even if you stop using the Services.",
     ],
   },

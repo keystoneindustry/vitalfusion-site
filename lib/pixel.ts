@@ -32,14 +32,16 @@ export function loadPixel() {
   fbq("track", "PageView");
 }
 
-export function trackLead() {
-  (window as PixelWindow).fbq?.("track", "Lead", { content_name: "90-Day Challenge" });
-}
-
-/** A coaching application was sent from the video page. Resolves after a moment so the message gets out before the page changes. */
-export function trackApplication(): Promise<void> {
+/** Sends a pixel event and waits a moment, so it gets out before the page changes. */
+function send(event: string, name: string): Promise<void> {
   const fbq = (window as PixelWindow).fbq;
   if (!fbq) return Promise.resolve();
-  fbq("track", "SubmitApplication", { content_name: "1:1 Coaching" });
+  fbq("track", event, { content_name: name });
   return new Promise((r) => setTimeout(r, 400));
 }
+
+/** A challenge sign-up was sent. */
+export const trackLead = () => send("Lead", "90-Day Challenge");
+
+/** A coaching application was sent from the video page. */
+export const trackApplication = () => send("SubmitApplication", "1:1 Coaching");

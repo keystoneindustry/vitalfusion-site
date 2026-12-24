@@ -205,3 +205,7 @@ is not a developer; explain changes plainly and keep the site simple.
   two motivational lines, 90 boxes with day 1 lit, and "check your email for a message from Commas and open your course". Tyler pastes
   `https://vitalfusioncoaching.com/challenge/welcome` into both Commas challenge products' after-payment redirect. Text in
   `content/challenge.ts` → `welcome`. No Meta Pixel on it. The full 1:1 coaching page stays `/welcome`.
+- Challenge confirmation page + guarantee (Dec 24, 2026): the challenge form sends people to `/challenge/confirmed` (hidden): "You're on the list, <name>", Tyler's
+  78-second video (`public/video/challenge-next.mp4` + `.jpg`), Text Tyler button, money-back guarantee, FAQ. Copy: `done` and `guarantee` in `content/challenge.ts`;
+  the guarantee (`app/challenge/Guarantee.tsx`) also shows on `/challenge` (gold line under the countdown + its own section). Its conditions must always be visible next to it and match
+  the Terms (content/legal.ts, section 7) and the challenge agreement (coaching-app/lib/agreement.ts, `CHALLENGE_GUARANTEE`): change all three together. It covers the challenge only, not 1:1 coaching.

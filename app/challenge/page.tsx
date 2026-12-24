@@ -9,6 +9,8 @@ import Reveal from "../components/Reveal";
 import Rich from "../components/Rich";
 import ChallengeForm from "./ChallengeForm";
 import Countdown from "./Countdown";
+import Faq from "./Faq";
+import Guarantee from "./Guarantee";
 
 // Landing page for the 90-Day Challenge ads. Reached by link only (not in the menu, not listed by search engines).
 // All text is in content/challenge.ts. On January 4 it switches itself to the "already running, still join" wording.
@@ -56,9 +58,10 @@ export default async function ChallengePage({ searchParams }: { searchParams: Pr
             <p className="ch-start">{now.kicker}</p>
             {!started && <Countdown to={C.startsAt} />}
             <p className="ch-spots">{now.spots}</p>
+            <p className="ch-hero-guar"><Rich text={C.guarantee.hero} /> <a href="#guarantee">{C.guarantee.heroLink}</a></p>
           </div>
           <div id="signup" className="ch-form-slot">
-            <ChallengeForm source={tag ? sourceLabel(tag) : C.name} started={started} smsTo={site.callBooked.confirmText.phone} />
+            <ChallengeForm source={tag ? sourceLabel(tag) : C.name} started={started} />
           </div>
         </div>
       </section>
@@ -109,6 +112,8 @@ export default async function ChallengePage({ searchParams }: { searchParams: Pr
         </div>
       </section>
 
+      <Guarantee />
+
       <section className="ch-sec">
         <div className="ch-wrap ch-narrow reveal">
           <h2 className="sec-title"><Rich text={C.steps.title} /></h2>
@@ -137,11 +142,7 @@ export default async function ChallengePage({ searchParams }: { searchParams: Pr
       <section className="ch-sec">
         <div className="ch-wrap ch-narrow reveal">
           <h2 className="sec-title"><Rich text={C.faq.title} /></h2>
-          <div className="ch-faq">
-            {C.faq.items.filter((f) => !started || !f.q.includes("January 4")).map((f) => (
-              <details key={f.q}><summary>{f.q}<span aria-hidden>+</span></summary><p>{f.a}</p></details>
-            ))}
-          </div>
+          <Faq items={C.faq.items.filter((f) => !started || !f.q.includes("January 4"))} />
         </div>
       </section>
 

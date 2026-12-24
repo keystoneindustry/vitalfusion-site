@@ -11,13 +11,12 @@ type Tap = "goal" | "age" | "block" | "start";
 const BLANK = { goal: "", age: "", block: "", start: "", name: "", phone: "", email: "", social: "", company: "" };
 
 /** Four taps, then contact details. Tapping an answer moves on by itself. */
-export default function ChallengeForm({ source, started, smsTo }: { source: string; started: boolean; smsTo: string }) {
+export default function ChallengeForm({ source, started }: { source: string; started: boolean }) {
   const [a, setA] = useState(BLANK);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<ChallengeErrors>({});
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
   const card = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const moved = useRef(false);
@@ -40,7 +39,7 @@ export default function ChallengeForm({ source, started, smsTo }: { source: stri
     if (!el) return;
     if (el.getBoundingClientRect().top < 60) el.scrollIntoView({ block: "start", behavior: "smooth" });
     el.querySelector<HTMLElement>("[data-q]")?.focus({ preventScroll: true });
-  }, [step, done]);
+  }, [step]);
 
   const go = (n: number) => { moved.current = true; setStep(n); };
   const set = (k: keyof typeof BLANK, v: string) => {
@@ -72,27 +71,18 @@ export default function ChallengeForm({ source, started, smsTo }: { source: stri
         if (j.errors) setErrors(j.errors);
         setFormError(j.error || "Something went wrong. Please try again.");
       } else {
-        moved.current = true;
-        setDone(true);
-        if (!a.company) trackLead();
+        // On to the confirmation page (video, Text Tyler, guarantee). The pixel message goes out first.
+        try {
+          sessionStorage.setItem("vf-ch-name", a.name.trim().split(/\s+/)[0]);
+        } catch {}
+        if (!a.company) await trackLead();
+        window.location.assign("/challenge/confirmed");
+        return; // the button keeps saying "Sending…" until the new page shows
       }
     } catch {
       setFormError("I couldn't send that. Check your connection and try again.");
     }
     setBusy(false);
-  }
-
-  if (done) {
-    const first = a.name.trim().split(/\s+/)[0];
-    return (
-      <div className="ch-card ch-done" ref={card}>
-        <p className="ch-tick" aria-hidden>✓</p>
-        <h2 className="ch-form-title" tabIndex={-1} data-q>{C.done.title}{first ? `, ${first}` : ""}</h2>
-        <p className="ch-done-text">{C.done.text}</p>
-        <p className="ch-done-fast">{C.done.fast}</p>
-        <a className="btn-cta" href={`sms:${smsTo}?&body=${encodeURIComponent(C.done.message.replace("{name}", first || "me"))}`}>{C.done.button}</a>
-      </div>
-    );
   }
 
   const field = (k: "name" | "phone" | "email" | "social", label: string, props: React.InputHTMLAttributes<HTMLInputElement>, optional = false) => (
