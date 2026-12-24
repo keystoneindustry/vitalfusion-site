@@ -29,6 +29,9 @@ is not a developer; explain changes plainly and keep the site simple.
   buttons that say "See how 1:1 coaching works" (`/coachingprogram?source=<name>`; its buttons pass the source on to /apply).
   Page `app/coachingprogram/page.tsx`; top text in `content/site.ts` → `coachingProgram`, the rest uses the old copy blocks
   (pain, pillars, how, results, whatYouGet, about, fit, closing). No app demo (Tyler no longer uses that app).
+  New Year's offer (Tyler, Dec 24, 2026): strip at the top, gold box under the video button and a line above the last button, text in
+  `coachingProgram.newYear`. It's a real limit: lower `left` (starts at 5) each time someone joins; 0 hides all three. Call it "New Year's
+  rate" or a reward for taking action, never a discount, deal or % off, and never show an amount. Share link: `/coachingprogram?source=new-year`.
 - TWO SEPARATE FUNNELS (Tyler, Dec 17, 2026). (Since Dec 22, 2026 the Blueprint EMAILS go to /challenge instead of the video funnel; the PDF button still uses it.) The booking funnel is EXCLUSIVE to the Blueprint: the Blueprint PDF's apply
   button and the Blueprint follow-up emails. Nothing else leads to the booking page.
   (1) Regular application: the homepage form, plain `/apply` (Nutrition Plan Calculator button, "finish your application"

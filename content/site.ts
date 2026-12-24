@@ -67,8 +67,18 @@ export const site = {
     // Only the top button says this; every other button uses applyCta.
     button: "Start My Transformation",
     note: "Takes 60 seconds",
-    // Holiday line under the button. Set to "" after New Year's to hide it.
-    holiday: "Start now and get a head start on the holidays, instead of starting over in January.",
+    // New Year's offer (Tyler, Dec 24, 2026): the next 5 people who start 1:1 coaching get his New Year's rate.
+    // It's a real limit: lower `left` each time someone joins. At 0 it disappears from the page.
+    // Call it a rate or a reward, never a discount, deal or % off, and never show an amount.
+    newYear: {
+      left: 5,
+      strip: "New Year's rate for the next {n}",
+      kicker: "For the New Year",
+      title: "Most people will wait. *You don't have to.*",
+      text: "My New Year's rate goes to the next **{n}** to start 1:1 coaching. It's my way of rewarding you for taking action now, instead of saying \"someday\" for another year.",
+      foot: "Apply, and I'll go over it with you on our call.",
+      closing: "The New Year's rate is for the next {n} to start.",
+    },
   },
 
   // Homepage video, stored on this site at public/video/vsl.mp4 (720p, ~20 MB, 4:15; new edit Nov 28, 2026; v4 with new pictures Nov 30).

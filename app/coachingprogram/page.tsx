@@ -37,6 +37,10 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 export default function CoachingProgram() {
   const { coachingProgram: hero, video, pain, pillars, how, results, whatYouGet, about, fit, closing, applyCta } = site;
 
+  const ny = hero.newYear.left > 0 ? hero.newYear : null;
+  const people = hero.newYear.left === 1 ? "person" : `${hero.newYear.left} people`;
+  const fill = (t: string) => t.replace("{n}", people);
+
   return (
     <main className="lp vsl-page">
       <Reveal />
@@ -44,6 +48,7 @@ export default function CoachingProgram() {
       {/* HERO */}
       <section className="lp-hero">
         <div className="lp-inner narrow">
+          {ny && <a className="ny-strip" href="#new-year">{fill(ny.strip)} <span aria-hidden>↓</span></a>}
           <p className="hero-eyebrow">{hero.eyebrow}</p>
           <h1 className="hero-title">
             <span className="line">{hero.headline[0]}</span>{" "}
@@ -54,7 +59,14 @@ export default function CoachingProgram() {
           <div id="hero-form">
             <Cta label={hero.button} note={hero.note} />
           </div>
-          {hero.holiday && <p className="holiday">{hero.holiday}</p>}
+          {ny && (
+            <aside className="ny-card" id="new-year">
+              <p className="ny-kicker">{ny.kicker}</p>
+              <h2 className="ny-title"><Rich text={ny.title} /></h2>
+              <p><Rich text={fill(ny.text)} /></p>
+              <p className="ny-foot">{ny.foot}</p>
+            </aside>
+          )}
         </div>
       </section>
 
@@ -229,6 +241,7 @@ export default function CoachingProgram() {
         <div className="lp-inner narrow reveal">
           <h2 className="final-title"><Rich text={closing.headline} /></h2>
           <p className="sec-sub">{closing.sub}</p>
+          {ny && <p className="ny-closing">{fill(ny.closing)}</p>}
           <Cta label={applyCta} note={hero.note} />
           <p className="disclaimer">{closing.disclaimer}</p>
         </div>

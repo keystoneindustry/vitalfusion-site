@@ -1196,3 +1196,14 @@ html.funnel-mode .nav .logo { pointer-events: none; }
   .ch-yn { grid-template-columns: 1fr 1fr; gap: 18px; }
   .ch-yn > div { padding: 28px 26px; }
 }
+
+/* New Year's offer on /coachingprogram (Dec 24, 2026) */
+.ny-strip { display: table; margin: 0 auto 14px; padding: 8px 4px; color: #ffe7ab; font-size: 15px; font-weight: 700; text-decoration: none; }
+.ny-card { margin: 28px auto 0; max-width: 560px; padding: 24px 22px; border-radius: 18px; border: 1px solid rgba(255, 231, 171, 0.4); background: linear-gradient(180deg, rgba(255, 231, 171, 0.09), rgba(255, 231, 171, 0.02)), #0f131a; text-align: center; scroll-margin-top: 80px; }
+.ny-card, .ny-closing { text-wrap: balance; }
+.ny-card p { margin: 0 0 12px; color: #dfe5ec; font-size: 17px; line-height: 1.55; }
+.ny-card .ny-kicker { margin-bottom: 8px; color: #ffe7ab; font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.ny-title { margin: 0 0 12px; font-size: clamp(25px, 6.8vw, 34px); line-height: 1.14; letter-spacing: -0.02em; font-weight: 800; }
+.ny-title em { color: #ffe7ab; }
+.ny-card .ny-foot { margin: 0; color: var(--muted); font-size: 15px; }
+.ny-closing { margin: 18px 0 0; color: #ffe7ab; font-size: 16px; font-weight: 700; }
