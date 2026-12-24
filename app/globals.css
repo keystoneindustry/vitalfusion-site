@@ -1211,7 +1211,6 @@ html.funnel-mode .nav .logo { pointer-events: none; }
 /* 90-Day Challenge: guarantee + confirmation page (Dec 24, 2026) */
 .ch-hero-guar { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 231, 171, 0.35); background: rgba(255, 231, 171, 0.06); color: #e9e4d6; font-size: 15.5px; line-height: 1.5; }
 .ch-hero-guar strong { color: #ffe7ab; }
-.ch-hero-guar a { color: #ffe7ab; white-space: nowrap; }
 .ch-guar { padding: 30px 22px 26px; border-radius: 18px; border: 1px solid rgba(255, 231, 171, 0.4); background: linear-gradient(180deg, rgba(255, 231, 171, 0.08), rgba(255, 231, 171, 0.02)), #0f1217; }
 #guarantee { scroll-margin-top: 10px; }
 .ch-guar-k { margin: 0 0 8px; text-align: center; color: #ffe7ab; font-size: 14.5px; font-weight: 700; }
