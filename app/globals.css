@@ -1217,13 +1217,8 @@ html.funnel-mode .nav .logo { pointer-events: none; }
 .ch-guar-k { margin: 0 0 8px; text-align: center; color: #ffe7ab; font-size: 14.5px; font-weight: 700; }
 .home.ch .ch-guar .sec-title { margin-bottom: 14px; text-wrap: balance; }
 .home.ch .ch-guar .sec-title em { color: #ffe7ab; background: none; -webkit-text-fill-color: #ffe7ab; }
-.ch-guar-lead { margin: 0 0 24px; text-align: center; font-size: 18px; line-height: 1.55; color: var(--text-2); }
-.ch-guar-lead strong, .ch-guar-def strong { color: var(--text); }
-.ch-guar h3 { margin: 0 0 12px; font-size: 17px; }
-.ch-guar ul { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 11px; }
-.ch-guar li { display: grid; grid-template-columns: 20px 1fr; gap: 11px; font-size: 16px; line-height: 1.5; color: var(--text-2); }
-.ch-guar li svg { margin-top: 2px; color: #ffe7ab; }
-.ch-guar-def { margin: 0; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 16px; line-height: 1.55; color: var(--text-2); }
+.ch-guar-lead { margin: 0; text-align: center; font-size: 18px; line-height: 1.55; color: var(--text-2); }
+.ch-guar-lead strong { color: var(--text); }
 .ch-conf { padding: 34px 0 0; text-align: center; }
 .home.ch .ch-conf h1 { margin: 0 0 10px; font-family: var(--font-cond), var(--font-display), sans-serif; font-weight: 400; font-size: clamp(42px, 11.5vw, 64px); line-height: 0.98; text-transform: uppercase; text-wrap: balance; }
 .ch-conf-sub { margin: 0 0 18px; font-size: 18px; color: var(--text-2); }

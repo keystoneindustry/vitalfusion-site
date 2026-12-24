@@ -117,22 +117,14 @@ export const challenge = {
 
   closing: { title: "Where will you be on *April 3?*", after: "Where will you be in *90 days?*", button: "Claim my spot" },
 
-  // Money-back guarantee (Tyler, Dec 24, 2026), on /challenge and /challenge/confirmed. The conditions must stay visible next to it
-  // and match the Terms (content/legal.ts, section 7) and the challenge agreement (coaching-app/lib/agreement.ts). Change all three together.
+  // Money-back guarantee (Tyler, Dec 24, 2026), on /challenge and /challenge/confirmed. Tyler wants the box short, so the full
+  // conditions are in the Terms (content/legal.ts, section 7; the "How it works" link opens them) and the challenge agreement (coaching-app/lib/agreement.ts).
   guarantee: {
     hero: "**Money-back guarantee.** Follow the plan for 90 days. No results? You get it all back.",
     heroLink: "How it works",
     kicker: "The 90-day guarantee",
     title: "Get results or get your *money back*",
     lead: "Do everything I ask for 90 days. If you follow the plan and still don't see results, **I'll give you all of your money back.**",
-    termsTitle: "Your side of the deal",
-    terms: [
-      "Follow your training and nutrition, and complete at least 90% of your daily checklist",
-      "Send every weekly check-in, with your weight and photos",
-      "Show up for our 1:1 calls (we can reschedule if something comes up)",
-      "Email me within 14 days after day 90 if you want your money back",
-    ],
-    definition: "**\"No results\" means** your average weight, your photos and your strength are all no better than on day 1.",
   },
 
   // The confirmation page (/challenge/confirmed), right after they send the form.

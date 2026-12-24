@@ -58,7 +58,7 @@ export default async function ChallengePage({ searchParams }: { searchParams: Pr
             <p className="ch-start">{now.kicker}</p>
             {!started && <Countdown to={C.startsAt} />}
             <p className="ch-spots">{now.spots}</p>
-            <p className="ch-hero-guar"><Rich text={C.guarantee.hero} /> <a href="#guarantee">{C.guarantee.heroLink}</a></p>
+            <p className="ch-hero-guar"><Rich text={C.guarantee.hero} /> <a href="/terms#section-7" target="_blank" rel="noopener">{C.guarantee.heroLink}</a></p>
           </div>
           <div id="signup" className="ch-form-slot">
             <ChallengeForm source={tag ? sourceLabel(tag) : C.name} started={started} />

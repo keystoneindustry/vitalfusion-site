@@ -33,7 +33,7 @@ export default function LegalPage({ title, intro, sections }: { title: string; i
       <h1 className="display">{title}</h1>
       <Body lines={intro} />
       {sections.map((s) => (
-        <section key={s.title}>
+        <section key={s.title} id={`section-${parseInt(s.title, 10)}`} style={{ scrollMarginTop: 80 }}>
           <h2>{s.title}</h2>
           <Body lines={s.body} />
         </section>
