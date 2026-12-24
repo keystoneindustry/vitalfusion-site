@@ -1,5 +1,6 @@
-// Meta Pixel for the ad landing page (/challenge) only. It tells Meta that someone opened the page and that a sign-up
-// was sent, so the ads can find people likely to sign up. It never gets names, contact details or answers.
+// Meta Pixel for the ad landing pages only: /challenge, /coachingprogram and /coachingprogram/apply. It tells Meta that
+// someone opened the page and that a sign-up or application was sent, so the ads can find people likely to do the same.
+// It never gets names, contact details or answers. The Privacy Policy (content/legal.ts) lists these pages: change both together.
 export const META_PIXEL_ID = "1156864137107076";
 
 type Fbq = ((...args: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue: unknown[][]; loaded: boolean; version: string; push: unknown; disablePushState?: boolean };
@@ -33,4 +34,12 @@ export function loadPixel() {
 
 export function trackLead() {
   (window as PixelWindow).fbq?.("track", "Lead", { content_name: "90-Day Challenge" });
+}
+
+/** A coaching application was sent from the video page. Resolves after a moment so the message gets out before the page changes. */
+export function trackApplication(): Promise<void> {
+  const fbq = (window as PixelWindow).fbq;
+  if (!fbq) return Promise.resolve();
+  fbq("track", "SubmitApplication", { content_name: "1:1 Coaching" });
+  return new Promise((r) => setTimeout(r, 400));
 }

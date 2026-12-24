@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 export default async function FunnelApplyPage({ searchParams }: { searchParams: Promise<{ source?: string | string[] }> }) {
   const { source } = await searchParams;
   const tag = Array.isArray(source) ? source[0] : source;
-  return <ApplyForm source={sourceLabel(tag || "coaching-program")} funnel />;
+  return <ApplyForm source={sourceLabel(tag || "coaching-program")} funnel adPixel />;
 }

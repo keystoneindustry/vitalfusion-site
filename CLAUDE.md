@@ -184,7 +184,7 @@ is not a developer; explain changes plainly and keep the site simple.
   (Meta fills in the braces) is remembered on the device for 90 days (localStorage `vf-ad`, last ad click wins). Every form
   sends it as `attr`; the API routes save it with `withAttribution()` (lib/funnel.ts) into `funnel_leads.details`
   (campaign, adset, ad, ad_id, …) and file the lead under the ad link's source ("Facebook Ad"). The coach portal's Ads report reads it.
-  Meta Pixel: only on /challenge (see below).
+  Meta Pixel: only on /challenge, /coachingprogram and /coachingprogram/apply (`lib/pixel.ts`; Lead = challenge sign-up, SubmitApplication = coaching application from the video page; the Privacy Policy lists the pages).
 - AI cost log (Dec 16, 2026): every Claude call in `lib/ai.ts` (the calculator's sample day) is logged to the coaching app's
   Supabase table `ai_usage` through the insert-only function `record_ai_usage` (FUNNEL_TOKEN, production only, never blocks),
   so the coach portal's Business tab shows AI costs.
@@ -200,7 +200,7 @@ is not a developer; explain changes plainly and keep the site simple.
   emails Tyler ("[Challenge] 🔥 Name signed up", Text them button), emails them a confirmation, saves funnel lead kind `challenge`
   (details: phone, instagram, goal, age, obstacle, start) and sends `coaching.applied` so freebie follow-ups stop. No follow-up sequence:
   Tyler reaches out himself. No client results on this page (Tyler, Dec 22). Since the Dec 22 rewrite the top says what it is ("Online 1:1 coaching")
-  and who it's for, followed by two yes/no sections: "What this is" and "Who it's for" (`what`, `who` in content/challenge.ts). Meta Pixel (Dec 22, id 1156864137107076, `lib/pixel.ts`) runs on this page ONLY: PageView, plus Lead when a sign-up is sent; never names, contact details or answers; skipped off the live domain and for browsers with Global Privacy Control. The Privacy Policy describes exactly this, so change both together.
+  and who it's for, followed by two yes/no sections: "What this is" and "Who it's for" (`what`, `who` in content/challenge.ts). Meta Pixel (Dec 22, id 1156864137107076, `lib/pixel.ts`) runs here and on the coaching video page + its application: PageView, plus Lead when a sign-up is sent; never names, contact details or answers; skipped off the live domain and for browsers with Global Privacy Control. The Privacy Policy describes exactly this, so change both together.
 - `/challenge/welcome` (Dec 22, 2026) is the hidden (noindex) page people land on right after paying for the challenge: "Congrats. You're in.",
   two motivational lines, 90 boxes with day 1 lit, and "check your email for a message from Commas and open your course". Tyler pastes
   `https://vitalfusioncoaching.com/challenge/welcome` into both Commas challenge products' after-payment redirect. Text in

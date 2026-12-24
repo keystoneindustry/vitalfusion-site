@@ -2,6 +2,7 @@
 
 import { readAttribution } from "@/app/components/Attribution";
 import { videoFunnelOn } from "@/lib/video-funnel";
+import { loadPixel, trackApplication } from "@/lib/pixel";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   AGE_RANGES,
@@ -65,6 +66,7 @@ export default function ApplyForm({
   resumeId = "",
   embedded = false,
   funnel = false,
+  adPixel = false,
 }: {
   source: string;
   initialAge?: string;
@@ -73,6 +75,8 @@ export default function ApplyForm({
   embedded?: boolean;
   /** The video funnel (Blueprint PDF + Blueprint emails only): after sending they go on to book a call. */
   funnel?: boolean;
+  /** Only /coachingprogram/apply (where the ads lead): tell the Meta Pixel an application was sent. */
+  adPixel?: boolean;
 }) {
   const Wrap = embedded ? "div" : "main";
   const inFunnel = videoFunnelOn && funnel && !embedded;
@@ -82,6 +86,7 @@ export default function ApplyForm({
     document.documentElement.classList.add("funnel-mode");
     return () => document.documentElement.classList.remove("funnel-mode");
   }, [inFunnel]);
+  useEffect(() => { if (adPixel) loadPixel(); }, [adPixel]);
   const [a, setA] = useState<Answers>(initialAge ? { ...EMPTY, ageRange: initialAge } : EMPTY);
   const [step, setStep] = useState(0);
   const [draftId, setDraftId] = useState("");
@@ -220,6 +225,7 @@ export default function ApplyForm({
         try {
           sessionStorage.removeItem(SAVE_KEY);
         } catch {}
+        if (adPixel && !company) await trackApplication();
         // Straight on to booking the strategy call (their name and email are filled in for them there).
         // Someone who said "No" to investing sees the plain "application received" message instead.
         // Only the video funnel's application does this; every other application (homepage, plain /apply)

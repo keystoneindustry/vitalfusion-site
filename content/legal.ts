@@ -180,8 +180,8 @@ export const PRIVACY: LegalSection[] = [
   {
     title: "2. Information we collect automatically",
     body: [
-      "- **Cookies on our website** only where needed for it to work. The one exception is our 90-Day Challenge page, described next. Trainerize and Commas use their own cookies under their own policies.",
-      "- **Meta Pixel, on our 90-Day Challenge page only.** It uses cookies to tell Meta (Facebook and Instagram) that a browser opened that page and whether a sign-up was sent, along with basic technical details such as the page address, IP address and browser type. We use this to see which ads work and to show our ads to people more likely to be interested. We don’t send Meta your name, phone number, email or answers. See section 9 for how to opt out.",
+      "- **Cookies on our website** only where needed for it to work. The one exception is our ad pages (the 90-Day Challenge page and the coaching video page with its application), described next. Trainerize and Commas use their own cookies under their own policies.",
+      "- **Meta Pixel, only on our 90-Day Challenge page and on our coaching video page with its application.** It uses cookies to tell Meta (Facebook and Instagram) that a browser opened one of those pages and whether a sign-up or application was sent, along with basic technical details such as the page address, IP address and browser type. We use this to see which ads work and to show our ads to people more likely to be interested. We don’t send Meta your name, phone number, email or answers. See section 9 for how to opt out.",
       "- **Basic usage information,** such as pages visited, device and browser type, and your activity in Trainerize and Commas (such as when you last logged in or completed a lesson), collected through privacy-friendly analytics and those platforms’ own reports that don’t track you across other websites.",
     ],
   },
@@ -250,7 +250,7 @@ export const PRIVACY: LegalSection[] = [
       "- **Delete** your information (except records we must keep, such as your signed agreement).",
       "- **Unsubscribe** from marketing emails with the link in any email.",
       "- **Turn off** push notifications in Trainerize, Commas or on your phone.",
-      "- **Opt out of the Meta Pixel** by turning on Global Privacy Control in your browser (our page then doesn’t load it), by blocking cookies, or with the ad settings in your Facebook or Instagram account.",
+      "- **Opt out of the Meta Pixel** by turning on Global Privacy Control in your browser (our pages then don’t load it), by blocking cookies, or with the ad settings in your Facebook or Instagram account.",
       "To make a request, email tyler@vitalfusioncoaching.com. We’ll confirm it’s you and respond within 45 days. Depending on where you live, you may have additional privacy rights under your state’s law; we will honor them, and you can appeal a decision by replying to our response.",
     ],
   },

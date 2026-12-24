@@ -6,6 +6,7 @@ import Reveal from "../components/Reveal";
 import Icon from "../components/Icon";
 import Rich from "../components/Rich";
 import ApplyLink from "../components/ApplyLink";
+import PixelLoader from "../components/PixelLoader";
 
 // /coachingprogram: the video page (the homepage until Dec 7, 2026), brought back Dec 17, 2026 as a hidden page
 // for email buttons ("See how 1:1 coaching works"). Not in the menu, not listed in search engines.
@@ -44,6 +45,7 @@ export default function CoachingProgram() {
   return (
     <main className="lp vsl-page">
       <Reveal />
+      <PixelLoader />
 
       {/* HERO */}
       <section className="lp-hero">
