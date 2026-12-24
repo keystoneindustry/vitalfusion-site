@@ -12,7 +12,7 @@ import { formatDate } from "./dates";
  * vitalfusioncoaching.com/challenge and in the website Terms, section 7: change all three together.
  * Have a lawyer review this wording before launch.
  */
-export const AGREEMENT_VERSION = "2026-12-24";
+export const AGREEMENT_VERSION = "2026-12-24b";
 export const AGREEMENT_TITLE = "Client Onboarding, Informed Consent & Personal Training Agreement";
 export const COACH_SIGNATURE = { name: "Tyler Kendrick", title: "Owner", company: "Vital Fusion Coaching LLC" };
 
@@ -137,7 +137,7 @@ function packageParagraph(p: PackageTerms): string {
 
 /** The 90-Day Challenge only (Tyler, Dec 24, 2026). */
 export const CHALLENGE_GUARANTEE =
-  "90-day money-back guarantee. This guarantee is an exception to the non-refundable payment terms above. If the Client follows the plan for the full 90 days and sees no results, the Coach will refund everything the Client paid for The 90-Day Challenge, and the Client will owe no remaining payments for it. To qualify, the Client must: (1) follow the training and nutrition plan and complete at least 90% of the daily checklist; (2) send every weekly check-in, with their weight and photos; (3) attend the scheduled 1:1 calls, which can be rescheduled; and (4) email tyler@vitalfusioncoaching.com to ask for the refund within 14 days after day 90. “No results” means that the Client’s average weight, progress photos and strength are all no better than on day 1. The Coach decides this from what the Client logged and sent during the 90 days. Approved refunds are sent to the way the Client paid within 10 business days. This guarantee is a promise to refund, not a promise of a specific result.";
+  "90-day money-back guarantee. This guarantee is an exception to the non-refundable payment terms above. If the Client follows the plan for the full 90 days and sees no results, the Coach will refund everything the Client paid for The 90-Day Challenge, and the Client will owe no remaining payments for it. To qualify, the Client must: (1) follow the training and nutrition plan and complete 100% of their daily habits; (2) hit their macro targets every day of the challenge; (3) weigh in every day; (4) complete every weekly check-in on time; (5) submit their progress photos every week; (6) attend the scheduled 1:1 calls, which can be rescheduled; and (7) email tyler@vitalfusioncoaching.com to ask for the refund within 14 days after day 90. “No results” means that the Client’s average weight, progress photos and strength are all no better than on day 1. The Coach decides this from what the Client logged and sent during the 90 days. Approved refunds are sent to the way the Client paid within 10 business days. This guarantee is a promise to refund, not a promise of a specific result.";
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
