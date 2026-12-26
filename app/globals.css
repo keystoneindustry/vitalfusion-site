@@ -1225,3 +1225,15 @@ html.funnel-mode .nav .logo { pointer-events: none; }
 .ch-conf .btn-cta { width: min(100%, 420px); margin-inline: auto; }
 .ch-conf-note { margin: 14px auto 0; max-width: 34em; color: var(--text-3); font-size: 15px; line-height: 1.55; }
 .ch-conf-end { padding-bottom: 72px; }
+
+/* Homepage for full-time workers: pain points + work week (Dec 26, 2026) */
+.home .fam-list { list-style: none; max-width: 560px; margin: 0 auto; padding: 0; display: grid; gap: 16px; }
+.home .fam-list li { position: relative; padding-left: 30px; font-size: 18px; line-height: 1.5; color: var(--text-2); text-align: left; }
+.home .fam-list li::before { content: ""; position: absolute; left: 2px; top: 13px; width: 14px; height: 2px; background: #8fbddf; }
+.home .fam-close { max-width: 560px; margin: 26px auto 0; font-size: 19px; line-height: 1.5; color: var(--text-2); text-align: center; text-wrap: balance; }
+.home .fam-close strong { color: var(--text); }
+.home .week-list { max-width: 560px; margin: 0 auto; display: grid; gap: 20px; text-align: left; }
+.home .week-list > div { display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: baseline; }
+.home .week-list dt { font-weight: 700; font-size: 17px; color: #ffe7ab; }
+.home .week-list dd { margin: 0; font-size: 17px; line-height: 1.5; color: var(--text-2); }
+.home .sec-title { text-wrap: balance; }

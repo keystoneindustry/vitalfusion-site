@@ -209,3 +209,6 @@ is not a developer; explain changes plainly and keep the site simple.
   78-second video (`public/video/challenge-next.mp4` + `.jpg`), Text Tyler button, money-back guarantee, FAQ. Copy: `done` and `guarantee` in `content/challenge.ts`;
   the guarantee (`app/challenge/Guarantee.tsx`) also shows on `/challenge` (gold line under the countdown + its own section). Tyler wants the box short (headline + one line);
   the full conditions are in the Terms (content/legal.ts, section 7; Tyler had the "How it works" link removed) and the challenge agreement (coaching-app/lib/agreement.ts, `CHALLENGE_GUARANTEE`): change all three together. It covers the challenge only, not 1:1 coaching.
+- Homepage wording for full-time workers (Dec 26, 2026, Tyler): aimed at adults 25 to 45 with a full-time job (say "full-time job", not "busy professionals"). Headline "Work full time? /
+  Still get lean.", label "1:1 coaching · Ages 25 to 45", then two short parts under the application: "Sound familiar?" (`familiar`) and "Built around your work week" (`workWeek`), then the story
+  "I work full time too." (replaces "Build muscle. Get lean." and "I've been at both ends."). The application and its questions are the same.

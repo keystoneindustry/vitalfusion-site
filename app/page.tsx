@@ -8,15 +8,16 @@ import ApplyGate from "./components/ApplyGate";
 
 // Homepage: deliberately simple, and built as one continuous page (no boxes or dividing lines between parts).
 // 1. Headline, one line of what's included, and one button. Tapping it opens the application right there (ApplyGate).
-// 2. My story: 3 photos (skinny → 205 → now) in a swipe carousel, then a few lines from Tyler.
-// 3. Client results carousel, then the closing line with the button back up to the application.
+// 2. "Sound familiar?" (pain points) and "Built around your work week" (familiar + workWeek).
+// 3. My story: 3 photos (skinny → 205 → now) in a swipe carousel, then a few lines from Tyler.
+// 4. Client results carousel, then the closing line with the button back up to the application.
 // Parts fade in as you scroll (Reveal).
 // All text comes from content/site.ts (hero + story).
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ source?: string | string[] }> }) {
   const { source } = await searchParams;
   const tag = Array.isArray(source) ? source[0] : source;
-  const { hero, story, results } = site;
+  const { hero, familiar, workWeek, story, results } = site;
   const clientResults = [
     { name: results.featured.name, headline: results.featured.headline, image: results.featured.image, quote: results.featured.quote },
     ...results.cards.map((c) => ({ name: "", ...c })),
@@ -41,6 +42,25 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           <ApplyGate button={hero.startButton} note={hero.startNote}>
             <ApplyForm source={sourceLabel(tag)} embedded />
           </ApplyGate>
+        </div>
+      </section>
+
+      {/* SOUND FAMILIAR? then what a week looks like */}
+      <section className="lp-sec">
+        <div className="lp-inner story reveal">
+          <h2 className="sec-title"><Rich text={familiar.title} /></h2>
+          <ul className="fam-list">
+            {familiar.items.map((t) => <li key={t}>{t}</li>)}
+          </ul>
+          <p className="fam-close"><Rich text={familiar.closing} /></p>
+        </div>
+      </section>
+      <section className="lp-sec">
+        <div className="lp-inner story reveal">
+          <h2 className="sec-title"><Rich text={workWeek.title} /></h2>
+          <dl className="week-list">
+            {workWeek.items.map((w) => <div key={w.label}><dt>{w.label}</dt><dd>{w.text}</dd></div>)}
+          </dl>
         </div>
       </section>
 

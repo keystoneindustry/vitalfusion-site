@@ -15,11 +15,11 @@ export const site = {
   hero: {
     eyebrow: "For busy professionals tired of belly fat, crash diets and Monday restarts",
     // Two lines: the first part, then the blue part followed by the last part.
-    headline: ["Build muscle.", "Get lean.", ""],
+    headline: ["Work full time?", "Still get lean.", ""],
     // Blurb under the headline, above the application. **Double stars** = bold.
     sub: "1:1 coaching that helps busy professionals lose fat, build muscle and **regain the confidence you once had**, even if you've *tried everything* before.",
     // One short line under the headline, and one proof line under the application (real results only).
-    line: "1:1 physique coaching",
+    line: "1:1 coaching · Ages 25 to 45",
     // Three short chips under the application.
     chips: ["Custom training", "Custom nutrition", "Weekly check-ins"],
     // A second line right under those three.
@@ -36,19 +36,40 @@ export const site = {
     photo: "/images/coach-photo.webp",
   },
 
+  // Homepage, right under the application: the pain points, then what coaching looks like in a work week (Dec 26, 2026).
+  familiar: {
+    title: "Sound *familiar?*",
+    items: [
+      "You sit all day, then get home too tired to train",
+      "You start strong, then work gets busy and you fall off",
+      "Your clothes fit tighter than they did a year ago",
+      "You keep telling yourself you'll start Monday",
+    ],
+    closing: "You're not lazy. **You need a plan built around your job.**",
+  },
+  workWeek: {
+    title: "Built around your *work week*",
+    items: [
+      { label: "Training", text: "Most people train 3 or 4 days a week, at home or at the gym." },
+      { label: "Nutrition", text: "Foods you already like, with room for work lunches and weekends." },
+      { label: "Check-ins", text: "Every week I look at your progress and adjust your plan." },
+      { label: "Messages", text: "Text me any time, 24/7. When work gets crazy, we change the plan." },
+    ],
+  },
+
   // Homepage "my story" section: 3 photos (skinny → 215 → now) and a few lines about Tyler.
   // A photo set to "" shows a "photo coming soon" box instead.
   story: {
-    headline: "I've been at *both ends.*",
+    headline: "I work full time *too.*",
     photos: [
       { src: "/images/transformation/skinny.webp", label: "Skinny" },
       { src: "/images/transformation/heavy.webp", label: "205 lb fluffy" },
       { src: "/images/transformation/now.webp", label: "Now · 190 lb" },
     ],
     paragraphs: [
-      "I was the skinny guy who couldn't put on size. Then I swung the other way and ended up at 205 pounds and fluffy.",
-      "I figured out how to build muscle and get lean at the same time, without crash diets. Now I'm a lean 190.",
-      "Now I help people do the same: build muscle, drop the fat and finally have a physique they're proud of.",
+      "I have a full-time sales job, so I know what it's like to sit all day and get home with nothing left.",
+      "I started out as the skinny guy who couldn't put on size. Then I swung the other way and ended up at 205 pounds and fluffy.",
+      "I got lean without quitting my job, crash dieting or living in the gym. Now I'm 190, and I help people with full-time jobs do the same.",
     ],
     coachRole: "Your coach",
     resultsTitle: "Client *results*",

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://vitalfusioncoaching.com"),
   title: "Vital Fusion Coaching | 1:1 Physique Coaching",
   description:
-    "Build muscle and get lean with 1:1 online physique coaching from Coach Tyler.",
+    "Get lean while working full time. 1:1 online coaching from Coach Tyler, built around your job.",
   openGraph: {
     title: "Vital Fusion Coaching",
     description: "One-on-one online fitness and nutrition coaching.",
